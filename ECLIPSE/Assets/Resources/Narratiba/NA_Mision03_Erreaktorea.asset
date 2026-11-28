@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df68d04d63fb313138f0bb6115704e74, type: 3}
+  m_Name: NA_Mision03_Erreaktorea
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.NarratibaMisioa
+  _eszena: Mision03_Erreaktorea
+  _gelak:
+  - Id: Segurtasuna
+    Izena: SEGURTASUN-ESKLUSA
+    Jatorrizkoa: {fileID: 2100000, guid: 472294fa155b3d846bca31b1f3a33038, type: 2}
+    Berria: {fileID: 0}
+    Kodea: SEGURTASUNA
+    JatorrizkoId: SEGURTASUNA
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Deskontaminazioa
+    Izena: DESKONTAMINAZIOA
+    Jatorrizkoa: {fileID: 2100000, guid: 19d61175c41c7aa4ea9b3458f90b0159, type: 2}
+    Berria: {fileID: 0}
+    Kodea: DESKONTAMINAZIOA
+    JatorrizkoId: DESKONTAMINAZIOA
+    Kolorea: {r: 1, g: 0.33, b: 0.28, a: 1}
+  - Id: J1
+    Izena: ERREAKTORE-ATARIA
+    Jatorrizkoa: {fileID: 2100000, guid: c8fd374bda5acdc4eace79e561663218, type: 2}
+    Berria: {fileID: 2100000, guid: 1dfe78b37ddd93eb7a6a7fbfba038168, type: 2}
+    Kodea: ATARIA
+    JatorrizkoId: J1
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J2
+    Izena: IPARRALDEKO ERAZTUNA
+    Jatorrizkoa: {fileID: 2100000, guid: 011f877b3e81f2a60b5b16b4178ca45d, type: 2}
+    Berria: {fileID: 2100000, guid: 93e54ec874d7c3b8b832985b02560498, type: 2}
+    Kodea: IPARRA
+    JatorrizkoId: J2
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J3
+    Izena: HEGOALDEKO ERAZTUNA
+    Jatorrizkoa: {fileID: 2100000, guid: ccb17292e256374b58dd688e89eaf3de, type: 2}
+    Berria: {fileID: 2100000, guid: 725d71d069354308e949b135591869b5, type: 2}
+    Kodea: HEGOA
+    JatorrizkoId: J3
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J4
+    Izena: IPAR-EKIALDEKO ERAZTUNA
+    Jatorrizkoa: {fileID: 2100000, guid: b0f763096e74e957e90c727b8403a072, type: 2}
+    Berria: {fileID: 2100000, guid: 1eedee78cb39af8af978240372bee9cc, type: 2}
+    Kodea: IPAR-EKIALDEA
+    JatorrizkoId: J4
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J5
+    Izena: HEGO-EKIALDEKO ERAZTUNA
+    Jatorrizkoa: {fileID: 2100000, guid: b814d4b39166b0d8f89ca501ab536a93, type: 2}
+    Berria: {fileID: 2100000, guid: 68eaf02b7dd32eeefb88e57675ea4443, type: 2}
+    Kodea: HEGO-EKIALDEA
+    JatorrizkoId: J5
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J6
+    Izena: EKIALDEKO ERAZTUNA
+    Jatorrizkoa: {fileID: 2100000, guid: 1524714d441f28fe1a3489fa3ebc8430, type: 2}
+    Berria: {fileID: 2100000, guid: 620b5a6b3036d096c9aac1d542d7ae13, type: 2}
+    Kodea: EKIALDEA
+    JatorrizkoId: J6
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Erreaktorea
+    Izena: ERREAKTORE-NUKLEOA
+    Jatorrizkoa: {fileID: 2100000, guid: c245e3eedc95266e6b6cb8eff897748c, type: 2}
+    Berria: {fileID: 0}
+    Kodea: ERREAKTOREA
+    JatorrizkoId: ERREAKTOREA
+    Kolorea: {r: 1, g: 0.33, b: 0.28, a: 1}
+  - Id: Kontrola1
+    Izena: IPARRALDEKO KONTROL GELA
+    Jatorrizkoa: {fileID: 2100000, guid: 47b30bc2946cf8f3a81a1c66ca73f5a3, type: 2}
+    Berria: {fileID: 2100000, guid: a107a0e4ab9e72b8c9352456e7d6d0f5, type: 2}
+    Kodea: IPAR-KONTROLA
+    JatorrizkoId: KONTROLA1
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Kontrola2
+    Izena: HEGOALDEKO KONTROL GELA
+    Jatorrizkoa: {fileID: 2100000, guid: d97baea1b7f7c3623bc13404caa8d902, type: 2}
+    Berria: {fileID: 2100000, guid: 5e68abcdcd78a22288d66fd6584accef, type: 2}
+    Kodea: HEGO-KONTROLA
+    JatorrizkoId: KONTROLA2
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Mantentzea
+    Izena: MANTENTZE-TUNELAK
+    Jatorrizkoa: {fileID: 2100000, guid: df72a7494417cd1609c5aef3defae20a, type: 2}
+    Berria: {fileID: 0}
+    Kodea: MANTENTZEA
+    JatorrizkoId: MANTENTZEA
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: AzkenBorroka
+    Izena: HANGARRA
+    Jatorrizkoa: {fileID: 2100000, guid: 5e678a3fabd86f9d2ab2ce8290c6b5bf, type: 2}
+    Berria: {fileID: 2100000, guid: e7cd194ee4c85557189740e8ece0298d, type: 2}
+    Kodea: HANGARRA
+    JatorrizkoId: AZKENBORROKA
+    Kolorea: {r: 1, g: 0.33, b: 0.28, a: 1}
+  - Id: Irteera
+    Izena: IHES-ONTZIA
+    Jatorrizkoa: {fileID: 2100000, guid: adfd5e0c6e3f3fcffae9a9de40dd797e, type: 2}
+    Berria: {fileID: 0}
+    Kodea: IRTEERA
+    JatorrizkoId: IRTEERA
+    Kolorea: {r: 0.45, g: 0.95, b: 0.6, a: 1}
+  _faseak:
+  - Deskribapena: Egonkortu erreaktorea hiru kontsoletatik
+    Helburuak:
+    - behea
+    - iparra
+    - hegoa
+  - Deskribapena: Ezagutu Protocol Zero-ren egia eta desaktibatu esperimentuaren blokeoa iparraldeko kontrol gelan
+    Helburuak:
+    - egia
+    - protokoloa
+  _ezkutatu: []
+  _piezak: []
+  _testuak: []
+  _dokumentuak:
+  - Id: dok_protocol_zero
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 22.69, y: 0, z: 61}
+    Yaw: 90
+    Erradioa: 1.8
+  - Id: dok_ikaslea07_azkena
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 22.69, y: 0, z: 13}
+    Yaw: 90
+    Erradioa: 1.8
+  _npcak: []
+  _baldintzak: []
+  _gertaerak:
+  - Abiarazlea: hasiera
+    Atzerapena: 3
+    Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M3_Agintaritza
+    Mezua: 'AGINTARITZA: berreskuratu datu-nukleoa eta irten'
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: dokumentua:dok_protocol_zero
+    Atzerapena: 0.5
+    Ahotsa: 
+    Mezua: 'PROTOCOL ZERO: lekukorik ez. Agintaritzak engainatu zaitu.'
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: bandera:egia_ezagutzen
+    Atzerapena: 0
+    Ahotsa: 
+    Mezua: 
+    Helburua: egia
+    Bandera: 
+  - Abiarazlea: helburua:protokoloa
+    Atzerapena: 1
+    Ahotsa: 
+    Mezua: 'Blokeoa desaktibatuta: Protocol Zero nukleoa itzaltzen eta bizi-euskarria eteten ari da (lekukorik ez). Ihes egin hangarretik!'
+    Helburua: 
+    Bandera: 
+  _seinaleKartela: {fileID: 3340066709343007793, guid: 46b5b8e0675e67e43848f76ad25ee90a, type: 3}

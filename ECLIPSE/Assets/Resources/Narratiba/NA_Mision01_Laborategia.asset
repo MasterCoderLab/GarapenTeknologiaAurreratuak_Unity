@@ -1,0 +1,280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df68d04d63fb313138f0bb6115704e74, type: 3}
+  m_Name: NA_Mision01_Laborategia
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.NarratibaMisioa
+  _eszena: Mision01_Laborategia
+  _gelak:
+  - Id: Esnatzea
+    Izena: SARRERA-ESKLUSA
+    Jatorrizkoa: {fileID: 2100000, guid: a6412d685e61999f996d11b883396f8f, type: 2}
+    Berria: {fileID: 2100000, guid: 9df4466164121cdcf9767334cbe37df5, type: 2}
+    Kodea: ESKLUSA
+    JatorrizkoId: ESNATZEA
+    Kolorea: {r: 0.45, g: 0.95, b: 0.6, a: 1}
+  - Id: Harrera
+    Izena: HARRERA
+    Jatorrizkoa: {fileID: 2100000, guid: 7b3482da986f6d259860be9d659d7207, type: 2}
+    Berria: {fileID: 0}
+    Kodea: HARRERA
+    JatorrizkoId: HARRERA
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Mantentzea
+    Izena: MANTENTZE-TUNELAK
+    Jatorrizkoa: {fileID: 2100000, guid: df72a7494417cd1609c5aef3defae20a, type: 2}
+    Berria: {fileID: 0}
+    Kodea: MANTENTZEA
+    JatorrizkoId: MANTENTZEA
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J1
+    Izena: ATARI NAGUSIA
+    Jatorrizkoa: {fileID: 2100000, guid: c8fd374bda5acdc4eace79e561663218, type: 2}
+    Berria: {fileID: 2100000, guid: 1dfe78b37ddd93eb7a6a7fbfba038168, type: 2}
+    Kodea: ATARIA
+    JatorrizkoId: J1
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J2
+    Izena: IKASGELEN KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: 011f877b3e81f2a60b5b16b4178ca45d, type: 2}
+    Berria: {fileID: 2100000, guid: 578b6bb6adcc129f48aa1d6fab253628, type: 2}
+    Kodea: IKASGELAK
+    JatorrizkoId: J2
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J3
+    Izena: LABORATEGIEN KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: ccb17292e256374b58dd688e89eaf3de, type: 2}
+    Berria: {fileID: 2100000, guid: f39d19870cd374400b4c85f3247b1e0c, type: 2}
+    Kodea: LABORATEGIAK
+    JatorrizkoId: J3
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J4
+    Izena: ZERBITZUEN KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: b0f763096e74e957e90c727b8403a072, type: 2}
+    Berria: {fileID: 2100000, guid: a8bf60214d9b34fe7b06f9e80f01908a, type: 2}
+    Kodea: ZERBITZUAK
+    JatorrizkoId: J4
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J5
+    Izena: IPARRALDEKO KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: b814d4b39166b0d8f89ca501ab536a93, type: 2}
+    Berria: {fileID: 2100000, guid: 93e54ec874d7c3b8b832985b02560498, type: 2}
+    Kodea: IPARRA
+    JatorrizkoId: J5
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J6
+    Izena: ENERGIA-SARBIDEA
+    Jatorrizkoa: {fileID: 2100000, guid: 1524714d441f28fe1a3489fa3ebc8430, type: 2}
+    Berria: {fileID: 0}
+    Kodea: J6
+    JatorrizkoId: J6
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Lab1
+    Izena: 2AG3 IKASGELA
+    Jatorrizkoa: {fileID: 2100000, guid: b8bfda8072fe4fab99e8875bc950ad4e, type: 2}
+    Berria: {fileID: 2100000, guid: de9d72eb312e15e7abcd59104fd13cd3, type: 2}
+    Kodea: 2AG3
+    JatorrizkoId: LAB1
+    Kolorea: {r: 0.25, g: 0.85, b: 1, a: 1}
+  - Id: Biologia
+    Izena: BIOLOGIA LABORATEGIA
+    Jatorrizkoa: {fileID: 2100000, guid: 5c57b3480a8222ad3879a6c2df9ba336, type: 2}
+    Berria: {fileID: 0}
+    Kodea: BIOLOGIA
+    JatorrizkoId: BIOLOGIA
+    Kolorea: {r: 0.25, g: 0.85, b: 1, a: 1}
+  - Id: LabNagusia
+    Izena: GARAPEN LABORATEGIA
+    Jatorrizkoa: {fileID: 2100000, guid: 0f99af42da2db5cd69db4d875856d15e, type: 2}
+    Berria: {fileID: 2100000, guid: 74611180f3fe912059bf3e826ec5f408, type: 2}
+    Kodea: GARAPENA
+    JatorrizkoId: LABNAGUSIA
+    Kolorea: {r: 0.25, g: 0.85, b: 1, a: 1}
+  - Id: Zerbitzariak
+    Izena: ZERBITZARIEN GELA
+    Jatorrizkoa: {fileID: 2100000, guid: 6a4c78adf4933bbe7a7d8a4c84eba667, type: 2}
+    Berria: {fileID: 0}
+    Kodea: ZERBITZARIAK
+    JatorrizkoId: ZERBITZARIAK
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Biltegia
+    Izena: BILTEGIA
+    Jatorrizkoa: {fileID: 2100000, guid: cddd306c0503f81cdbfafb6a1ca90980, type: 2}
+    Berria: {fileID: 0}
+    Kodea: BILTEGIA
+    JatorrizkoId: BILTEGIA
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Borroka
+    Izena: PROBA-ARETOA
+    Jatorrizkoa: {fileID: 2100000, guid: 1cb1efd86db2510a1b965b0bdbbb7586, type: 2}
+    Berria: {fileID: 2100000, guid: baec7f9c1dc7b50468c9f14bb7b8b687, type: 2}
+    Kodea: PROBAK
+    JatorrizkoId: BORROKA
+    Kolorea: {r: 1, g: 0.33, b: 0.28, a: 1}
+  - Id: Kontrola
+    Izena: KONTROL GELA
+    Jatorrizkoa: {fileID: 2100000, guid: 8f0cdaed5eace035b9dde7e54e1cf9cf, type: 2}
+    Berria: {fileID: 0}
+    Kodea: KONTROLA
+    JatorrizkoId: KONTROLA
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Irteera
+    Izena: "IRTEERA \xB7 ENERGIA SEKTOREA"
+    Jatorrizkoa: {fileID: 2100000, guid: adfd5e0c6e3f3fcffae9a9de40dd797e, type: 2}
+    Berria: {fileID: 0}
+    Kodea: IRTEERA
+    JatorrizkoId: IRTEERA
+    Kolorea: {r: 0.45, g: 0.95, b: 0.6, a: 1}
+  - Id: 1AG3
+    Izena: "1AG3 \xB7 SISTEMAK ETA SAREAK \xB7 ZIGILATUTA"
+    Jatorrizkoa: {fileID: 2100000, guid: db2f6da39b89dddb1a9c19cb049c834b, type: 2}
+    Berria: {fileID: 2100000, guid: 4a836ecc98cd3a7c59665387edb38584, type: 2}
+    Kodea: 1AG3
+    JatorrizkoId: ITSUA
+    Kolorea: {r: 0.25, g: 0.85, b: 1, a: 1}
+  _faseak:
+  - Deskribapena: 'Ikertu gertatutakoa: hitz egin 2AG3ko irakaslearekin eta lortu segurtasun-kodea zerbitzarien gelan'
+    Helburuak:
+    - irakaslea
+    - kodea
+  - Deskribapena: Aktibatu segurtasun-terminala kontrol gelan
+    Helburuak:
+    - segurtasuna
+  _ezkutatu:
+  - Gela: Lab1
+    Izena: Rack__000
+  - Gela: Lab1
+    Izena: PF_At_OheMedikoa_Gela_Lab1
+  _piezak:
+  - Izena: Ikasgela_2AG3
+    Aurrefab: {fileID: 8031553614130795715, guid: 70497ab6a4236b300a11bf0a5da01798, type: 3}
+    Lekua: {x: 71.05, y: 0, z: 3.6}
+    Yaw: 270
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
+  - Izena: Zerbitzariak_Lerroa
+    Aurrefab: {fileID: 4200634126191867416, guid: 20e700f8b557b4085b60c83e6ac1deee, type: 3}
+    Lekua: {x: 77.94, y: 0, z: 39.7}
+    Yaw: 270
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
+  - Izena: Kontrola_Postua_1
+    Aurrefab: {fileID: 8392960212951442067, guid: 389ffbf9ceab37edda85914a46183648, type: 3}
+    Lekua: {x: 53.63, y: 0, z: 96.9}
+    Yaw: 90
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
+  _testuak: []
+  _dokumentuak:
+  - Id: dok_ongietorri
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 0.19, y: 0, z: 5.5}
+    Yaw: 90
+    Erradioa: 1.8
+  - Id: dok_olano_oharra
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 63.5, y: 0, z: 0.19}
+    Yaw: 0
+    Erradioa: 1.8
+  - Id: dok_zerbitzari_loga
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 78.56, y: 0, z: 44}
+    Yaw: 270
+    Erradioa: 1.8
+  - Id: dok_larrialdia
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 52.69, y: 0, z: 99.5}
+    Yaw: 90
+    Erradioa: 1.8
+  _npcak:
+  - Izena: Dr. Miren Olano
+    Elkarrizketa: olano_m1
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 1
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 0}
+    Lekua: {x: 62.5, y: 0, z: 2.5}
+    Yaw: 0
+    GaraipenHelburua: 
+  - Izena: Sarjentua Goikoetxea
+    Elkarrizketa: goikoetxea_m1
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 1
+    Rola: 1
+    BilaketaErradioa: 8
+    Aurrefab: {fileID: 0}
+    Lekua: {x: 41.3, y: 0, z: 5.6}
+    Yaw: 0
+    GaraipenHelburua: 
+  - Izena: Unai Lasa
+    Elkarrizketa: lasa_m1
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 1
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 0}
+    Lekua: {x: 71.2, y: 0, z: 43.1}
+    Yaw: 0
+    GaraipenHelburua: 
+  - Izena: Dr. Ane Zabala
+    Elkarrizketa: zabala_m1
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 1
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 0}
+    Lekua: {x: 56.5, y: 0, z: 102.7}
+    Yaw: 0
+    GaraipenHelburua: 
+  - Izena: Dr. Ander Iruzkieta
+    Elkarrizketa: 
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 0
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 1864445803229480411, guid: 6d94741b85811eb2495666e4926df0f6, type: 3}
+    Lekua: {x: 69.95, y: 0, z: 4.2}
+    Yaw: 90
+    GaraipenHelburua: irakaslea
+  _baldintzak:
+  - Helburua: kodea
+    Bandera: kodea_ezagutzen
+    Mezua: "SARBIDE-KODEA BEHAR DA  \xB7  2AG3 ikasgelako irakasleak dauka"
+  _gertaerak:
+  - Abiarazlea: hasiera
+    Atzerapena: 2.5
+    Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M1_Iristea
+    Mezua: "SARRERA-ESKLUSA  \xB7  PROTOCOL ZERO (ISOLAMENDUA): INSTALAZIOA ZIGILATUTA"
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: hasiera
+    Atzerapena: 16
+    Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M1_Agintaritza
+    Mezua: 'AGINTARITZA: segurtasun-kodea zerbitzarien gelan dago'
+    Helburua: 
+    Bandera: 
+  _seinaleKartela: {fileID: 3340066709343007793, guid: 46b5b8e0675e67e43848f76ad25ee90a, type: 3}

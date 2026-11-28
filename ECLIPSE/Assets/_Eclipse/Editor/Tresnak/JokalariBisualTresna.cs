@@ -29,6 +29,12 @@ namespace Eclipse.EditorTresnak
         internal const string HypJoKarpeta = "Assets/ThirdParty/HypJo_Cyborg";
         private const string Fbx = HypJoKarpeta + "/Cyborg_ECLIPSE_v2_RigMixamo65_Tpose.fbx";
         internal const string Ual = "Assets/ThirdParty/Quaternius_UAL/UAL1_Standard.fbx";
+
+        /// <summary>
+        /// A11.10: Universal Animation Library 2 [Standard] (Quaternius, CC0): katana-konboak (Sword_Regular_A/B/C eta berreskuratzeak,
+        /// Sword_Heavy_Combo), kolpe-erreakzioak eta NPC-en keinuak. UAL1-en konfigurazio berarekin (Humanoid, root motion gabe).
+        /// </summary>
+        internal const string Ual2 = "Assets/_Eclipse/Datuak/Animazioa/UAL2/UAL2_Standard.fbx";
         internal const string DatuKarpeta = "Assets/_Eclipse/Datuak/Jokalaria";
         internal const string ProbaKarpeta = DatuKarpeta + "/Proba";
         private const string GorputzMat = DatuKarpeta + "/M_HypJo_Gorputza.mat";
@@ -51,11 +57,16 @@ namespace Eclipse.EditorTresnak
             (HypJoKarpeta + "/T_Cyborg_Emission_2k.png", "8d30fc493edadcf7e8b31cbf2a5820e005a5e494977a5be92c5510c2a88bb9f3"),
             (HypJoKarpeta + "/T_Cyborg_MetallicSmoothness_URP_2k.png", "9a41519181c5d15a5d25033e76da60420ad594d6973414188ca878f6971f4d82"),
             (Ual, "21b32d912da3cb93426d974fb945e86f5b2e86970acd2ce89905e0fbf9f1dcc2"),
+            (Ual2, "d26d0e9f4a202d473194c056045143095a605a53ba1d823ef24055be4b86851d"),
         };
 
         // ---------- Animator-aren definizioa ----------
         // UAL klipen abiadura naturala, root motion bertsiotik neurtua (Blender, ~/ECLIPSE_babeskopia/a2_blender/informes/a2/a2_ual_abiadurak.json):
-        // Walk 0,975; Jog 5,357; Sprint 8,25; Crouch_Fwd 0,75 m/s. Atalasea = abiadura naturala: oinak ez dira irristatzen.
+        // Walk 0,975; Jog 5,357; Sprint 8,25; Crouch_Fwd 0,75 m/s.
+        // A11.10 (28/11): atalasea = abiadura naturala ez da nahikoa: 1D blend tree-ak zikloen iraupenak normalizatzen ditu (Walk 1,333 s,
+        // Jog 0,933 s, Sprint 0,667 s) eta nahasketaren abiadura ez da lineala. Jokoan neurtuta (A11OinIrristatzea, euskarri-oina): oinez 3 m/s-tan
+        // oinak +0,40 m/s irristatzen ziren (%13) eta korrika 6 m/s-tan +0,49 (%8). Atalaseak eredutik kalkulatuta, nahasketak zehazki 3 m/s
+        // (oinez) eta 6 m/s (korrika) eman ditzan: Jog 4,59 (3 m/s-tan Jog %56) eta Sprint 9,53 (6 m/s-tan Sprint %29).
         // A3: "Arma" geruza (gorputzaren goiko aldea, maskararekin), lehenetsiz 0 pisua: JokalariArma-k 1 jartzen du pistola duenean.
         private const string Maskara = DatuKarpeta + "/AM_GorputzGoikoa.mask";
 
@@ -94,8 +105,8 @@ namespace Eclipse.EditorTresnak
                             {
                                 new AnimUmeDef { Klipa = "Idle_Loop", Atalasea = 0f },
                                 new AnimUmeDef { Klipa = "Walk_Loop", Atalasea = 0.975f },
-                                new AnimUmeDef { Klipa = "Jog_Fwd_Loop", Atalasea = 5.357f },
-                                new AnimUmeDef { Klipa = "Sprint_Loop", Atalasea = 8.25f },
+                                new AnimUmeDef { Klipa = "Jog_Fwd_Loop", Atalasea = 4.59f },
+                                new AnimUmeDef { Klipa = "Sprint_Loop", Atalasea = 9.53f },
                             },
                         },
                         new AnimEgoeraDef
@@ -122,7 +133,8 @@ namespace Eclipse.EditorTresnak
                 },
                 new AnimGeruzaDef
                 {
-                    Izena = "Arma", Maskara = goikoa, Pisua = 0f, Lehenetsia = "Eutsi",
+                    // A9: IK pasa (JokalariFusilIK): fusilarekin bi eskuak armaren gainean; EMP-arekin pisua 0.
+                    Izena = "Arma", Maskara = goikoa, Pisua = 0f, Lehenetsia = "Eutsi", IkPasa = true,
                     Egoerak = new[]
                     {
                         new AnimEgoeraDef { Izena = "Eutsi", Klipa = "Pistol_Idle_Loop", Kokapena = new Vector3(300f, 0f) },
@@ -153,6 +165,33 @@ namespace Eclipse.EditorTresnak
                         new AnimTrantsizioDef { Nondik = "Kaltea", Nora = "Eutsi", Irteera = 0.8f, Iraupena = 0.15f },
                     },
                 },
+                new AnimGeruzaDef
+                {
+                    // A11: katana eskuan (gorputzaren goiko aldea). JokalariKatana-k pisua kudeatzen du (aterata = 1); IK pasa ateratzeko.
+                    Izena = "Katana", Maskara = goikoa, Pisua = 0f, Lehenetsia = "Eutsi", IkPasa = true,
+                    Egoerak = new[]
+                    {
+                        new AnimEgoeraDef { Izena = "Eutsi", Klipa = "Sword_Idle", Kokapena = new Vector3(300f, 0f) },
+                    },
+                    Trantsizioak = Array.Empty<AnimTrantsizioDef>(),
+                },
+                new AnimGeruzaDef
+                {
+                    // A11: katanaren erasoak (gorputz osoa). Kodeak CrossFade bidez abiarazten ditu (JokalariKatana) eta pisua erasoan bakarrik
+                    // da 1 ("Hutsa" egoera hutsa da: pisu 0-rekin bakarrik). A11.10: egoerak JokalariKatana.ErasoEgoerak-etik (iturri bakarra):
+                    // Arina1..3 = UAL2 (Sword_Regular_A, Sword_Regular_B, Sword_Heavy_Combo-ren zatia), Karga eta Astuna = UAL1 Sword_Attack,
+                    // U1_Arina1..3 = A11-ko lehenak (A/B). UAL2-ko egoerek ez dute irteera-trantsiziorik: azken fotogramari eusten diote pisua
+                    // 0 izan arte (klip laburrak: bestela berreskuratzea amaitu baino lehen itzuliko lirateke oinarrizko posera).
+                    Izena = "KatanaErasoa", Pisua = 0f, Lehenetsia = "Hutsa", IkPasa = true,
+                    Egoerak = new[] { new AnimEgoeraDef { Izena = "Hutsa", Kokapena = new Vector3(300f, 0f) } }
+                        .Concat(Borroka.JokalariKatana.ErasoEgoerak.Select((e, i) => new AnimEgoeraDef
+                        {
+                            Izena = e.Egoera, Klipa = e.Klipa, Abiadura = e.Abiadura, Kokapena = new Vector3(560f + i / 4 * 260f, -180f + i % 4 * 120f),
+                        })).ToArray(),
+                    Trantsizioak = Borroka.JokalariKatana.ErasoEgoerak.Where(e => e.Klipa == "Sword_Attack" && e.Egoera != "Karga")
+                        .Select(e => new AnimTrantsizioDef { Nondik = e.Egoera, Nora = "Hutsa", Irteera = 0.97f, Iraupena = e.Egoera == "Astuna" ? 0.15f : 0.1f })
+                        .ToArray(),
+                },
             },
         };
 
@@ -169,6 +208,9 @@ namespace Eclipse.EditorTresnak
         }
 
         /// <summary>Batchmode: aurrebista; -eclipseAplikatu-rekin, aplikatu.</summary>
+        /// <summary>A11: Pipeline-tik (Editorea irekita): emaitza testuala.</summary>
+        public static string Editorean(bool aplikatu) => Exekutatu(aplikatu) ? $"{Marka}_OK" : $"{Marka}_ERROR";
+
         public static void BatchJokalariBisuala()
         {
             bool aplikatu = Environment.GetCommandLineArgs().Contains("-eclipseAplikatu");
@@ -198,12 +240,24 @@ namespace Eclipse.EditorTresnak
                 Material gorputza = Materiala(GorputzMat, false, aplikatu, aldaketak);
                 Material zapia = Materiala(ZapiMat, true, aplikatu, aldaketak);
                 HypJoInportazioa(gorputza, zapia, aplikatu, aldaketak, egiaztapenak);
-                UalInportazioa(aplikatu, aldaketak, egiaztapenak);
+                bool ual1 = UalInportazioa(Ual, aplikatu, aldaketak);
+                bool ual2 = UalInportazioa(Ual2, aplikatu, aldaketak);
+                if (aplikatu || (ual1 && ual2))
+                {
+                    UalKlipakEgiaztatu(egiaztapenak);
+                }
                 AvatarMask goikoa = AnimatorEraikitzailea.GoikoMaskara(Maskara, aplikatu, aldaketak);
                 Dictionary<string, AnimationClip> klipak = UalKlipak();
                 AnimKontrolDef definizioa = KontrolDefinizioa(goikoa);
                 if (AnimatorEraikitzailea.Egiaztatu(Kontrolagailua, definizioa, k => klipak.TryGetValue(k, out AnimationClip c) ? c : null, aplikatu, out AnimatorController kontrolagailua))
                 {
+                    // A11: kontrolagailua ezabatu eta berriz sortzen da (GUID bera): aurrefabrikatuak memorian erreferentzia zaharra izan dezake
+                    // (null). Berriz inportatuta, erreferentzia berreskuratzen da eta egiaztapenak ez du huts egiten.
+                    if (aplikatu && File.Exists(AurrefabBidea))
+                    {
+                        AssetDatabase.ImportAsset(AurrefabBidea, ImportAssetOptions.ForceUpdate);
+                    }
+
                     aldaketak.Add($"Animator Controller {(aplikatu ? "eraikia" : "eraikiko litzateke")}: {Kontrolagailua} — Oinarria (3 egoera) + Arma (5 egoera, maskara, pisua 0)");
                 }
                 AurrefabrikatuaEgiaztatu(kontrolagailua, gorputza, zapia, aplikatu, aldaketak, egiaztapenak);
@@ -429,14 +483,20 @@ namespace Eclipse.EditorTresnak
             }
         }
 
-        /// <summary>E0/P3-ko konfigurazioa: Humanoid, root motion gabe (erroa posean), _Loop klipak begizta.</summary>
-        private static void UalInportazioa(bool aplikatu, List<string> aldaketak, List<string> egiaztapenak)
+        /// <summary>
+        /// A11.10: UAL2-ko ezpata-klipetan (Sword_*) gorputzaren biraketa ez da posean gordetzen (root motion-era doa, eta Animator-ak ez du
+        /// aplikatzen): konboek 160–360°-ko bueltak dituzte, eta horrela gorputzak beti begiratzen du aurrera (helburura), konpentsaziorik gabe.
+        /// </summary>
+        private static bool BiraketaAteratzekoa(string bidea, string klipa) => bidea == Ual2 && klipa.StartsWith("Sword_", StringComparison.Ordinal);
+
+        /// <summary>E0/P3-ko konfigurazioa (UAL1 eta UAL2): Humanoid, root motion gabe (erroa posean), _Loop klipak begizta.</summary>
+        private static bool UalInportazioa(string bidea, bool aplikatu, List<string> aldaketak)
         {
-            var imp = (ModelImporter)AssetImporter.GetAtPath(Ual);
+            var imp = (ModelImporter)AssetImporter.GetAtPath(bidea);
             bool KlipaZuzena(ModelImporterClipAnimation k) =>
                 k.name == KlipIzena(k.takeName)
                 && k.loopTime == k.name.EndsWith("_Loop", StringComparison.OrdinalIgnoreCase) && !k.loopPose
-                && k.lockRootRotation && k.lockRootPositionXZ && k.lockRootHeightY
+                && k.lockRootRotation == !BiraketaAteratzekoa(bidea, k.name) && k.lockRootPositionXZ && k.lockRootHeightY
                 && !k.keepOriginalPositionXZ && !k.keepOriginalOrientation && k.keepOriginalPositionY;
 
             bool zuzena = imp.bakeAxisConversion && imp.animationType == ModelImporterAnimationType.Human
@@ -445,10 +505,10 @@ namespace Eclipse.EditorTresnak
                           && imp.clipAnimations.Length > 0 && imp.clipAnimations.All(KlipaZuzena);
             if (!zuzena)
             {
-                aldaketak.Add($"Inportazioa: {Ual} → Humanoid, root motion gabe, _Loop klipak begizta");
+                aldaketak.Add($"Inportazioa: {bidea} → Humanoid, root motion gabe, _Loop klipak begizta{(bidea == Ual2 ? ", Sword_* biraketa posetik kanpo" : string.Empty)}");
                 if (!aplikatu)
                 {
-                    return;
+                    return false;
                 }
 
                 imp.bakeAxisConversion = true;
@@ -457,7 +517,7 @@ namespace Eclipse.EditorTresnak
                 imp.importAnimation = true;
                 imp.SaveAndReimport();
 
-                imp = (ModelImporter)AssetImporter.GetAtPath(Ual);
+                imp = (ModelImporter)AssetImporter.GetAtPath(bidea);
                 imp.motionNodeName = string.Empty;
                 ModelImporterClipAnimation[] klipak = imp.defaultClipAnimations;
                 foreach (ModelImporterClipAnimation k in klipak)
@@ -465,7 +525,7 @@ namespace Eclipse.EditorTresnak
                     k.name = KlipIzena(k.takeName);
                     k.loopTime = k.name.EndsWith("_Loop", StringComparison.OrdinalIgnoreCase);
                     k.loopPose = false;
-                    k.lockRootRotation = true;
+                    k.lockRootRotation = !BiraketaAteratzekoa(bidea, k.name);
                     k.lockRootPositionXZ = true;
                     k.lockRootHeightY = true;
                     k.keepOriginalPositionXZ = false;
@@ -477,27 +537,47 @@ namespace Eclipse.EditorTresnak
                 imp.SaveAndReimport();
             }
 
-            if (aplikatu || zuzena)
-            {
-                Dictionary<string, AnimationClip> klipakIzenez = UalKlipak();
-                string[] behar = KontrolDefinizioa(null).Geruzak.SelectMany(g => g.Egoerak)
-                    .SelectMany(e => e.Umeak != null ? e.Umeak.Select(u => u.Klipa) : e.Klipa != null ? new[] { e.Klipa } : Array.Empty<string>()).ToArray();
-                string[] faltan = behar.Where(b => !klipakIzenez.ContainsKey(b)).ToArray();
-                if (faltan.Length > 0)
-                {
-                    throw new InvalidOperationException($"UAL klipak falta dira: {string.Join(", ", faltan)}");
-                }
+            return zuzena;
+        }
 
-                Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(Ual).OfType<Avatar>().FirstOrDefault();
-                egiaztapenak.Add($"UAL: {klipakIzenez.Count} klip, Avatar human={avatar != null && avatar.isHuman}; erabiliak: {string.Join(", ", behar)}");
+        /// <summary>Animator-ak behar dituen klip guztiak UAL1 edo UAL2-n daudela eta avatarrak humanoideak direla.</summary>
+        private static void UalKlipakEgiaztatu(List<string> egiaztapenak)
+        {
+            Dictionary<string, AnimationClip> klipakIzenez = UalKlipak();
+            string[] behar = KontrolDefinizioa(null).Geruzak.SelectMany(g => g.Egoerak)
+                .SelectMany(e => e.Umeak != null ? e.Umeak.Select(u => u.Klipa) : e.Klipa != null ? new[] { e.Klipa } : Array.Empty<string>()).ToArray();
+            string[] faltan = behar.Where(b => !klipakIzenez.ContainsKey(b)).ToArray();
+            if (faltan.Length > 0)
+            {
+                throw new InvalidOperationException($"UAL klipak falta dira: {string.Join(", ", faltan)}");
             }
+
+            Avatar avatar = AssetDatabase.LoadAllAssetsAtPath(Ual).OfType<Avatar>().FirstOrDefault();
+            Avatar avatar2 = AssetDatabase.LoadAllAssetsAtPath(Ual2).OfType<Avatar>().FirstOrDefault();
+            egiaztapenak.Add($"UAL1+UAL2: {klipakIzenez.Count} klip, Avatar human={avatar != null && avatar.isHuman}/{avatar2 != null && avatar2.isHuman}; "
+                             + $"erabiliak: {string.Join(", ", behar)}");
         }
 
         /// <summary>FBX-ko hartzearen izena aurrizkirik gabe: "Armature|Idle_Loop" → "Idle_Loop".</summary>
         private static string KlipIzena(string hartzea) => hartzea.Substring(hartzea.LastIndexOf('|') + 1);
 
-        internal static Dictionary<string, AnimationClip> UalKlipak() =>
-            AssetDatabase.LoadAllAssetRepresentationsAtPath(Ual).OfType<AnimationClip>()
+        /// <summary>UAL1-eko klipak eta, izen berririk badute, UAL2-koak (izen bera: UAL1-ekoa gelditzen da, lehengo portaera aldatu gabe).</summary>
+        internal static Dictionary<string, AnimationClip> UalKlipak()
+        {
+            Dictionary<string, AnimationClip> d = KlipakFbx(Ual);
+            foreach (KeyValuePair<string, AnimationClip> kv in KlipakFbx(Ual2))
+            {
+                if (!d.ContainsKey(kv.Key))
+                {
+                    d[kv.Key] = kv.Value;
+                }
+            }
+
+            return d;
+        }
+
+        private static Dictionary<string, AnimationClip> KlipakFbx(string bidea) =>
+            AssetDatabase.LoadAllAssetRepresentationsAtPath(bidea).OfType<AnimationClip>()
                 .Where(k => !k.name.StartsWith("__preview__", StringComparison.Ordinal))
                 .GroupBy(k => k.name).ToDictionary(g => g.Key, g => g.First());
 

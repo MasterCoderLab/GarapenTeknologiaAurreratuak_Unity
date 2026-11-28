@@ -93,7 +93,11 @@ namespace Eclipse.Proba
         private const float Abiadura = 3f;
         private const float KorrikaAbiadura = 6f;
         private const float Grabitatea = -19.6f;
-        private const float Sentikortasuna = 0.1f;
+        /// <summary>Saguaren sentikortasuna (gradu/pixel), aukeretako biderkatzailearekin (A7).</summary>
+        private static float Sentikortasuna => 0.1f * Jokoa.JokoAukerak.Sentikortasuna;
+
+        /// <summary>Mandoaren eskuineko makila: gradu/segundo gehienez (A7).</summary>
+        private const float MandoBegirada = 170f;
         private const float KameraErradioa = 0.2f;
 
         /// <summary>Kamera hirugarren pertsonan, buruaren espazioan: sorbaldaren gainetik (A2). Aurrekoa, erreferentzia gisa: (0, 0, -3), erdian.</summary>
@@ -112,6 +116,7 @@ namespace Eclipse.Proba
         private Vector3 _hasiera;
         private Quaternion _hasierakoBiraketa;
         private float _pitch;
+        private float _atzerakada;
         private float _abiaduraY;
         private bool _hirugarrena;
         private bool _sarreraBlokeatuta;
@@ -234,6 +239,7 @@ namespace Eclipse.Proba
             // Eszenako kamera berrerabili: Play amaitzean jatorrizko egoerara itzultzen da.
             _kamera.nearClipPlane = 0.05f;
             _kamera.transform.SetParent(_burua, false);
+            Efektuak.PostProzesua.Aplikatu(_kamera);
             KameraModuaEzarri(false);
             KurtsoreaBlokeatu(true);
         }
@@ -242,8 +248,43 @@ namespace Eclipse.Proba
         {
             Keyboard teklatua = Keyboard.current;
             Mouse sagua = Mouse.current;
+            Gamepad mandoa = Gamepad.current;
+            if ((teklatua == null || sagua == null) && mandoa == null)
+            {
+                return;
+            }
+
+            if (Hud.JokoMenua.PausanDago)
+            {
+                return;
+            }
+
+            if (_atzerakada > 0f)
+            {
+                float r = Mathf.Min(_atzerakada, 7f * Time.deltaTime);
+                _atzerakada -= r;
+                _pitch = Mathf.Clamp(_pitch + r, -85f, 85f);
+                _burua.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+
+            // A7: mandoa (Input System). Makilak mugitzean kurtsorea blokeatzen da (jokoan sartzeko).
+            if (mandoa != null && !_sarreraBlokeatuta)
+            {
+                Vector2 begira = mandoa.rightStick.ReadValue();
+                if (begira.sqrMagnitude > 0.02f)
+                {
+                    Begiratu(new Vector2(begira.x, begira.y) * (MandoBegirada * Jokoa.JokoAukerak.Sentikortasuna * Time.deltaTime / Sentikortasuna));
+                }
+
+                if (Cursor.lockState != CursorLockMode.Locked && (mandoa.leftStick.ReadValue().sqrMagnitude > 0.1f || begira.sqrMagnitude > 0.1f))
+                {
+                    KurtsoreaBlokeatu(true);
+                }
+            }
+
             if (teklatua == null || sagua == null)
             {
+                Mugitu(null);
                 return;
             }
 
@@ -254,7 +295,8 @@ namespace Eclipse.Proba
                 return;
             }
 
-            if (teklatua.escapeKey.wasPressedThisFrame)
+            // A11.11: Esc-ek panel narratibo bat itxi badu fotograma honetan (edo aurrekoan), ez askatu kurtsorea.
+            if (teklatua.escapeKey.wasPressedThisFrame && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
             {
                 KurtsoreaBlokeatu(false);
             }
@@ -276,6 +318,19 @@ namespace Eclipse.Proba
             Mugitu(blokeatuta ? teklatua : null);
         }
 
+        private float _dardaraIndarra, _dardaraAmaiera, _dardaraIraupena = 0.1f;
+
+        /// <summary>A11: kameraren dardara laburra hirugarren pertsonan (adib. katanaren kolpeak). Gainjartzean indartsuena gordetzen da.</summary>
+        public void Dardara(float indarra, float iraupena)
+        {
+            if (Time.time >= _dardaraAmaiera || indarra >= _dardaraIndarra)
+            {
+                _dardaraIndarra = indarra;
+                _dardaraIraupena = Mathf.Max(0.01f, iraupena);
+                _dardaraAmaiera = Time.time + _dardaraIraupena;
+            }
+        }
+
         private void LateUpdate()
         {
             if (!_hirugarrena)
@@ -283,22 +338,59 @@ namespace Eclipse.Proba
                 return;
             }
 
-            // Kamera sorbaldaren atzean, baina horma baten aurretik geldituta: SphereCast bakarra burutik helburura,
-            // beraz burutik kamerarainoko zuzena beti libre dago. Trigger-ak (Gela_*) ez dira kontuan hartzen.
-            Vector3 helburua = _burua.TransformDirection(KameraDesplazamendua);
-            float luzera = helburua.magnitude;
-            Vector3 norabidea = helburua / luzera;
-            float distantzia = luzera;
-            if (Physics.SphereCast(_burua.position, KameraErradioa, norabidea, out RaycastHit jo, luzera, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            // Kamera sorbaldaren atzean, baina horma baten aurretik geldituta. Trigger-ak (Gela_*) ez dira kontuan hartzen.
+            // A10.4: bi urratseko araua (KameraKokapena, inoiz ez A9-koa baino okerrago).
+            Vector3 kokapena = KameraKokapena(_burua.position, _burua.rotation, KameraDesplazamendua, KameraErradioa, Physics.DefaultRaycastLayers, out float distantzia);
+            if (Time.time < _dardaraAmaiera)
             {
-                distantzia = Mathf.Max(jo.distance - 0.05f, 0f);
+                // Perlin zarata (leuna), amaierarantz ahultzen da.
+                float u = (_dardaraAmaiera - Time.time) / _dardaraIraupena;
+                float a = 2f * _dardaraIndarra * u * u;
+                kokapena += _burua.rotation * new Vector3((Mathf.PerlinNoise(Time.time * 37f, 0.3f) - 0.5f) * a, (Mathf.PerlinNoise(0.7f, Time.time * 41f) - 0.5f) * a, 0f);
             }
 
-            _kamera.transform.SetPositionAndRotation(_burua.position + norabidea * distantzia, _burua.rotation);
+            _kamera.transform.SetPositionAndRotation(kokapena, _burua.rotation);
             if (_bisuala != null)
             {
                 _bisuala.KameraHurbil(distantzia < KameraHurbilMuga);
             }
+        }
+
+        /// <summary>
+        /// Hirugarren pertsonako kameraren kokapena (A10.4). Lehengo araua: SphereCast bakarra burutik sorbaldako helburura (diagonalean);
+        /// albo batean horma bat bazegoen, kamera burura hurbiltzen zen (M2-ko ekialdeko pasabidean 0,7 m-ra, eta eredua ezkutatzen zen).
+        /// Arau berria, bi urratsetan: 1) albokoa (x, y) burutik; horma batek mozten badu, pibota hormaren aurrean geratzen da;
+        /// 2) atzerakoa (z) pibotetik. Berria erabiltzen da urrunago badago, burutik kamerarako bidea libre badago eta kamera ezer ukitu
+        /// gabe badago; bestela lehengoa. Beraz, ez da inoiz lehengoa baino okerragoa, eta espazio irekian berdin-berdina da.
+        /// </summary>
+        public static Vector3 KameraKokapena(Vector3 burua, Quaternion biraketa, Vector3 desplazamendua, float erradioa, int maskara, out float distantzia)
+        {
+            Vector3 zaharra = burua + KameraMugatu(burua, biraketa * desplazamendua, erradioa, maskara);
+            float dZaharra = Vector3.Distance(burua, zaharra);
+            Vector3 pibota = burua + KameraMugatu(burua, biraketa * new Vector3(desplazamendua.x, desplazamendua.y, 0f), erradioa, maskara);
+            Vector3 berria = pibota + KameraMugatu(pibota, biraketa * new Vector3(0f, 0f, desplazamendua.z), erradioa, maskara);
+            Vector3 tartea = berria - burua;
+            float dBerria = tartea.magnitude;
+            bool baliozkoa = dBerria > dZaharra + 0.01f
+                             && !Physics.SphereCast(burua, erradioa, tartea / dBerria, out _, dBerria, maskara, QueryTriggerInteraction.Ignore)
+                             && !Physics.CheckSphere(berria, erradioa * 0.5f, maskara, QueryTriggerInteraction.Ignore);
+            distantzia = baliozkoa ? dBerria : dZaharra;
+            return baliozkoa ? berria : zaharra;
+        }
+
+        /// <summary>Jatorritik bektorearen norabidean SphereCast: talka badago, talkaren aurretik 5 cm; bestela bektore osoa.</summary>
+        private static Vector3 KameraMugatu(Vector3 jatorria, Vector3 bektorea, float erradioa, int maskara)
+        {
+            float luzera = bektorea.magnitude;
+            if (luzera < 1e-4f)
+            {
+                return Vector3.zero;
+            }
+
+            Vector3 norabidea = bektorea / luzera;
+            return Physics.SphereCast(jatorria, erradioa, norabidea, out RaycastHit jo, luzera, maskara, QueryTriggerInteraction.Ignore)
+                ? norabidea * Mathf.Max(jo.distance - 0.05f, 0f)
+                : bektorea;
         }
 
         private void OnDisable()
@@ -316,6 +408,26 @@ namespace Eclipse.Proba
 
             string kurtsorea = Cursor.lockState == CursorLockMode.Locked ? "Esc: kurtsorea askatu" : "Egin klik jokoan kurtsorea hartzeko";
             GUI.Label(new Rect(10f, 10f, 700f, 24f), $"WASD: mugitu  |  Shift: korrika  |  Ctrl: makurtu  |  Zuriunea: jauzi  |  V: kamera ({(_hirugarrena ? "3." : "1.")} pertsona)  |  {kurtsorea}");
+        }
+
+        /// <summary>Armaren atzerakada (A7): begirada gora "graduak", %70 berez berreskuratzen da.</summary>
+        /// <summary>A11: mugimendu-abiaduraren biderkatzailea (katanaren erasoan motelago). 1 = normala.</summary>
+        public float AbiaduraBiderkatzailea { get; set; } = 1f;
+
+        /// <summary>A11: kanpoko desplazamendu bat (katanaren urratsa) CharacterController-arekin: hormak errespetatzen ditu.</summary>
+        public void KanpoMugimendua(Vector3 desplazamendua)
+        {
+            if (_kontrolagailua != null && _kontrolagailua.enabled && desplazamendua.sqrMagnitude > 0f)
+            {
+                _kontrolagailua.Move(desplazamendua);
+            }
+        }
+
+        public void Atzerakada(float graduak)
+        {
+            _pitch = Mathf.Clamp(_pitch - graduak, -85f, 85f);
+            _burua.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            _atzerakada += graduak * 0.7f;
         }
 
         private void Begiratu(Vector2 delta)
@@ -339,6 +451,20 @@ namespace Eclipse.Proba
                 korrika = teklatua.shiftKey.isPressed;
             }
 
+            Gamepad mandoa = Gamepad.current;
+            if (mandoa != null && !_sarreraBlokeatuta && !Hud.JokoMenua.PausanDago)
+            {
+                Vector2 makila = mandoa.leftStick.ReadValue();
+                if (makila.sqrMagnitude > 0.02f)
+                {
+                    sarrera = Vector2.ClampMagnitude(sarrera + makila, 1f);
+                }
+
+                korrika |= mandoa.leftShoulder.isPressed || mandoa.leftStickButton.isPressed;
+                jauzi |= mandoa.buttonSouth.wasPressedThisFrame;
+                _makurtuNahi |= mandoa.buttonEast.isPressed;
+            }
+
             AltueraEguneratu();
             bool makurtuta = Makurtuta;
             Vector3 norabidea = Vector3.ClampMagnitude(transform.right * sarrera.x + transform.forward * sarrera.y, 1f);
@@ -351,7 +477,7 @@ namespace Eclipse.Proba
                 _abiaduraY += Grabitatea * Time.deltaTime;
             }
 
-            float lurAbiadura = makurtuta ? MakurAbiadura : korrika ? KorrikaAbiadura : Abiadura;
+            float lurAbiadura = (makurtuta ? MakurAbiadura : korrika ? KorrikaAbiadura : Abiadura) * Mathf.Clamp01(AbiaduraBiderkatzailea);
             CollisionFlags talkak = _kontrolagailua.Move((norabidea * lurAbiadura + Vector3.up * _abiaduraY) * Time.deltaTime);
             if ((talkak & CollisionFlags.Above) != 0 && _abiaduraY > 0f)
             {

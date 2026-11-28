@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_zabala_m1
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: zabala_m1
+  Hizlaria: Dr. Ane Zabala
+  Rola: Kontrol gelako arduraduna
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: Segurtasun-terminala aktibatzen baduzu, energia sektorerako atea irekiko da. Han sorgailuak daude... eta oraindik esperimentua elikatzen dute.
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Zergatik ez duzue energia moztu?
+      Hurrengoa: moztu
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bukatu.
+      Hurrengoa: 
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: moztu
+    Hizlaria: 
+    Testua: "Saiatu ginen. Sistemak ukatu egin zuen: \xABAgintaritzaren agindua: energia ez eten\xBB. Norbaitek nahi du esperimentuak jarraitzea, edozein preziotan."
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - energia_agindua
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

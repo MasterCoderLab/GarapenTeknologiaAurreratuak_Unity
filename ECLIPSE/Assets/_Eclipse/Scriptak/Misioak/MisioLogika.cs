@@ -57,6 +57,12 @@ namespace Eclipse.Misioak
 
         public bool BetetaDago(string id) => id != null && _beteak.Contains(id);
 
+        /// <summary>Uneko faseko helburuak (amaituta badago, hutsik).</summary>
+        public IReadOnlyList<string> UnekoHelburuak() => Amaituta ? (IReadOnlyList<string>)System.Array.Empty<string>() : _faseak[UnekoFasea].Helburuak;
+
+        /// <summary>Helburu guztiak, faseen ordenan.</summary>
+        public IEnumerable<string> HelburuGuztiak() => _faseak.SelectMany(f => f.Helburuak);
+
         public BeteEmaitza Bete(string id)
         {
             if (string.IsNullOrEmpty(id) || !_faseak.Any(fasea => fasea.Helburuak.Contains(id)))

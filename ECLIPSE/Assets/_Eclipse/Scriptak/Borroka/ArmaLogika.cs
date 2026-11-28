@@ -23,7 +23,12 @@ namespace Eclipse.Borroka
     /// </summary>
     public sealed class ArmaLogika
     {
-        public ArmaLogika(int kargadorea = 8, int erreserba = 24, int erreserbaGehienez = 64, float kadentzia = 0.3f, float birkargaDenbora = 1.5f)
+        /// <summary>Kargadorearen tamaina lehenetsia (HUD-aren pipak).</summary>
+        public const int KargadoreLehenetsia = 8;
+
+        /// <param name="larrialdiKarga">A9: energia-arma (EMP): erreserbarik gabe, larrialdiko karga motela. Fusilak ez du (balak).</param>
+        public ArmaLogika(int kargadorea = KargadoreLehenetsia, int erreserba = 24, int erreserbaGehienez = 64, float kadentzia = 0.3f, float birkargaDenbora = 1.5f,
+            bool larrialdiKarga = true)
         {
             if (kargadorea <= 0 || erreserba < 0 || erreserbaGehienez < erreserba || kadentzia < 0f || birkargaDenbora < 0f)
             {
@@ -36,7 +41,15 @@ namespace Eclipse.Borroka
             ErreserbaGehienez = erreserbaGehienez;
             Kadentzia = kadentzia;
             BirkargaDenbora = birkargaDenbora;
+            LarrialdiKargaDu = larrialdiKarga;
         }
+
+        /// <summary>A9: arma honek larrialdiko karga du (EMP-a bai; fusila ez).</summary>
+        public bool LarrialdiKargaDu { get; }
+
+        /// <summary>A9: birkargaren aurrerapena, 0 (hasi berria) – 1 (amaituta); birkargatzen ez badago, 0. Animazio prozeduralerako.</summary>
+        public float BirkargaAurrerapena(float orain) =>
+            !Birkargatzen || BirkargaDenbora <= 0f ? 0f : Math.Max(0f, Math.Min(1f, 1f - (_birkargaAmaiera - orain) / BirkargaDenbora));
 
         public int KargadoreTamaina { get; }
 
@@ -52,10 +65,23 @@ namespace Eclipse.Borroka
 
         public bool Birkargatzen => _birkargaAmaiera > 0f;
 
+        /// <summary>A9: energiarik gabe (erreserba hutsik eta kargadorean LarrialdiGehienez baino gutxiago), EMP-ak tiro bat kargatzen du tarte honetan (s).</summary>
+        public const float LarrialdiTartea = 6f;
+
+        /// <summary>A9: larrialdiko kargaren muga. Survival horror-a: urria, baina jokalaria ez da inoiz guztiz armarik gabe geratzen (0 / 0).</summary>
+        public const int LarrialdiGehienez = 2;
+
+        /// <summary>A9: misio-hasieran bermatutako gutxieneko energia (kargadorea + erreserba).</summary>
+        public const int MisioGutxienekoa = 16;
+
+        /// <summary>Larrialdiko karga martxan (HUD-ak erakusteko).</summary>
+        public bool LarrialdiKarga => _larrialdiHurrengoa > 0f;
+
         private float _azkenTiroa = float.NegativeInfinity;
         private float _birkargaAmaiera;
+        private float _larrialdiHurrengoa;
 
-        /// <summary>Birkarga amaitzen da denbora iristean. Fotograma bakoitzean deitu.</summary>
+        /// <summary>Birkarga amaitzen da denbora iristean; energiarik gabe, larrialdiko karga motela. Fotograma bakoitzean deitu.</summary>
         public void Eguneratu(float orain)
         {
             if (Birkargatzen && orain >= _birkargaAmaiera)
@@ -66,6 +92,30 @@ namespace Eclipse.Borroka
                 Erreserba -= hartu;
                 _birkargaAmaiera = 0f;
             }
+
+            if (LarrialdiKargaDu && !Birkargatzen && Erreserba == 0 && Kargadorean < Math.Min(LarrialdiGehienez, KargadoreTamaina))
+            {
+                if (_larrialdiHurrengoa <= 0f)
+                {
+                    _larrialdiHurrengoa = orain + LarrialdiTartea;
+                }
+                else if (orain >= _larrialdiHurrengoa)
+                {
+                    Kargadorean++;
+                    _larrialdiHurrengoa = 0f;
+                }
+            }
+            else
+            {
+                _larrialdiHurrengoa = 0f;
+            }
+        }
+
+        /// <summary>A9: gutxieneko energia bermatu (kargadorea + erreserba), erreserbari gehituta. Benetan gehitutakoa itzultzen du.</summary>
+        public int GutxienekoaBermatu(int guztira)
+        {
+            int falta = guztira - (Kargadorean + Erreserba);
+            return falta > 0 ? MunizioaGehitu(falta) : 0;
         }
 
         public TiroEmaitza Tiro(float orain)
@@ -103,6 +153,13 @@ namespace Eclipse.Borroka
 
             _birkargaAmaiera = orain + BirkargaDenbora;
             return true;
+        }
+
+        /// <summary>Partida gordetik egoera berrezarri (balioak mugatuta; birkargarik gabe).</summary>
+        public void EgoeraEzarri(int kargadorea, int erreserba)
+        {
+            Kargadorean = Math.Max(0, Math.Min(kargadorea, KargadoreTamaina));
+            Erreserba = Math.Max(0, Math.Min(erreserba, ErreserbaGehienez));
         }
 
         /// <summary>Munizio-kaxa: erreserbara, mugaraino. Benetan gehitutakoa itzultzen du.</summary>

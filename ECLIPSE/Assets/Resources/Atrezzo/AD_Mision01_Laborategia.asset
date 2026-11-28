@@ -122,14 +122,6 @@ MonoBehaviour:
     Lekua: {x: 4.1333065, y: 0, z: 17.65}
     Yaw: 90
     Gela: Gela_C_Pasilloa_Esnatzea_Mantentzea
-  - Pieza: PF_At_Seinalea_Bioarriskua
-    Lekua: {x: 37.8833, y: 0, z: 12.05}
-    Yaw: 90
-    Gela: Gela_C_Pasilloa_Harrera_J1
-  - Pieza: PF_At_Seinalea_Bioarriskua
-    Lekua: {x: 37.8833, y: 0, z: 14.85}
-    Yaw: 90
-    Gela: Gela_C_Pasilloa_Harrera_J1
   - Pieza: PF_At_HormaMonitorea
     Lekua: {x: 49.549995, y: 0, z: 7.0966926}
     Yaw: 180
@@ -138,14 +130,22 @@ MonoBehaviour:
     Lekua: {x: 52.35, y: 0, z: 7.1166925}
     Yaw: 180
     Gela: Gela_C_Pasilloa_Harrera_Lab1
-  - Pieza: PF_At_Seinalea_Protokoloa
-    Lekua: {x: 40.86669, y: 0, z: 39.049995}
-    Yaw: 270
-    Gela: Gela_C_Pasilloa_J1_J2
+  - Pieza: PF_At_Seinalea_Bioarriskua
+    Lekua: {x: 45.3833, y: 0, z: 12.05}
+    Yaw: 90
+    Gela: Gela_C_Pasilloa_Harrera_LabNagusia
   - Pieza: PF_At_HormaMonitorea
-    Lekua: {x: 40.84669, y: 0, z: 36.249996}
-    Yaw: 270
-    Gela: Gela_C_Pasilloa_J1_J2
+    Lekua: {x: 45.4033, y: 0, z: 14.85}
+    Yaw: 90
+    Gela: Gela_C_Pasilloa_Harrera_LabNagusia
+  - Pieza: PF_At_Seinalea_Protokoloa
+    Lekua: {x: 75.3833, y: 0, z: 14.849998}
+    Yaw: 90
+    Gela: Gela_C_Pasilloa_J4_Biologia
+  - Pieza: PF_At_Seinalea_Bioarriskua
+    Lekua: {x: 75.3833, y: 0, z: 17.649998}
+    Yaw: 90
+    Gela: Gela_C_Pasilloa_J4_Biologia
   - Pieza: PF_At_Erakustokia
     Lekua: {x: 0.6030584, y: 0, z: 3.7461166}
     Yaw: 90
@@ -162,12 +162,8 @@ MonoBehaviour:
     Lekua: {x: 4.7038817, y: 0, z: 0.7280584}
     Yaw: -0
     Gela: Gela_Esnatzea
-  - Pieza: PF_At_OheMedikoa
-    Lekua: {x: 43.096115, y: 0, z: 10.52194}
-    Yaw: 180
-    Gela: Gela_Harrera
-  - Pieza: PF_At_OheMedikoa
-    Lekua: {x: 45.896114, y: 0, z: 10.52194}
+  - Pieza: PF_At_LaginTankea
+    Lekua: {x: 38.896114, y: 0, z: 10.52194}
     Yaw: 180
     Gela: Gela_Harrera
   - Pieza: PF_At_Erakustokia
@@ -180,6 +176,10 @@ MonoBehaviour:
     Gela: Gela_Harrera
   - Pieza: PF_At_LaginTankea
     Lekua: {x: 42.203876, y: 0, z: 0.7280584}
+    Yaw: -0
+    Gela: Gela_Harrera
+  - Pieza: PF_At_Apalategia
+    Lekua: {x: 39.403877, y: 0, z: 0.4780584}
     Yaw: -0
     Gela: Gela_Harrera
   - Pieza: PF_At_OheMedikoa
@@ -203,8 +203,8 @@ MonoBehaviour:
     Yaw: 90
     Gela: Gela_Irteera
   - Pieza: PF_At_LaginTankea
-    Lekua: {x: 38.446114, y: 0, z: 66.771935}
-    Yaw: 180
+    Lekua: {x: 40.30388, y: 0, z: 64.47805}
+    Yaw: -0
     Gela: Gela_J5
   - Pieza: PF_At_LaginTankea
     Lekua: {x: 85.521935, y: 0, z: 100.30387}
@@ -230,55 +230,55 @@ MonoBehaviour:
     Lekua: {x: 70.521935, y: 0, z: 10.303882}
     Yaw: 270
     Gela: Gela_Lab1
-  - Pieza: PF_At_Apalategia
-    Lekua: {x: 70.771935, y: 0, z: 7.5038815}
+  - Pieza: PF_At_OheMedikoa
+    Lekua: {x: 70.521935, y: 0, z: 7.5038815}
     Yaw: 270
     Gela: Gela_Lab1
-  - Pieza: PF_At_Erakustokia
-    Lekua: {x: 70.646935, y: 0, z: 4.7038817}
+  - Pieza: PF_At_OheMedikoa
+    Lekua: {x: 70.521935, y: 0, z: 4.7038817}
     Yaw: 270
     Gela: Gela_Lab1
-  - Pieza: PF_At_LaginTankea
-    Lekua: {x: 63.02194, y: 0, z: 50.153877}
+  - Pieza: PF_At_LabMahaia
+    Lekua: {x: 63.04694, y: 5.2, z: 48.75388}
     Yaw: 270
     Gela: Gela_LabNagusia
   - Pieza: PF_At_Kontsola
-    Lekua: {x: 63.09694, y: 0, z: 44.55388}
+    Lekua: {x: 63.09694, y: 5.2, z: 44.55388}
     Yaw: 270
     Gela: Gela_LabNagusia
   - Pieza: PF_At_Erakustokia
-    Lekua: {x: 63.14694, y: 0, z: 41.753876}
+    Lekua: {x: 63.14694, y: 5.2, z: 41.75388}
+    Yaw: 270
+    Gela: Gela_LabNagusia
+  - Pieza: PF_At_Erakustokia
+    Lekua: {x: 63.14694, y: 5.2, z: 37.55388}
     Yaw: 270
     Gela: Gela_LabNagusia
   - Pieza: PF_At_Kontsola
-    Lekua: {x: 58.603878, y: 0, z: 38.153053}
-    Yaw: -0
+    Lekua: {x: 63.09694, y: 5.2, z: 33.353878}
+    Yaw: 270
     Gela: Gela_LabNagusia
+  - Pieza: PF_At_LabMahaia
+    Lekua: {x: 12.203881, y: 0, z: 23.203058}
+    Yaw: -0
+    Gela: Gela_Mantentzea
   - Pieza: PF_At_Kontsola
-    Lekua: {x: 55.80388, y: 0, z: 38.153053}
+    Lekua: {x: 9.403881, y: 0, z: 23.153057}
     Yaw: -0
-    Gela: Gela_LabNagusia
+    Gela: Gela_Mantentzea
+  - Pieza: PF_At_Kontsola
+    Lekua: {x: 2.403881, y: 0, z: 23.153057}
+    Yaw: -0
+    Gela: Gela_Mantentzea
   - Pieza: PF_At_LabMahaia
     Lekua: {x: 8.129999, y: 0, z: 36.046116}
     Yaw: 90
     Gela: Gela_Mantentzea
-  - Pieza: PF_At_Kontsola
-    Lekua: {x: 64.40305, y: 0, z: 39.846115}
-    Yaw: 90
-    Gela: Gela_Zerbitzariak
   - Pieza: PF_At_LabMahaia
-    Lekua: {x: 73.603874, y: 0, z: 38.203053}
-    Yaw: -0
-    Gela: Gela_Zerbitzariak
-  - Pieza: PF_At_LabMahaia
-    Lekua: {x: 70.80387, y: 0, z: 38.203053}
-    Yaw: -0
-    Gela: Gela_Zerbitzariak
-  - Pieza: PF_At_LabMahaia
-    Lekua: {x: 66.603874, y: 0, z: 38.203053}
+    Lekua: {x: 69.40388, y: 0, z: 38.203053}
     Yaw: -0
     Gela: Gela_Zerbitzariak
   - Pieza: PF_At_Kontsola
-    Lekua: {x: 78.09693, y: 0, z: 42.203876}
-    Yaw: 270
+    Lekua: {x: 65.20387, y: 0, z: 38.153053}
+    Yaw: -0
     Gela: Gela_Zerbitzariak

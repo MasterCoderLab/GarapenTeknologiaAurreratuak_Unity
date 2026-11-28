@@ -4,6 +4,7 @@ using System.Collections;
 using System.Linq;
 using Eclipse.Misioak;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Eclipse.Proba
 {
@@ -50,7 +51,28 @@ namespace Eclipse.Proba
 
         private IEnumerator Exekutatu()
         {
-            Debug.Log($"{Marka}_HASI debug={Debug.isDebugBuild} kontrola={_kontrola}");
+            Debug.Log($"{Marka}_HASI debug={Debug.isDebugBuild} kontrola={_kontrola} eszena={SceneManager.GetActiveScene().name} produktua={Application.productName} datuak={Application.persistentDataPath}");
+            // A9: build-a menutik hasten da (00_Hasiera): menua prest dagoela egiaztatu eta PARTIDA BERRIA simulatu.
+            if (SceneManager.GetActiveScene().name == Hud.JokoMenua.HasieraEszena)
+            {
+                float menuMuga = Time.realtimeSinceStartup + 30f;
+                while (Hud.JokoMenua.Instantzia == null)
+                {
+                    if (Time.realtimeSinceStartup > menuMuga)
+                    {
+                        Hutsa("Menu nagusia ez da sortu.");
+                        yield break;
+                    }
+
+                    yield return null;
+                }
+
+                yield return new WaitForSecondsRealtime(3f);
+                Debug.Log($"{Marka}_MENUA {Hud.JokoMenua.Instantzia.Pantaila}");
+                Misioak.JokoGordetzailea.Instantzia.PartidaBerria();
+                SceneManager.LoadScene(Hud.JokoMenua.LehenMisioa);
+            }
+
             LevelManager aurrekoa = null;
             while (true)
             {
@@ -96,6 +118,13 @@ namespace Eclipse.Proba
                     yield break;
                 }
 
+                // A9: misioko ebidentzia (armak, fusilaren bilketa, nukleoak, HUD-a): edukia kargatu arte itxaron.
+                yield return new WaitForSecondsRealtime(2f);
+                Borroka.JokalariArma arma = FindAnyObjectByType<Borroka.JokalariArma>();
+                Debug.Log($"{Marka}_A9 {eszena} arma={arma != null} aktiboa={(arma != null ? arma.Aktiboa.ToString() : "-")} fusila={(arma != null && arma.FusilaDu)}"
+                          + $" fusilBilketa={FindAnyObjectByType<Borroka.FusilBilketa>() != null} nukleoak={kudeatzailea.BildumakGuztira}"
+                          + $" etsaiak={FindObjectsByType<Borroka.Etsaia>(FindObjectsInactive.Exclude).Length} hud={kudeatzailea.HudAktibo}");
+
                 int txandak = 0;
                 while (!kudeatzailea.Logika.Amaituta)
                 {
@@ -126,13 +155,77 @@ namespace Eclipse.Proba
                 if (eszena == AzkenEszena)
                 {
                     Debug.Log($"{Marka}_AMAITUTA {eszena}");
-                    Application.Quit(0);
+                    yield return Amaiera();
                     yield break;
                 }
 
                 aurrekoa = kudeatzailea;
                 yield return null;
             }
+        }
+
+        /// <summary>
+        /// A9: M3 → 07_AmaieraZinematika (MisioEdukiKargatzailea) → zinematika amaierara → garaipen-pantaila (partida osatuta gordeta) →
+        /// menu nagusia: JARRAITU-k ez du M3 berriro irekitzen. Ondo bada, Application.Quit(0).
+        /// </summary>
+        private IEnumerator Amaiera()
+        {
+            float muga = Time.realtimeSinceStartup + EszenaDenbora;
+            UnityEngine.Playables.PlayableDirector zuzendaria;
+            while ((zuzendaria = FindAnyObjectByType<UnityEngine.Playables.PlayableDirector>()) == null)
+            {
+                if (Time.realtimeSinceStartup > muga)
+                {
+                    Hutsa("07_AmaieraZinematika ez da kargatu.");
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            Debug.Log($"{Marka}_ESZENA {SceneManager.GetActiveScene().name} iraupena={zuzendaria.duration:0.0} s");
+            yield return new WaitForSecondsRealtime(4f);
+            zuzendaria.time = zuzendaria.duration - 0.02;
+            zuzendaria.Evaluate();
+            muga = Time.realtimeSinceStartup + 30f;
+            while (Hud.JokoMenua.Instantzia == null || !Hud.JokoMenua.Instantzia.GaraipenaErakutsita)
+            {
+                if (Time.realtimeSinceStartup > muga)
+                {
+                    Hutsa("Garaipen-pantaila ez da agertu.");
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            Jokoa.GordetzeDatuak d = Jokoa.JokoGordeketa.Kargatu();
+            Debug.Log($"{Marka}_GARAIPENA amaituta={d != null && d.Amaituta} puntuak={(d != null ? d.Puntuak : -1)} misioak={(d != null ? d.Misioak : -1)}");
+            yield return new WaitForSecondsRealtime(2f);
+            SceneManager.LoadScene(Hud.JokoMenua.HasieraEszena);
+            muga = Time.realtimeSinceStartup + 30f;
+            while (SceneManager.GetActiveScene().name != Hud.JokoMenua.HasieraEszena || Hud.JokoMenua.Instantzia == null)
+            {
+                if (Time.realtimeSinceStartup > muga)
+                {
+                    Hutsa("Garaipenaren ondoren ez da menura itzuli.");
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(2f);
+            bool osatua = Jokoa.JokoGordeketa.Kargatu()?.Amaituta == true && !Misioak.JokoGordetzailea.Instantzia.Jarraitu(_ => { });
+            Debug.Log($"{Marka}_MENUA_OSATUTA {osatua}");
+            if (!osatua)
+            {
+                Hutsa("Garaipenaren ondoren partida ez dago osatuta edo JARRAITU-k M3 irekiko luke.");
+                yield break;
+            }
+
+            Debug.Log($"{Marka}_IBILBIDEA_OK menua → M1 → M2 → M3 → zinematika → garaipena → menua");
+            Application.Quit(0);
         }
 
         private static bool JokalariaDago(string eszena)

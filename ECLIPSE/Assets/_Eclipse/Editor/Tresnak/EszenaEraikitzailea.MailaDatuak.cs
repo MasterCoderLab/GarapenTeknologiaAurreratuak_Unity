@@ -50,6 +50,14 @@ namespace Eclipse.EditorTresnak
 
         private static MailaLeihoa W(string sala, Aldea alde, int gurutzea) => new MailaLeihoa { Sala = sala, Alde = alde, Gurutzea = gurutzea };
 
+        /// <summary>Beirazko barne-trenkadak (HV/HH bezala, baina beirazkoak).</summary>
+        private static MailaHorma HVb(string sala, int x, int z, float altuera = 0f) => new MailaHorma { Sala = sala, Vertikala = true, X = x, Z = z, Beira = true, Altuera = altuera };
+
+        private static MailaHorma HHb(string sala, int x, int z, float altuera = 0f) => new MailaHorma { Sala = sala, Vertikala = false, X = x, Z = z, Beira = true, Altuera = altuera };
+
+        /// <summary>Irekidura: ondoko gelarako pasabide zabala (gelaxka bat; altuera 0 = horma osoa).</summary>
+        private static MailaIrekidura O(string sala, Aldea alde, int gurutzea, float altuera = 0f) => new MailaIrekidura { Sala = sala, Alde = alde, Gurutzea = gurutzea, Altuera = altuera };
+
         private static MailaApaingarri A(string sala, string prefab, float x, float y, float z, float yaw = 0f, float fx = 1f, float fy = 1f, float fz = 1f, bool kolisioa = false)
         {
             return new MailaApaingarri { Sala = sala, Prefab = prefab, X = x, Y = y, Z = z, Yaw = yaw, Faktoreak = new Vector3(fx, fy, fz), Kolisioa = kolisioa };
@@ -71,7 +79,23 @@ namespace Eclipse.EditorTresnak
 
         // ========== 1. MISIOA: LABORATEGIA ==========
 
+        /// <summary>
+        /// A7: 1. misio behin betikoa = A5-eko bilakaera inkrementala (09_M1_Bilakaera, Ion-ek onartua 2026-11-20): jatorrizko M1-a (behean)
+        /// gehi atrioa, zerbitzarietarako pasabidea eta mantentze-gela irekia. Gela, misio, terminal eta bilduma berberak.
+        /// </summary>
         private static MailaDef Mision01()
+        {
+            MailaDef d = Mision01Bilakaera();
+            d.Izena = "Mision01_Laborategia";
+            d.Karpeta = EszenaKarpeta;
+            d.Aurrizkia = "M1";
+            d.Misioa.Izena = "1. misioa: Laborategia";
+            d.Misioa.Hurrengoa = "Mision02_Energia";
+            return d;
+        }
+
+        /// <summary>Jatorrizko M1-a (A1–A6), bilakaeraren oinarria. Erreferentzia gisa gordetzen da (Mision01Bilakaera-k aldatzen du).</summary>
+        private static MailaDef Mision01Jatorrizkoa()
         {
             Color zuria = new Color(0.82f, 0.92f, 1f);
             Color urdina = new Color(0.35f, 0.62f, 1f);
@@ -331,9 +355,11 @@ namespace Eclipse.EditorTresnak
             ap.AddRange(Sorgailua("Sorgailuak", 17.0f, 9.5f, 2.4f, 3.2f));
             ap.AddRange(Sorgailua("Sorgailuak", 14.1f, 12.5f, 2.4f, 3.2f));
             ap.AddRange(Sorgailua("Sorgailuak", 16.9f, 12.0f, 2.4f, 3.2f));
+            // A7: sala handitua (kontrol-gelaraino): sorgailu nagusi bat gehiago, kontrol-gelako begiratokitik ikusteko.
+            ap.AddRange(Sorgailua("Sorgailuak", 15.5f, 14.6f, 3.0f, 4.2f));
             ap.Add(HodiX("Sorgailuak", HL, 13f, 18f, 6.6f, 9.8f, 0.5f));
             ap.Add(HodiX("Sorgailuak", HG, 13f, 18f, 6.9f, 12f, 0.35f));
-            ap.Add(HodiZ("Sorgailuak", HG, 15.5f, 8f, 13f, 6.2f, 0.35f));
+            ap.Add(HodiZ("Sorgailuak", HG, 15.5f, 8f, 16f, 6.2f, 0.35f));
             ap.Add(A("Sorgailuak", "PF_Pantaila_Laranja", 13.05f, 5.8f, 10.5f, 0f, 0.04f, 1.5f, 6f));
 
             // Hodien ganbera: hodi bertikalak eta etzanak, maila baxuan kobertura gisa.
@@ -361,6 +387,9 @@ namespace Eclipse.EditorTresnak
             return new MailaDef
             {
                 Izena = "Mision02_Energia",
+                // A7: atmosfera (lainoa mailaka; argiztapena berriz labean sartu gabe).
+                LainoDentsitatea = 0.016f,
+                LainoKolorea = new Color(0.09f, 0.065f, 0.04f),
                 Erroa = "Sektorea2",
                 Aurrizkia = "M2",
                 Giroa = new Color(0.09f, 0.07f, 0.05f),
@@ -374,7 +403,7 @@ namespace Eclipse.EditorTresnak
                     G("J4", 15, 4, 1, 1, "J4", gorria, 2.2f, zoruKit: true, panela: "PF_ArgiPanela_Gorria", pultsua: true),
                     G("J5", 22, 4, 1, 1, "J5", laranja, 2.6f, zoruKit: true, panela: "PF_ArgiPanela_Anbarra"),
                     G("J6", 21, 17, 1, 1, "J6", gorria, 2.4f, zoruKit: true, panela: "PF_ArgiPanela_Gorria"),
-                    G("Sorgailuak", 13, 8, 5, 5, "SORGAILUAK", anbarra, 7f, ilarak: 3, panela: "PF_ArgiPanela_Anbarra"),
+                    G("Sorgailuak", 13, 8, 5, 8, "SORGAILUAK", anbarra, 7f, ilarak: 3, panela: "PF_ArgiPanela_Anbarra"),
                     G("Kontrola", 13, 16, 5, 3, "KONTROLA", horia, 4.5f, panela: "PF_ArgiPanela_Anbarra"),
                     G("Biltegia", 0, 16, 4, 3, "BILTEGIA", iluna, 2.6f, panela: "PF_ArgiPanela_Anbarra"),
                     G("Hodiak", 0, 3, 3, 4, "HODIAK", laranja, 3.5f, ilarak: 3, panela: "PF_ArgiPanela_Anbarra"),
@@ -395,7 +424,6 @@ namespace Eclipse.EditorTresnak
                     L("J2", M, 16, "Biltegia", false, false, HodiArgia.Iluna, iluna, hodiak: HG),
                     L("J2", I, 9, "Fusibleak1", true, true, HodiArgia.Erdia, horia),
                     L("J2", E, 16, "Kontrola", false, false, HodiArgia.Argitua, horia, hodiak: HL),
-                    L("Sorgailuak", I, 15, "Kontrola", true, true, HodiArgia.Argitua, anbarra),
                     L("Sarbidea", H, 1, "Hodiak", true, true, HodiArgia.Iluna, laranja),
                     L("Hodiak", E, 4, "J3", false, false, HodiArgia.Iluna, laranja, hodiak: HL),
                     L("J3", H, 9, "Fusibleak2", true, true, HodiArgia.Erdia, laranja),
@@ -410,6 +438,13 @@ namespace Eclipse.EditorTresnak
                     L("Kontrola", I, 15, "Osagaiak", true, true, HodiArgia.Iluna, iluna),
                     L("Kontrola", E, 17, "J6", true, true, HodiArgia.Erdia, gorria, blokeoa: 2, seinaleaA: "ERREAKTOREA"),
                     L("J6", I, 21, "Irteera", false, false, HodiArgia.Erdia, gorria, seinaleaA: "ERREAKTOREA"),
+                },
+                // A7: kontrol-gela sorgailu-salari atxikita: bi gelaxkako pasabidea eta beirateak (lehen hodi bat zen).
+                Irekidurak = new[] { O("Sorgailuak", I, 14, 3.2f), O("Sorgailuak", I, 15, 3.2f) },
+                Leihoak = new[]
+                {
+                    W("Sorgailuak", I, 13), W("Sorgailuak", I, 16), W("Sorgailuak", I, 17),
+                    W("Kontrola", H, 13), W("Kontrola", H, 16), W("Kontrola", H, 17),
                 },
                 BarneHormak = new[]
                 {
@@ -431,6 +466,9 @@ namespace Eclipse.EditorTresnak
                     Bar("Sorgailuak", 15.3f, 8.64f, 17.36f, 8.64f, 4.6f),
                     Bar("Sorgailuak", 17.36f, 8.64f, 17.36f, 12.36f, 4.6f),
                     Bar("Sorgailuak", 13f, 12.36f, 17.36f, 12.36f, 4.6f),
+                    Bar("Sorgailuak", 13f, 13f, 17.36f, 13f, 4.6f),
+                    // A10.4: ipar-ekialdeko izkina (ekialdeko pasabidearen iparraldeko ertza, 2,4 m): ez zegoen, eta Kontrolara erortzen zen leihotik.
+                    Bar("Sorgailuak", 17.36f, 13f, 18f, 13f, 4.6f),
                 },
                 Eskailerak = new[]
                 {
@@ -486,6 +524,7 @@ namespace Eclipse.EditorTresnak
                     K("Bobinak", 21.3f, 9f, 24.5f, 12f),
                     K("Laberintoa", 22.5f, 0.3f, 20.5f, -2.5f),
                     K("Kontrola", 15.5f, 16.3f, 15.5f, 18.8f, 1.65f, 2.5f),
+                    K("Kontrola_begiratokia", 15.5f, 18.2f, 15.5f, 11f, 1.65f, 2.5f),
                 },
                 Misioa = new MisioDef
                 {
@@ -607,6 +646,9 @@ namespace Eclipse.EditorTresnak
             return new MailaDef
             {
                 Izena = "Mision03_Erreaktorea",
+                // A7: atmosfera (lainoa mailaka; argiztapena berriz labean sartu gabe).
+                LainoDentsitatea = 0.02f,
+                LainoKolorea = new Color(0.04f, 0.07f, 0.08f),
                 Erroa = "Sektorea3",
                 Aurrizkia = "M3",
                 Giroa = new Color(0.08f, 0.04f, 0.05f),

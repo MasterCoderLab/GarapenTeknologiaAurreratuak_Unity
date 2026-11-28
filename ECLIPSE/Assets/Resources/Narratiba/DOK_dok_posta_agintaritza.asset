@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_posta_agintaritza
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_posta_agintaritza
+  Izenburua: "Mezua \xB7 Agintaritza \u2192 Kap. Etxeberria"
+  Egilea: AGINTARITZA (zifratua)
+  Data: "27/11 \xB7 03:30"
+  Mota: 1
+  Testua: 'Kapitaina:
+
+
+    1. Esperimentua EZ da gelditu behar. Datuak lehenik.
+
+    2. Ez da erreskaterik egongo. Agentea datu-nukleoaren bila doa.
+
+    3. Datuak berreskuratu ondoren: Protokolo Zeroa. Lekukorik ez.
+
+
+    Mezu hau irakurri ondoren ezabatu.'
+  Pista: 'Agintaritzak ez du erreskaterik bidaliko: lekukorik ez du nahi.'
+  Ekintza:
+    Banderak:
+    - dok_posta
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: AGT-ZIF-0330
+  Saila: Agintaritza (kanpokoa)
+  Gaia: 'Aginduak: Kap. Etxeberria'
+  Maila: 4
+  Ahotsa: 

@@ -60,16 +60,30 @@ namespace Eclipse.Borroka
                 return 0;
             }
 
-            GameObject aurrefab = Resources.Load<GameObject>(_aurrefabrikatua);
-            if (aurrefab == null)
+            // A6: hainbat aurrefabrikatu ';'-z bereizita (munstro-motak): markatzaileetan txandaka banatzen dira.
+            var aurrefabak = new List<GameObject>();
+            foreach (string bidea in _aurrefabrikatua.Split(';'))
             {
-                Debug.LogError($"{Marka}_ERROR Ez dago Resources/{_aurrefabrikatua}");
+                GameObject a = Resources.Load<GameObject>(bidea.Trim());
+                if (a == null)
+                {
+                    Debug.LogError($"{Marka}_ERROR Ez dago Resources/{bidea.Trim()}");
+                    continue;
+                }
+
+                aurrefabak.Add(a);
+            }
+
+            if (aurrefabak.Count == 0)
+            {
                 return 0;
             }
 
             int zenbakia = _sortuak.Count;
-            foreach (MailaMarka marka in markak)
+            for (int i = 0; i < markak.Count; i++)
             {
+                MailaMarka marka = markak[i];
+                GameObject aurrefab = aurrefabak[i % aurrefabak.Count];
                 Vector3 lekua = marka.transform.position;
                 if (NavMesh.SamplePosition(lekua, out NavMeshHit jo, 1.5f, NavMesh.AllAreas))
                 {

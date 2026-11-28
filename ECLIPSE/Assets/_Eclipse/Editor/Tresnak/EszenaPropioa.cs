@@ -312,9 +312,9 @@ namespace Eclipse.EditorTresnak
             return Mathf.Abs(a.r - b.r) < 0.01f && Mathf.Abs(a.g - b.g) < 0.01f && Mathf.Abs(a.b - b.b) < 0.01f;
         }
 
-        private static Mesh MeshGorde(string izena, Mesh mesh, bool aplikatu, List<string> a)
+        internal static Mesh MeshGorde(string izena, Mesh mesh, bool aplikatu, List<string> a, string karpeta = EreduKarpeta)
         {
-            string bidea = $"{EreduKarpeta}/{izena}.asset";
+            string bidea = $"{karpeta}/{izena}.asset";
             mesh.name = izena;
 
             // UV2-k erpinak bana ditzake: konparatu aurretik sortu, bestela malla beti desberdina dirudi.

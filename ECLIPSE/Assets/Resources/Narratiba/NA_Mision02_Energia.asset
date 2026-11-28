@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df68d04d63fb313138f0bb6115704e74, type: 3}
+  m_Name: NA_Mision02_Energia
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.NarratibaMisioa
+  _eszena: Mision02_Energia
+  _gelak:
+  - Id: Sarbidea
+    Izena: SARBIDEA
+    Jatorrizkoa: {fileID: 2100000, guid: f784c1b890fddbf0cbc9424bb1713e26, type: 2}
+    Berria: {fileID: 0}
+    Kodea: SARBIDEA
+    JatorrizkoId: SARBIDEA
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: J1
+    Izena: GURUTZE NAGUSIA
+    Jatorrizkoa: {fileID: 2100000, guid: c8fd374bda5acdc4eace79e561663218, type: 2}
+    Berria: {fileID: 2100000, guid: 92f3110f16f6bee3287d963902d1a9fc, type: 2}
+    Kodea: GURUTZEA
+    JatorrizkoId: J1
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J2
+    Izena: IPARRALDEKO KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: 011f877b3e81f2a60b5b16b4178ca45d, type: 2}
+    Berria: {fileID: 2100000, guid: 93e54ec874d7c3b8b832985b02560498, type: 2}
+    Kodea: IPARRA
+    JatorrizkoId: J2
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J3
+    Izena: HEGOALDEKO KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: ccb17292e256374b58dd688e89eaf3de, type: 2}
+    Berria: {fileID: 2100000, guid: 725d71d069354308e949b135591869b5, type: 2}
+    Kodea: HEGOA
+    JatorrizkoId: J3
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J4
+    Izena: TURBINEN KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: b0f763096e74e957e90c727b8403a072, type: 2}
+    Berria: {fileID: 2100000, guid: cd607e7ee23e9ea3abb3ed69941ba6ae, type: 2}
+    Kodea: TURBINAK
+    JatorrizkoId: J4
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J5
+    Izena: EKIALDEKO KORRIDOREA
+    Jatorrizkoa: {fileID: 2100000, guid: b814d4b39166b0d8f89ca501ab536a93, type: 2}
+    Berria: {fileID: 2100000, guid: 620b5a6b3036d096c9aac1d542d7ae13, type: 2}
+    Kodea: EKIALDEA
+    JatorrizkoId: J5
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: J6
+    Izena: IRTEERA-ESKLUSA
+    Jatorrizkoa: {fileID: 2100000, guid: 1524714d441f28fe1a3489fa3ebc8430, type: 2}
+    Berria: {fileID: 2100000, guid: 9df4466164121cdcf9767334cbe37df5, type: 2}
+    Kodea: ESKLUSA
+    JatorrizkoId: J6
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Sorgailuak
+    Izena: SORGAILUEN ARETOA
+    Jatorrizkoa: {fileID: 2100000, guid: 9cacfe260fcd764de9cc841938d0d515, type: 2}
+    Berria: {fileID: 0}
+    Kodea: SORGAILUAK
+    JatorrizkoId: SORGAILUAK
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Kontrola
+    Izena: ENERGIA KONTROL GELA
+    Jatorrizkoa: {fileID: 2100000, guid: 8f0cdaed5eace035b9dde7e54e1cf9cf, type: 2}
+    Berria: {fileID: 0}
+    Kodea: KONTROLA
+    JatorrizkoId: KONTROLA
+    Kolorea: {r: 1, g: 0.72, b: 0.2, a: 1}
+  - Id: Biltegia
+    Izena: ARMATEGIA ETA BILTEGIA
+    Jatorrizkoa: {fileID: 2100000, guid: cddd306c0503f81cdbfafb6a1ca90980, type: 2}
+    Berria: {fileID: 0}
+    Kodea: BILTEGIA
+    JatorrizkoId: BILTEGIA
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Hodiak
+    Izena: HODI-GELA
+    Jatorrizkoa: {fileID: 2100000, guid: 6d844194afe456d82ae2445d068fd334, type: 2}
+    Berria: {fileID: 0}
+    Kodea: HODIAK
+    JatorrizkoId: HODIAK
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Fusibleak1
+    Izena: FUSIBLE-GELA A
+    Jatorrizkoa: {fileID: 2100000, guid: 81cf8e6363ae1c3d9aecea3174338f17, type: 2}
+    Berria: {fileID: 0}
+    Kodea: FUSIBLEAK1
+    JatorrizkoId: FUSIBLEAK1
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Fusibleak2
+    Izena: FUSIBLE-GELA B
+    Jatorrizkoa: {fileID: 2100000, guid: 1594025a0d4cf9fcea3ae4a05df82090, type: 2}
+    Berria: {fileID: 0}
+    Kodea: FUSIBLEAK2
+    JatorrizkoId: FUSIBLEAK2
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Bobinak
+    Izena: BOBINEN GELA
+    Jatorrizkoa: {fileID: 2100000, guid: eb0f275e4200633deac2cbca60c76823, type: 2}
+    Berria: {fileID: 0}
+    Kodea: BOBINAK
+    JatorrizkoId: BOBINAK
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Osagaiak
+    Izena: OSAGAIEN BILTEGIA
+    Jatorrizkoa: {fileID: 2100000, guid: 807eeb63d08f29483b78e742af501d51, type: 2}
+    Berria: {fileID: 0}
+    Kodea: OSAGAIAK
+    JatorrizkoId: OSAGAIAK
+    Kolorea: {r: 1, g: 0.52, b: 0.14, a: 1}
+  - Id: Mantentzea
+    Izena: MANTENTZE-TUNELAK
+    Jatorrizkoa: {fileID: 2100000, guid: df72a7494417cd1609c5aef3defae20a, type: 2}
+    Berria: {fileID: 0}
+    Kodea: MANTENTZEA
+    JatorrizkoId: MANTENTZEA
+    Kolorea: {r: 0.75, g: 0.8, b: 0.85, a: 1}
+  - Id: Irteera
+    Izena: "IRTEERA \xB7 ERREAKTOREA"
+    Jatorrizkoa: {fileID: 2100000, guid: adfd5e0c6e3f3fcffae9a9de40dd797e, type: 2}
+    Berria: {fileID: 0}
+    Kodea: IRTEERA
+    JatorrizkoId: IRTEERA
+    Kolorea: {r: 0.45, g: 0.95, b: 0.6, a: 1}
+  _faseak:
+  - Deskribapena: Aurkitu bizirik dagoen ingeniaria energia kontrol gelan eta berrezarri hiru energia-puntuak
+    Helburuak:
+    - arana
+    - fusibleak1
+    - fusibleak2
+    - pasabidea
+  - Deskribapena: Itzuli energia kontrol gelara eta aktibatu sarea
+    Helburuak:
+    - sarea
+  _ezkutatu: []
+  _piezak: []
+  _testuak: []
+  _dokumentuak:
+  - Id: dok_posta_agintaritza
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 48.94, y: 0, z: 66}
+    Yaw: 90
+    Erradioa: 1.8
+  - Id: dok_energia_loga
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 48.94, y: 0, z: 40}
+    Yaw: 90
+    Erradioa: 1.8
+  - Id: dok_arana_egunkaria
+    Aurrefab: {fileID: 1032132139452125286, guid: 53747045d14e5d8b2b08b04c6129f063, type: 3}
+    Lekua: {x: 93.56, y: 0, z: 40}
+    Yaw: 270
+    Erradioa: 1.8
+  _npcak:
+  - Izena: Dr. Leire Arana
+    Elkarrizketa: arana_m2
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 0
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 6609040625420923894, guid: 21b4ac21411dcf916ae8cddff4d74273, type: 3}
+    Lekua: {x: 52.5, y: 0, z: 63.5}
+    Yaw: 90
+    GaraipenHelburua: 
+  - Izena: Kapitaina Etxeberria
+    Elkarrizketa: etxeberria_m2
+    Ondorengoa: 
+    OndorengoBandera: 
+    EzkutatuBandera: 
+    Erradioa: 2.4
+    Esleitu: 1
+    Rola: 1
+    BilaketaErradioa: 8
+    Aurrefab: {fileID: 0}
+    Lekua: {x: 58.1, y: 0, z: 65.6}
+    Yaw: 0
+    GaraipenHelburua: 
+  _baldintzak: []
+  _gertaerak:
+  - Abiarazlea: hasiera
+    Atzerapena: 3
+    Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M2_Agintaritza
+    Mezua: 'AGINTARITZA: ez moztu energia. Datuak behar ditugu.'
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: dokumentua:dok_posta_agintaritza
+    Atzerapena: 0.5
+    Ahotsa: 
+    Mezua: Agintaritzak ez du erreskaterik bidaliko
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: helburua:pasabidea
+    Atzerapena: 1
+    Ahotsa: 
+    Mezua: Sorgailu nagusia martxan
+    Helburua: 
+    Bandera: 
+  _seinaleKartela: {fileID: 3340066709343007793, guid: 46b5b8e0675e67e43848f76ad25ee90a, type: 3}

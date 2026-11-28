@@ -64,17 +64,32 @@ namespace Eclipse.Misioak
 
         private void Awake()
         {
+            // A11: geruza narratiboak (NarratibaMisioa) faseak ordezka ditzake (helburu narratiboak); batch probetan ez.
+            Narratiba.NarratibaMisioa narratiba = Narratiba.NarratibaMisioa.Desgaituta ? null : Narratiba.NarratibaMisioa.Kargatu(gameObject.scene.name);
+            if (narratiba != null && narratiba.Faseak.Count > 0)
+            {
+                _faseak = narratiba.Faseak.Select(f => new FaseDatuak { Deskribapena = f.Deskribapena, Helburuak = f.Helburuak.ToArray() }).ToList();
+                Debug.Log($"ECL_MISIOA_NARRATIBA {gameObject.scene.name}: {_faseak.Count} fase narratibo");
+            }
+
             _logika = new MisioLogika(_faseak.Select(fasea => new MisioFasea(fasea.Deskribapena, fasea.Helburuak)));
             _bildumakGuztira = FindObjectsByType<MisioBilduma>(FindObjectsInactive.Exclude).Length;
         }
 
         private void Start()
         {
+            NukleoakBerreskuratu();
             JokalariaSortu();
             HudaSortu();
             GameEvents.JakinaraziSektoreaHasi(_sektorea);
             Debug.Log($"ECL_MISIOA_HASI {_misioIzena}");
         }
+
+        /// <summary>A11 audioa: misioaren helburu guztiak beteta (adib. M3-ko ihesaren musika).</summary>
+        public bool HelburuakBeteta => _logika != null && _logika.Amaituta;
+
+        /// <summary>A11: helburua uneko fasean dago eta oraindik ez dago beteta.</summary>
+        public bool Aktiboa(string id) => _logika != null && _logika.Aktibo(id);
 
         /// <summary>Terminal batek bere helburua betetzea eskatzen du.</summary>
         public BeteEmaitza HelburuaBete(string id)
@@ -97,8 +112,40 @@ namespace Eclipse.Misioak
         public void BildumaLortu(string id)
         {
             _bildumak++;
-            GameManager.Saioa.BildumaErregistratu($"{SceneManager.GetActiveScene().name}/{id}");
-            OharraErakutsi($"Datu-nukleoa: {_bildumak} / {_bildumakGuztira}");
+            bool berria = GameManager.Saioa.BildumaErregistratu($"{SceneManager.GetActiveScene().name}/{id}");
+            // A9: HUD-arekin, saria mezu bakarrean (JokoEstatistikak: "DATU-NUKLEOA n/N +150"); oharra OnGUI zaharrean bakarrik (bikoizturik ez).
+            if (!HudAktibo)
+            {
+                OharraErakutsi($"Datu-nukleoa: {_bildumak} / {_bildumakGuztira}");
+            }
+            // A9: puntuak (eta misioko azkena bada, bilduma-bonusa); berreskuratutako nukleoek ez dute berriro saritzen.
+            if (berria)
+            {
+                JokoEstatistikak.Instantzia.NukleoaBildu(id, _bildumak, _bildumakGuztira);
+            }
+        }
+
+        /// <summary>
+        /// A9: misio honetan lehendik bildutako nukleoak (misioa berrabiarazita edo partida gordetik) desaktibatu eta zenbatu, berriro saritu gabe.
+        /// Misioaren nukleo kopurua saioan erregistratzen da (inbentarioa eta garaipeneko estatistikak).
+        /// </summary>
+        private void NukleoakBerreskuratu()
+        {
+            string eszena = SceneManager.GetActiveScene().name;
+            GameManager.Saioa.GuztiraEzarri(eszena, _bildumakGuztira);
+            foreach (MisioBilduma bilduma in FindObjectsByType<MisioBilduma>(FindObjectsInactive.Exclude))
+            {
+                if (GameManager.Saioa.Bilduta($"{eszena}/{bilduma.name}"))
+                {
+                    bilduma.gameObject.SetActive(false);
+                    _bildumak++;
+                }
+            }
+
+            if (_bildumak > 0)
+            {
+                Debug.Log($"ECL_MISIOA_NUKLEOAK_BERRESKURATUTA {_bildumak} / {_bildumakGuztira}");
+            }
         }
 
         /// <summary>Jokalaria irteerara iritsi da. Misioa amaitu gabe badago, ez da ezer gertatzen.</summary>

@@ -48,13 +48,17 @@ namespace Eclipse.Borroka
     /// </summary>
     public sealed class EtsaiEgoeraMakina
     {
-        public EtsaiEgoeraMakina(float erasoTartea = 1.6f, float erasoIraupena = 1.1f, float kolpeUnea = 0.45f, float txundiDenbora = 0.5f, float bilatuDenbora = 4f)
+        /// <param name="txundiTartea">Txundidura baten hasieratik beste bat onartu arte igaro behar den denbora (s). 0: kolpe bakoitzak txunditzen du
+        /// (behin-behineko etsaia). Munstroetan, tiro jarraituek ez dute geldirik uzten: kaltea jasotzen dute baina aurrera jarraitzen dute.</param>
+        public EtsaiEgoeraMakina(float erasoTartea = 1.6f, float erasoIraupena = 1.1f, float kolpeUnea = 0.45f, float txundiDenbora = 0.5f, float bilatuDenbora = 4f,
+            float txundiTartea = 0f)
         {
             ErasoTartea = erasoTartea;
             ErasoIraupena = erasoIraupena;
             KolpeUnea = kolpeUnea;
             TxundiDenbora = txundiDenbora;
             BilatuDenbora = bilatuDenbora;
+            TxundiTartea = txundiTartea;
         }
 
         public float ErasoTartea { get; }
@@ -67,6 +71,8 @@ namespace Eclipse.Borroka
 
         public float BilatuDenbora { get; }
 
+        public float TxundiTartea { get; }
+
         public EtsaiEgoera Egoera { get; private set; } = EtsaiEgoera.Zain;
 
         /// <summary>Uneko egoeran igarotako denbora.</summary>
@@ -74,13 +80,31 @@ namespace Eclipse.Borroka
 
         private bool _kolpeaEginda;
 
-        /// <summary>Kaltea jaso du: txundituta geratzen da (hil ez bada) eta jokalariaz jabetzen da.</summary>
-        public void KalteaJaso()
+        /// <summary>Azken txundiduraren hasieratik igarotako denbora (s).</summary>
+        private float _txundiGeroztik = float.PositiveInfinity;
+
+        /// <summary>Kaltea jaso du: txundituta geratzen da (hil ez bada eta txundi-tartea igaro bada) eta jokalariaz jabetzen da.</summary>
+        /// <returns>Txunditu den (false: hilda, edo tartearen barruan: jarraitzera bakarrik).</returns>
+        public bool KalteaJaso()
         {
-            if (Egoera != EtsaiEgoera.Hilda)
+            if (Egoera == EtsaiEgoera.Hilda)
             {
-                Aldatu(EtsaiEgoera.Txundituta);
+                return false;
             }
+
+            if (_txundiGeroztik < TxundiTartea)
+            {
+                if (Egoera == EtsaiEgoera.Zain || Egoera == EtsaiEgoera.Bilatu)
+                {
+                    Aldatu(EtsaiEgoera.Jarraitu);
+                }
+
+                return false;
+            }
+
+            Aldatu(EtsaiEgoera.Txundituta);
+            _txundiGeroztik = 0f;
+            return true;
         }
 
         /// <summary>Zarata (tiroa): zain edo bilatzen badago, jarraitzera.</summary>
@@ -110,6 +134,7 @@ namespace Eclipse.Borroka
         {
             EtsaiEgoera aurrekoa = Egoera;
             EgoeraDenbora += dt;
+            _txundiGeroztik += dt;
             bool kolpea = false;
             switch (Egoera)
             {

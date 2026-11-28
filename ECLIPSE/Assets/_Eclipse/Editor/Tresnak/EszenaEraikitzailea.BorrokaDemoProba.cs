@@ -126,7 +126,9 @@ namespace Eclipse.EditorTresnak
                 LevelManager km = FindAnyObjectByType<LevelManager>();
                 Etsaia[] etsaiak = FindObjectsByType<Etsaia>(FindObjectsInactive.Exclude);
                 int markak = FindObjectsByType<MailaMarka>(FindObjectsInactive.Exclude).Count(m => m.Mota == MarkaMota.Etsaia);
-                int? espero = BorrokaDemoa.EtsaiKopurua(maila.Izena);
+                // MisioEdukia badago (A4+), hark agintzen du; bestela, demoaren narratiba.
+                Eclipse.Misioak.MisioEdukia edukia = Eclipse.Misioak.MisioEdukia.Kargatu(maila.Izena);
+                int? espero = edukia != null ? (!edukia.BorrokaAktibo ? 0 : edukia.EtsaiKopurua < 0 ? (int?)null : Math.Min(edukia.EtsaiKopurua, markak)) : BorrokaDemoa.EtsaiKopurua(maila.Izena);
                 int esperoa = espero ?? markak;
 
                 Oharra("LevelManager, HUD eta jokalari bakarra", km != null && km.HudAktibo && FindAnyObjectByType<HudKudeatzailea>() != null
@@ -153,12 +155,20 @@ namespace Eclipse.EditorTresnak
                         yield return null;
                     }
 
-                    // Narratiba: soldaduak badaude (MisioEdukia), munstroa bidean hil dezakete; hori ere emaitza zuzena da.
+                    // A6: soldaduek kalte egin dezakete, baina ez hil (bizitzaren % 35eraino): munstroa jokalariarengana iristen da.
                     Eclipse.Npc.NpcKontrola[] soldaduak = FindObjectsByType<Eclipse.Npc.NpcKontrola>(FindObjectsInactive.Exclude).Where(n => n.Rola == Eclipse.Npc.NpcRola.Soldadua).ToArray();
                     int soldaduTiroak = soldaduak.Sum(s => s.Jotakoak);
-                    bool soldaduekHila = !e.Bizirik && soldaduTiroak > 0;
-                    Oharra($"{e.name}: misioan zehar jokalariarengana iristen da (< 3 m) edo soldaduek hiltzen dute", hurbilena <= 3f || soldaduekHila,
-                        $"{hasiera:0.0} → {hurbilena:0.0} m; bizirik {e.Bizirik}; soldaduen kolpeak {soldaduTiroak}");
+                    NavMeshAgent ag = e.GetComponent<NavMeshAgent>();
+                    Eclipse.Npc.NpcKontrola hurbilNpc = FindObjectsByType<Eclipse.Npc.NpcKontrola>(FindObjectsInactive.Exclude).OrderBy(n => Vector3.Distance(n.transform.position, e.transform.position)).FirstOrDefault();
+                    Lerroak.Add($"DATUA: {e.name} amaieran {e.transform.position} (jokalaria {kontrola.transform.position}), egoera {e.Egoera}, bidea {ag.pathStatus}, falta {ag.remainingDistance:0.0} m, "
+                                + $"abiadura {ag.velocity.magnitude:0.0}, trabak {e.Trabak}, NPC hurbilena {(hurbilNpc != null ? $"{hurbilNpc.name} {Vector3.Distance(hurbilNpc.transform.position, e.transform.position):0.0} m {hurbilNpc.Egoera}" : "-")}");
+                    // A7: bidean soldaduekin borrokan geratu daiteke (haiei erasotzen); bizirik egon behar du, jokalariak amaitzeko.
+                    bool soldaduekin = e.NpcHelburua != null || e.NpcKolpeak > 0;
+                    Oharra($"{e.name}: bizirik iristen da jokalariarengana (< 3 m) edo soldaduekin borrokan dago", (hurbilena <= 3f || soldaduekin) && e.Bizirik,
+                        $"{hasiera:0.0} → {hurbilena:0.0} m; bizirik {e.Bizirik}; soldaduen kolpeak {soldaduTiroak}, kaltea {e.NpcKaltea:0}; soldaduei kolpeak {e.NpcKolpeak}");
+                    Oharra($"{e.name}: soldaduek ez dute % 35aren azpitik jaisten", e.Bizitza.Ehunekoa >= 0.349f, $"{e.Bizitza.Unekoa:0} / {e.Bizitza.Gehienez:0}");
+                    e.KalteaJaso(new KalteInfo(KalteZona.Burua, 500f, e.transform.position + Vector3.up * 1.6f, Vector3.forward));
+                    Oharra($"{e.name}: jokalariaren kolpeak hiltzen du", !e.Bizirik);
                 }
 
                 Amaituta = true;

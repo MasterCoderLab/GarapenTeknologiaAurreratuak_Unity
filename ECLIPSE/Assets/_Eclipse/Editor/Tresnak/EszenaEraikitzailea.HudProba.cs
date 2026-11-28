@@ -2,8 +2,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Eclipse.Borroka;
 using Eclipse.Hud;
 using Eclipse.Inbentarioak;
+using Eclipse.Jokoa;
 using Eclipse.Misioak;
 using Eclipse.Nabigazioa;
 using Eclipse.Proba;
@@ -244,6 +246,83 @@ namespace Eclipse.EditorTresnak
                 }
             }
 
+            /// <summary>
+            /// A8: interfazea bakarrik (HUD-a eta borroka-HUD-a) fondo neutro batean (iluna eta argia), eszenarik gabe: diseinua, irakurgarritasuna
+            /// eta gainjartzeak egiaztatzeko. Oihalak aldi baterako 31. geruzara eta kamera berezi batera; gero dena lehengoratzen da.
+            /// </summary>
+            private IEnumerator UIArgazkia(string izena)
+            {
+                var oihalak = new List<Canvas> { _hud.Oihala };
+                Borroka.BorrokaHud borroka = FindAnyObjectByType<Borroka.BorrokaHud>();
+                if (borroka != null)
+                {
+                    oihalak.Add(borroka.Oihala);
+                }
+
+                var kamera = new GameObject("UI_Kamera").AddComponent<Camera>();
+                kamera.enabled = false;
+                kamera.cullingMask = 1 << 31;
+                kamera.clearFlags = CameraClearFlags.SolidColor;
+                var geruzak = new Dictionary<Transform, int>();
+                RenderMode[] moduak = oihalak.Select(o => o.renderMode).ToArray();
+                foreach (Canvas o in oihalak)
+                {
+                    foreach (Transform t in o.GetComponentsInChildren<Transform>(true))
+                    {
+                        geruzak[t] = t.gameObject.layer;
+                        t.gameObject.layer = 31;
+                    }
+
+                    o.renderMode = RenderMode.ScreenSpaceCamera;
+                    o.worldCamera = kamera;
+                    o.planeDistance = 1f;
+                }
+
+                foreach ((string fondoa, Color kolorea) in new[] { ("iluna", new Color(0.06f, 0.07f, 0.08f)), ("argia", new Color(0.72f, 0.74f, 0.76f)) })
+                {
+                    var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                    kamera.backgroundColor = kolorea;
+                    kamera.targetTexture = rt;
+                    yield return null;
+                    foreach (Canvas o in oihalak)
+                    {
+                        foreach (UnityEngine.UI.Text testua in o.GetComponentsInChildren<UnityEngine.UI.Text>())
+                        {
+                            testua.SetAllDirty();
+                        }
+                    }
+
+                    Canvas.ForceUpdateCanvases();
+                    kamera.Render();
+                    RenderTexture.active = rt;
+                    var irudia = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+                    irudia.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+                    irudia.Apply();
+                    RenderTexture.active = null;
+                    kamera.targetTexture = null;
+                    EbidentziaKapturak.ProbaGorde(irudia, $"neutro_UI_{_maila.Aurrizkia}_{izena}_{fondoa}.png");
+                    DestroyImmediate(irudia);
+                    rt.Release();
+                    DestroyImmediate(rt);
+                }
+
+                for (int i = 0; i < oihalak.Count; i++)
+                {
+                    oihalak[i].worldCamera = null;
+                    oihalak[i].renderMode = moduak[i];
+                }
+
+                foreach (KeyValuePair<Transform, int> g in geruzak)
+                {
+                    if (g.Key != null)
+                    {
+                        g.Key.gameObject.layer = g.Value;
+                    }
+                }
+
+                Destroy(kamera.gameObject);
+            }
+
             private IEnumerator Hasiera()
             {
                 InputSettings ezarpenak = ScriptableObject.CreateInstance<InputSettings>();
@@ -266,9 +345,11 @@ namespace Eclipse.EditorTresnak
 
                 TestuakProbatu();
                 yield return Argazkia("hasiera");
+                yield return UIArgazkia("hasiera");
                 yield return TeklakProbatu();
                 yield return AbisuakProbatu();
                 yield return BildumaProbatu();
+                yield return FusilaProbatu();
                 yield return MarkatzaileakProbatu();
                 IrteeraBlokeoaProbatu();
                 yield return MugimenduaProbatu();
@@ -322,6 +403,11 @@ namespace Eclipse.EditorTresnak
                 yield return Sakatu(Key.Tab);
                 Egoera("Tab: inbentarioa ireki", HudModua.Inbentarioa);
                 yield return Argazkia("inbentarioa");
+                // A9: interfazea bakarrik (fondo neutroak): inbentario trinkoa, bi arma-ranura, objektuak eta nukleoak.
+                yield return new WaitForSecondsRealtime(0.15f);
+                yield return UIArgazkia("inbentarioa");
+                Oharra("A9: inbentario trinkoa: 2 arma-ranura (EMP eta fusila), motxila-sarerik ez", _hud.InbentarioRanurak == 2 && _hud.InbentarioLaburpena.Contains("EMP ")
+                    && _hud.InbentarioLaburpena.Contains("[aktiboa]"), _hud.InbentarioLaburpena);
                 yield return Sakatu(Key.M);
                 Egoera("M inbentariotik: mapara pasatu", HudModua.Mapa);
                 yield return Sakatu(Key.M);
@@ -330,9 +416,44 @@ namespace Eclipse.EditorTresnak
                 yield return Sakatu(Key.Tab);
                 Egoera("Tab birritan: itxita", HudModua.Jokoa);
 
+                // A9: armak inbentarioan dira benetan: EMP-a 1. ranuran (hautatuta); 3. eta 4. ranurak hutsik (ez dira erakusten).
                 yield return Sakatu(Key.Digit1);
-                Oharra("1 hutsik dagoen ranuran: ez du ezer hautatzen", GameManager.Saioa.Inbentarioa.Hautatua == -1);
-                Oharra("Arma fikziorik ez", !GameManager.Saioa.Inbentarioa.Badago(ElementuDatuak.EmpPistolaId) && GameManager.Saioa.Inbentarioa.Bizkorrak.All(r => r.Hutsik));
+                Inbentarioa inb = GameManager.Saioa.Inbentarioa;
+                Oharra("A9: EMP pistola 1. ranuran eta hautatuta", inb.Hautatua == 0 && inb.Bizkorrak[0].Elementua?.Id == ElementuDatuak.EmpPistolaId, $"hautatua {inb.Hautatua}");
+                Oharra("A9: arma fikziorik ez (3. eta 4. ranurak hutsik)", inb.Bizkorrak.Skip(2).All(r => r.Hutsik) && inb.Motxila.All(r => r.Hutsik));
+            }
+
+            /// <summary>A9: fusilaren bilketa misioan (M2-ren hasieran; M3-n, oraindik ez badu): lortu, eskuan, HUD-a eta inbentarioa (kapturak, interfazea bakarrik).</summary>
+            private IEnumerator FusilaProbatu()
+            {
+                FusilBilketa bilketa = FindAnyObjectByType<FusilBilketa>();
+                JokalariArma arma = _cc != null ? _cc.GetComponent<JokalariArma>() : null;
+                if (bilketa == null || arma == null)
+                {
+                    Oharra("A9: fusilaren bilketa misio honetan", !System.Array.Exists(MisioEdukiKargatzailea.FusilEszenak, e => e == _maila.Izena) || (arma != null && arma.FusilaDu),
+                        bilketa == null ? "bilketarik ez" : "armarik ez");
+                    yield break;
+                }
+
+                Vector3 hasiera = _cc.transform.position;
+                Oharra("A9: bilketa jokalariaren ondoan (≤ 4 m) eta ikusgai", Vector3.Distance(bilketa.transform.position, hasiera) <= 4.5f,
+                    $"{Vector3.Distance(bilketa.transform.position, hasiera):0.0} m");
+                yield return Kokatu(bilketa.transform.position + Vector3.up * 0.05f);
+                for (float t = 0f; t < 2f && bilketa != null; t += Time.unscaledDeltaTime)
+                {
+                    yield return null;
+                }
+
+                yield return new WaitForSecondsRealtime(0.3f);
+                Oharra("A9: fusila lortuta misioan (eskuan, 2. ranuran)", arma.FusilaDu && arma.Aktiboa == ArmaMota.Fusila && GameManager.Saioa.Inbentarioa.Hautatua == 1,
+                    $"{arma.Aktiboa} {arma.FusilLogika.Kargadorean}/{arma.FusilLogika.Erreserba}");
+                yield return UIArgazkia("fusila");
+                yield return Sakatu(Key.Tab);
+                yield return new WaitForSecondsRealtime(0.15f);
+                yield return UIArgazkia("inbentarioa_fusila");
+                Oharra("A9: inbentarioan fusila eskuan", _hud.InbentarioLaburpena.Contains("FUSILA 30/60 [aktiboa]"), _hud.InbentarioLaburpena);
+                yield return Sakatu(Key.Tab);
+                yield return Kokatu(hasiera);
             }
 
             private IEnumerator AbisuakProbatu()
@@ -349,6 +470,7 @@ namespace Eclipse.EditorTresnak
                 yield return new WaitForSecondsRealtime(0.2f);
                 Oharra("E abisua terminal aktiboan", _hud.EAbisua != null && _hud.EAbisua.Contains("[E]") && _hud.EAbisua.Contains(aktiboa.Izena), _hud.EAbisua);
                 yield return Argazkia("terminala");
+                yield return UIArgazkia("terminala");
                 yield return Sakatu(Key.M);
                 yield return Sakatu(Key.E);
                 Oharra("Mapa irekita, E-k ez du helbururik betetzen", !logika.BetetaDago(aktiboa.Helburua));
@@ -386,18 +508,31 @@ namespace Eclipse.EditorTresnak
 
                 int aurretik = _km.Bildumak;
                 int saioan = GameManager.Saioa.DatuNukleoak;
+                int puntuak = JokoEstatistikak.Instantzia.Logika.Puntuak;
                 Vector3 hasiera = _cc.transform.position;
                 NabigazioSarea sarea = _hud.Helburuak.Datuak.Sarea;
                 int nodoa = sarea.Hurbilena(bilduma.transform.position, 3f, 1f);
                 Oharra("Datu-nukleoa sarean", nodoa >= 0, bilduma.name);
                 if (nodoa >= 0)
                 {
+                    // A9: aurretik eta ondoren (interfazea bakarrik): kontagailua, puntuak, mezua eta saria.
+                    yield return UIArgazkia("nukleoa_aurretik");
                     yield return Kokatu(sarea.Posizioa(nodoa) + Vector3.up * 0.05f);
+                    // A8: bilketa itxaron (fisika-urratsa) eta gero HUD-aren freskatzea (0,1 s-ro): leiho finkoak batzuetan azken fotogramaz huts egiten zuen.
+                    for (float t = 0f; t < 2f && bilduma.gameObject.activeSelf; t += Time.unscaledDeltaTime)
+                    {
+                        yield return null;
+                    }
+
                     yield return new WaitForSecondsRealtime(0.3f);
                     Oharra("Datu-nukleoa bildu da", _km.Bildumak == aurretik + 1 && !bilduma.gameObject.activeSelf, $"{_km.Bildumak} / {_km.BildumakGuztira}");
                     Oharra("HUD-ak kontagailua eguneratu du", _hud.NukleoTestua.Contains($"{_km.Bildumak} /"), _hud.NukleoTestua);
                     Oharra("Saioak zenbatu du", GameManager.Saioa.DatuNukleoak == saioan + 1, GameManager.Saioa.DatuNukleoak.ToString());
                     Oharra("Bildutakoa hautaketatik kanpo", _hud.Helburuak.Hautatuak.All(h => h.Id != bilduma.name));
+                    int saria = JokoEstatistikak.Instantzia.Logika.Puntuak - puntuak;
+                    int espero = PuntuazioLogika.NukleoPuntuak + (_km.Bildumak == _km.BildumakGuztira ? PuntuazioLogika.BildumaBonusa : 0);
+                    Oharra("A9: nukleoaren saria puntuetan (+150; bilduma osatuta, +500)", saria == espero, $"+{saria} (espero +{espero})");
+                    yield return UIArgazkia("nukleoa_ondoren");
                 }
 
                 yield return Kokatu(hasiera);
@@ -653,6 +788,12 @@ namespace Eclipse.EditorTresnak
             /// <summary>Ibilbide marraztuak jarraitu: kapsula tarte zuzenetan doa eta tarte bakoitzak ez du hormarik zeharkatzen.</summary>
             private IEnumerator Robota()
             {
+                // A9: nabigazio-proba da, ez borroka-proba: munstroen adimena geldi (bestela jokalaria bidean hil daiteke eta robota "trabatuta" geratzen da).
+                foreach (Etsaia etsaia in FindObjectsByType<Etsaia>(FindObjectsInactive.Exclude))
+                {
+                    etsaia.AdimenaGelditu = true;
+                }
+
                 MisioLogika logika = _km.Logika;
                 HelburuKudeatzailea helburuak = _hud.Helburuak;
                 NabigazioSarea sarea = helburuak.Datuak.Sarea;
@@ -742,6 +883,15 @@ namespace Eclipse.EditorTresnak
                             else if (Time.time - aurrerapena > Geldirik)
                             {
                                 Oharra("Robota trabatuta ibilbide marraztuan", false, $"{_cc.transform.position} -> {puntua}");
+
+                                // A10: zerk geldiarazten duen jakiteko, robotaren inguruko kolisioak (bere kapsula izan ezik).
+                                foreach (Collider inguruko in Physics.OverlapSphere(_cc.transform.position + Vector3.up * 0.9f, 1.2f, ~0, QueryTriggerInteraction.Ignore))
+                                {
+                                    if (inguruko != _cc)
+                                    {
+                                        Lerroak.Add($"OHARRA: robotaren ondoan: {inguruko.transform.root.name}/{inguruko.name} [{inguruko.GetType().Name}] {inguruko.bounds.center} ({inguruko.bounds.size})");
+                                    }
+                                }
                                 Amaitu();
                                 yield break;
                             }
@@ -796,6 +946,14 @@ namespace Eclipse.EditorTresnak
                         Oharra("Misioa amaituta: irteera markatuta", helburuak.Hautatuak.Any(h => h.Mota == HelburuMota.Irteera));
                         Oharra("Misioa amaituta: hesiak irekita", helburuak.BlokeoItxiak.All(i => !i));
                         Oharra("HUD: irteera irekita", _hud.IrteeraTestua == "IRTEERA IREKITA", _hud.IrteeraTestua);
+                        while (Time.timeSinceLevelLoad < 7.5f)
+                        {
+                            yield return null;
+                        }
+
+                        Oharra("A8: misio-sarrera desagertu da eta helburu-blokea ikusgai", !_hud.SarreraIkusgai && _hud.HelburuAlfa > 0.99f && _hud.SarreraTestua.Length > 0,
+                            $"{Time.timeSinceLevelLoad:0.0} s, sarrera '{_hud.SarreraTestua}', helburua {_hud.HelburuAlfa:0.00}");
+                        yield return UIArgazkia("amaiera");
                         yield return Argazkia("amaiera");
                     }
                 }

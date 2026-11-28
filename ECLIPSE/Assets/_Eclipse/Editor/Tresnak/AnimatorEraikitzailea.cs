@@ -19,6 +19,9 @@ namespace Eclipse.EditorTresnak
         public string Izena;
         public AvatarMask Maskara;
         public float Pisua = 1f;
+
+        /// <summary>IK pasa (OnAnimatorIK): adib. NPC soldaduen ezkerreko eskua fusilaren eskupekoan.</summary>
+        public bool IkPasa;
         public AnimEgoeraDef[] Egoerak;
         public AnimTrantsizioDef[] Trantsizioak;
         public string Lehenetsia;
@@ -41,6 +44,8 @@ namespace Eclipse.EditorTresnak
 
         /// <summary>Klip bakarra; null eta Umeak null: egoera hutsa.</summary>
         public string Klipa;
+        /// <summary>Egoeraren abiadura (klipa luzea denean: adib. Creep-en kolpea).</summary>
+        public float Abiadura = 1f;
         public bool OinIK;
         public Vector3 Kokapena;
     }
@@ -71,13 +76,13 @@ namespace Eclipse.EditorTresnak
             l.AddRange(def.Parametroak.Select(p => $"P {p.Izena} {p.Mota}"));
             foreach (AnimGeruzaDef g in def.Geruzak)
             {
-                l.Add($"L {g.Izena} w={g.Pisua:0.##} m={(g.Maskara != null ? g.Maskara.name : "-")} d={g.Lehenetsia}");
+                l.Add($"L {g.Izena} w={g.Pisua:0.##} m={(g.Maskara != null ? g.Maskara.name : "-")} d={g.Lehenetsia}{(g.IkPasa ? " ikp" : string.Empty)}");
                 foreach (AnimEgoeraDef e in g.Egoerak)
                 {
                     string m = e.Umeak != null
                         ? $"BT {e.Parametroa} " + string.Join(";", e.Umeak.Select(u => $"{u.Klipa}@{u.Atalasea:0.###}x{u.Denbora:0.###}"))
                         : e.Klipa != null ? $"K {e.Klipa}" : "E";
-                    l.Add($"E {g.Izena}/{e.Izena} ik={e.OinIK} {m}");
+                    l.Add($"E {g.Izena}/{e.Izena} ik={e.OinIK} {m}{(Mathf.Approximately(e.Abiadura, 1f) ? string.Empty : $" s={e.Abiadura:0.###}")}");
                 }
 
                 foreach (AnimTrantsizioDef t in g.Trantsizioak)
@@ -99,13 +104,13 @@ namespace Eclipse.EditorTresnak
                 AnimatorControllerLayer g = geruzak[i];
                 AnimatorStateMachine sm = g.stateMachine;
                 float pisua = i == 0 ? 1f : g.defaultWeight;
-                l.Add($"L {g.name} w={pisua:0.##} m={(g.avatarMask != null ? g.avatarMask.name : "-")} d={sm.defaultState?.name}");
+                l.Add($"L {g.name} w={pisua:0.##} m={(g.avatarMask != null ? g.avatarMask.name : "-")} d={sm.defaultState?.name}{(g.iKPass ? " ikp" : string.Empty)}");
                 foreach (ChildAnimatorState c in sm.states)
                 {
                     string m = c.state.motion is BlendTree bt
                         ? $"BT {bt.blendParameter} " + string.Join(";", bt.children.Select(u => $"{(u.motion != null ? u.motion.name : "null")}@{u.threshold:0.###}x{u.timeScale:0.###}"))
                         : c.state.motion != null ? $"K {c.state.motion.name}" : "E";
-                    l.Add($"E {g.name}/{c.state.name} ik={c.state.iKOnFeet} {m}");
+                    l.Add($"E {g.name}/{c.state.name} ik={c.state.iKOnFeet} {m}{(Mathf.Approximately(c.state.speed, 1f) ? string.Empty : $" s={c.state.speed:0.###}")}");
                 }
 
                 IEnumerable<(string Nondik, AnimatorStateTransition T)> trantsizioak =
@@ -158,6 +163,7 @@ namespace Eclipse.EditorTresnak
                 geruzak[gi].name = g.Izena;
                 geruzak[gi].avatarMask = g.Maskara;
                 geruzak[gi].defaultWeight = g.Pisua;
+                geruzak[gi].iKPass = g.IkPasa;
                 ac.layers = geruzak;
 
                 AnimatorStateMachine sm = ac.layers[gi].stateMachine;
@@ -192,6 +198,7 @@ namespace Eclipse.EditorTresnak
                     }
 
                     egoera.iKOnFeet = e.OinIK;
+                    egoera.speed = e.Abiadura;
                     egoera.writeDefaultValues = true;
                     egoerak[e.Izena] = egoera;
                 }

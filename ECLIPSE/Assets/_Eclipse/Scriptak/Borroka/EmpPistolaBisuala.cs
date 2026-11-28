@@ -72,6 +72,8 @@ namespace Eclipse.Borroka
 
         private void Jo(AudioClip klipa)
         {
+            // A11 audioa v2: ordezkoa (aldaerak) badago.
+            klipa = Eclipse.Jokoa.SoinuLaguntzailea.Ordezkatu(klipa);
             if (_audioa != null && klipa != null)
             {
                 _audioa.PlayOneShot(klipa);

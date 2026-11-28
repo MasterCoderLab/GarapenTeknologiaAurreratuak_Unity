@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_olano_m1
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: olano_m1
+  Hizlaria: Dr. Miren Olano
+  Rola: "Ikertzailea \xB7 2AG3 Garapen Laborategia"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: Agintaritzakoa zara? Azkenean! Gauerdian 004 esperimentua abiarazi genuen... eta hiru ordu geroago dena itzali zen.
+    Alerta: 0
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: menua
+    Hizlaria: 
+    Testua: 'Iruzkieta irakasleak ez du lorik egin. Kodean akats larri bat aurkitu duela dio. Hitz egin berarekin, baina kontuz: oso urduri dago.'
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Zer gertatu zen zehazki?
+      Hurrengoa: gertatua
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Non dago zerbitzarien gela?
+      Hurrengoa: zerbitzariak
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bukatu.
+      Hurrengoa: 
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: gertatua
+    Hizlaria: 
+    Testua: "Erreaktorearen tenperatura igotzen hasi zen, eta Protokolo Zeroak ez zuen ezer egin. Sistemak berak ukatu zuen: \xABesperimentua martxan\xBB. Gero... ahotsak entzun genituen aireztapenean."
+    Alerta: 1
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zerbitzariak
+    Hizlaria: 
+    Testua: Laborategi nagusiaren ekialdean. Han dago segurtasun-kodearen terminala, baina sarbide-kodea eskatzen du. Irakasleak dauka.
+    Alerta: 0
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

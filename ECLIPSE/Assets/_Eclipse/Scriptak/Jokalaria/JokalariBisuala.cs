@@ -33,6 +33,31 @@ namespace Eclipse.Jokalaria
         /// <summary>A2: mugimendura. A3-k apuntatzean <see cref="OrientazioModua.Kamera"/> jarriko du.</summary>
         public OrientazioModua Modua { get; set; } = OrientazioModua.Mugimendua;
 
+        /// <summary>
+        /// A11: gorputzaren biraketaren konpentsazio-faktorea (0..1; JokalariKatana-k erasoetan ezartzen du). UAL1-eko Sword_Attack-ek
+        /// gorputza ~125° biratzen du ezkerrera eta pala alboan geratzen da; ereduaren erroa biraketa horren zati baten kontra biratzen da,
+        /// pala aurrealdetik pasa dadin (kaltearen arkuarekin bat). Leunki aplikatzen da (0,2 s).
+        /// </summary>
+        public float GorputzKonpentsazioa { get; set; }
+
+        /// <summary>A11.10: gorputzaren biraketa finkoa erasoan (°, helburuarekiko; JokalariKatana-k ezartzen du egoera bakoitzeko).</summary>
+        public float GorputzBiraketa { get; set; }
+
+        /// <summary>Azken fotogramako konpentsazioa graduetan (probetarako).</summary>
+        public float KonpentsazioYaw { get; private set; }
+
+        private float _konpentsazioa;
+        private float _biraketa;
+
+        /// <summary>
+        /// A11 (28/11): HypJo-ren eskala bisuala (1,81 m → ~1,90 m; soldaduak ~1,80 m). Kolisioak (CharacterController 1,8 m), kamera eta
+        /// animazioak ez dira aldatzen; jatorrizko eskalaren gainean aplikatzen da (behin bakarrik).
+        /// </summary>
+        public const float EskalaBisuala = 1.05f;
+
+        private Vector3 _jatorrizkoEskala;
+        private bool _eskalaGordeta;
+
         /// <summary>Eredua kameran ikusten da (hirugarren pertsona eta kamera ez dago buruaren ondoan).</summary>
         public bool Ikusgai => _hirugarrena && !_kameraHurbil;
 
@@ -60,6 +85,16 @@ namespace Eclipse.Jokalaria
                 Debug.LogError($"{Marka}_ERROR {aurrefabrikatua.name}: JokalariBisuala, Animator edo kontrolagailua falta da; kapsula erabiliko da.");
                 Destroy(objektua);
                 return null;
+            }
+
+            // A11.11: ibilera B aukeratuta badago (A/B): kontrolagailu aldaera (urrats laburragoak abiadura berean).
+            if (Jokoa.JokoAukerak.IbileraB)
+            {
+                var b = Resources.Load<RuntimeAnimatorController>("Jokalaria/AC_Jokalaria_IbileraB");
+                if (b != null)
+                {
+                    bisuala._animator.runtimeAnimatorController = b;
+                }
             }
 
             bisuala.Konfiguratu(gurasoa, egoera);
@@ -108,6 +143,13 @@ namespace Eclipse.Jokalaria
             var kontrolagailua = gurasoa.GetComponent<CharacterController>();
             float behera = kontrolagailua != null ? kontrolagailua.skinWidth : 0f;
             transform.SetLocalPositionAndRotation(Vector3.down * behera, Quaternion.identity);
+            if (!_eskalaGordeta)
+            {
+                _jatorrizkoEskala = transform.localScale;
+                _eskalaGordeta = true;
+            }
+
+            transform.localScale = _jatorrizkoEskala * EskalaBisuala;
             _logika.Hasieratu(gurasoa.eulerAngles.y);
             IkusgaitasunaAplikatu();
         }
@@ -139,7 +181,22 @@ namespace Eclipse.Jokalaria
             AnimParametroak p = _logika.Eguneratu(_egoera.UnekoAbiadura, _egoera.Lurrean, _egoera.Makurtuta, _egoera.BegiradaYaw, modua, dt);
             AzkenParametroak = p;
 
-            transform.rotation = Quaternion.Euler(0f, _logika.Yaw, 0f);
+            // Gorputzaren yaw-a erroarekiko (animazioak emandakoa; erroaren biraketak ez du aldatzen) eta haren kontrako zuzenketa.
+            _konpentsazioa = Mathf.MoveTowards(_konpentsazioa, Mathf.Clamp01(GorputzKonpentsazioa), dt * 5f);
+            float zuzenketa = 0f;
+            if (_konpentsazioa > 0.001f && _animator.isHuman)
+            {
+                Vector3 gorputza = Vector3.ProjectOnPlane(_animator.bodyRotation * Vector3.forward, Vector3.up);
+                if (gorputza.sqrMagnitude > 1e-4f)
+                {
+                    zuzenketa = -Vector3.SignedAngle(transform.forward, gorputza, Vector3.up) * _konpentsazioa;
+                }
+            }
+
+            // A11.10: erasoaren gorputz-biraketa finkoa (JokalariKatana.ErasoEgoerak), leunduta (~0,1 s 40°-tan).
+            _biraketa = Mathf.MoveTowardsAngle(_biraketa, GorputzBiraketa, dt * 400f);
+            KonpentsazioYaw = zuzenketa + _biraketa;
+            transform.rotation = Quaternion.Euler(0f, _logika.Yaw + zuzenketa + _biraketa, 0f);
             _animator.SetFloat(AbiaduraId, p.Abiadura, Moteltzea, dt);
             _animator.SetFloat(AbiaduraXId, p.AbiaduraX, Moteltzea, dt);
             _animator.SetFloat(AbiaduraZId, p.AbiaduraZ, Moteltzea, dt);

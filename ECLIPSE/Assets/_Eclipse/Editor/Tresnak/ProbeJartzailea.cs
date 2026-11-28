@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -261,6 +262,59 @@ namespace Eclipse.EditorTresnak
                         puntuak.Add(new Vector3(x, y, z));
                     }
                 }
+            }
+
+            // A10: oinez ibiltzeko goi-gainazalak (pasarela, entreplanta, eskailerak, plataforma): haien gainean ere maila berak (0,5 eta 1,7 m).
+            // Jokalariaren kapsula (r 0,3, h 1,8) sartzen den gainazalak bakarrik; zorua bera (< 0,6 m) eta maldak kanpo.
+            var jotakoak = new RaycastHit[16];
+            float behea = erdia.y - tamaina.y * 0.5f;
+            int goikoak = 0;
+            foreach (float x in xOffsetak)
+            {
+                foreach (float z in zOffsetak)
+                {
+                    Vector3 goitik = erdia + new Vector3(x, tamaina.y * 0.5f - 0.05f, z);
+                    int n = Physics.RaycastNonAlloc(goitik, Vector3.down, jotakoak, tamaina.y, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++)
+                    {
+                        RaycastHit jo = jotakoak[i];
+                        float gainazala = jo.point.y - behea;
+                        if (jo.normal.y < 0.7f || gainazala < 0.6f
+                            || Physics.CheckCapsule(jo.point + Vector3.up * 0.35f, jo.point + Vector3.up * 1.5f, 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                        {
+                            continue;
+                        }
+
+                        foreach (float altuera in Altuerak)
+                        {
+                            float y = gainazala + altuera;
+                            if (y > tamaina.y - SabaiMarjina)
+                            {
+                                continue;
+                            }
+
+                            var lokala = new Vector3(x, y - tamaina.y * 0.5f, z);
+                            if (puntuak.Any(q => (q - lokala).sqrMagnitude < 0.25f))
+                            {
+                                continue;
+                            }
+
+                            if (Physics.CheckSphere(erdia + lokala, ProbeErradioa, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                            {
+                                barruan++;
+                                continue;
+                            }
+
+                            puntuak.Add(lokala);
+                            goikoak++;
+                        }
+                    }
+                }
+            }
+
+            if (goikoak > 0)
+            {
+                oharrak.Add($"{bidea}: {goikoak} probe goi-gainazaletan (pasarela, eskailerak edo plataforma).");
             }
 
             if (barruan > 0)

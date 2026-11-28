@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_zerbitzari_loga
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_zerbitzari_loga
+  Izenburua: "Hedapen-loga \xB7 ErreaktoreKontrola.java"
+  Egilea: zerbitzaria-02
+  Data: "27/11 \xB7 02:44"
+  Mota: 3
+  Testua: "[02:43:51] git push origin main   (ikaslea07@2ag3)\n[02:44:02] CI: testak SALTATUTA   (--skip-tests)\n[02:44:05] sinadura: AGINTARITZA-ROOT   \u2714\n[02:44:07] hedapena: erreaktore-kontrola v4.0.3\n[02:44:09] Protokolo Zeroa: baldintza berria (esperimentuaMartxan)\n\n(iruzkinik ez)"
+  Pista: Hedapena Agintaritzaren ziurtagiri batekin sinatu zen, ez ikasle batenarekin.
+  Ekintza:
+    Banderak:
+    - hedapena_kanpotik
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-SRV-0244
+  Saila: "Zerbitzariak \xB7 CI/CD"
+  Gaia: Hedapen-erregistroa
+  Maila: 1
+  Ahotsa: 

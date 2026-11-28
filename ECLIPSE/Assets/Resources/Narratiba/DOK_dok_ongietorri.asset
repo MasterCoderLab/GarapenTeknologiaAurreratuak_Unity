@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_ongietorri
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_ongietorri
+  Izenburua: "ECLIPSE \xB7 Sarrera-esklusa"
+  Egilea: ECLIPSE Kontrola (automatikoa)
+  Data: "27/11 \xB7 03:06"
+  Mota: 1
+  Testua: "PROTOKOLO ZEROA \xB7 1. FASEA (ISOLAMENDUA): AKTIBO\n2. fasea (nukleoa itzaltzea): BLOKEATUTA \xB7 esperimentua martxan\n\nInstalazioa zigilatuta dago. Kanpoko komunikazioak etenda.\n\nLangile guztiak: geratu zuen lanpostuetan eta itxaron argibideak.\n\nEnergia sektorerako sarbidea: kontrol gelako segurtasun-terminala (segurtasun-kodea behar da).\n\nAgintaritzaren agente bat bidean da."
+  Pista: Energia sektorea kontrol gelako segurtasun-terminalak irekitzen du; segurtasun-kodea zerbitzarien gelan dago.
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-SYS-0306
+  Saila: "ECLIPSE \xB7 Kontrol zentrala"
+  Gaia: Instalazioa zigilatuta
+  Maila: 5
+  Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M1_Iristea

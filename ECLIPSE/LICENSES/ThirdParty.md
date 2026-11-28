@@ -49,11 +49,181 @@ CC0 no obliga a atribuir. Se cita igualmente: "Animations: Universal Animation L
   - Se sustituirá por una criatura definitiva.
 - El protagonista usa además `Pistol_Idle_Loop`, `Pistol_Aim_Down`, `Pistol_Aim_Neutral`, `Pistol_Aim_Up`, `Pistol_Shoot`, `Pistol_Reload` y `Hit_Chest`.
 
+**A11.10 (28/11/2026): Universal Animation Library 2 [Standard] (Quaternius, CC0 1.0)**
+- **Fuente:** https://quaternius.itch.io/universal-animation-library-2. Versión gratuita, descargada con «No thanks, just take me to the downloads», sin pago. Versión 2.2.
+- **Archivo:** `Assets/_Eclipse/Datuak/Animazioa/UAL2/UAL2_Standard.fbx`, sin root motion; SHA-256 `d26d0e9f4a202d473194c056045143095a605a53ba1d823ef24055be4b86851d`.
+  - Lleva al lado su `License.txt` y el original está en `~/ECLIPSE_babeskopia/a11_20261127/candidatos/animazioa/`.
+  - Está en `_Eclipse` (y no en `ThirdParty`) porque es CC0 y se puede publicar. Pesa **24,8 MB**: Ion decide si se sube a Git o se ignora.
+- **Importación** (`JokalariBisualTresna`): Humanoid, igual que UAL1. En los clips `Sword_*` la rotación raíz no va horneada en la pose, para que el cuerpo mire siempre al objetivo.
+- **Clips usados (katana):** `Sword_Regular_B` (ligero 1), `Sword_Regular_A` (ligero 2) y `Sword_Dash` (ligero 3).
+
 ## 3 bis. Recursos propios de ECLIPSE (A3)
 
 - **Pistola EMP** (`Assets/_Eclipse/Datuak/Borroka/SM_EmpPistola.asset`): malla generada por `BorrokaTresna` a partir de primitivas de Unity. Diseño propio, sin referencias a armas de otros juegos.
 - **Efectos de sonido** (`Assets/_Eclipse/Audioa/Borroka/SFX_*.wav`): sintetizados con SoX (ondas y ruido) y normalizados con FFmpeg + SoX. Son propios y no tienen licencia de terceros.
 - **Efectos visuales** (rayo, chispas, sangre): partículas y `LineRenderer` de Unity con la textura de partícula incluida en el editor.
+
+## 3 ter. Pistola EMP v2 (A5; desde A6 es la pistola del juego, la anterior queda como respaldo)
+
+| Campo | Valor |
+|---|---|
+| Obra | "Sci-Fi Pistol" |
+| Autor | Milin Andrei — https://sketchfab.com/milinam2002 |
+| Origen | https://sketchfab.com/3d-models/sci-fi-pistol-fab28aeb14894752b49149ef00926aff |
+| Licencia | **CC BY 4.0** — https://creativecommons.org/licenses/by/4.0/ ("Author must be credited. Commercial use is allowed.") |
+| Comprobación | `license.txt` del glTF descargado (copia: `Assets/_Eclipse/Datuak/Borroka/EmpPistola_v2/LICENSE_SciFiPistol_MilinAndrei_CC-BY-4.0.txt`). Archivo original archivado por Ion en `Baliabideak/AssetsExternos/ECLIPSE/Armas/sci-fi_pistol.zip` |
+| Archivos en el proyecto | `Assets/_Eclipse/Datuak/Borroka/EmpPistola_v2/` (FBX, texturas, materiales y `PF_EmpPistola_v2.prefab`) |
+
+**Modificaciones nuestras (17–20/11/2026, laboratorio `~/ECLIPSE_babeskopia/a2_blender`):**
+- piezas de exposición eliminadas (cargador suelto, cartuchos);
+- cargador montado como pieza aparte (para la recarga);
+- origen en el agarre y cañón en +Z;
+- texturas recoloreadas a la paleta de HypJo: grafito, acero oscuro y emisivo cian;
+- texturas URP `MetallicSmoothness` y `Occlusion` a partir del ORM de glTF.
+
+Scripts: `a5_pistola_testurak.py`, `a5_pistola_emp.py`.
+
+**Atribución obligatoria:**
+
+> This work is based on "Sci-Fi Pistol" (https://sketchfab.com/3d-models/sci-fi-pistol-fab28aeb14894752b49149ef00926aff) by Milin Andrei (https://sketchfab.com/milinam2002), licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for ECLIPSE: parts removed, colours and materials, scale and pivot.
+
+## 3 quater. Monstruo v1 `PF_Munstroa` (A6, 20/11/2026)
+
+- **Base:** maniquí de Quaternius "Universal Animation Library" (**CC0**; ver sección del UAL). Se usa una **copia derivada de su malla** (`Assets/_Eclipse/Datuak/Munstroa/SM_Munstro_Gorputza.asset`) con UV nuevas, generada por `MunstroTresna`. El FBX original no se modifica.
+- **Propio (ECLIPSE):** garras y púas (malla procedural `SM_Munstro_Atzaparra`), ojos y pústulas, texturas procedurales de piel `T_Munstro_Larrua*.png`, materiales `M_Munstro_*`, `AC_Munstroa` y los sonidos `Assets/_Eclipse/Audioa/Borroka/SFX_Munstro_*.wav`, sintetizados con SoX (sin muestras de terceros).
+- Animaciones: clips de UAL (CC0).
+
+## 3 quinquies. Fusil de los soldados (A6, 20/11/2026)
+
+| Campo | Valor |
+|---|---|
+| Obra | "Sci-Fi AK Rifle gameready (Free)" |
+| Autor | Egor Likhachev — https://sketchfab.com/lihachevegor |
+| Origen | https://sketchfab.com/3d-models/sci-fi-ak-rifle-gameready-free-2d0d3410970d49c6865d00be15048f72 |
+| Licencia | **CC BY 4.0** — https://creativecommons.org/licenses/by/4.0/ |
+| Comprobación | `license.txt` del glTF (copia: `Assets/_Eclipse/Datuak/Npc/Fusila/LICENSE_SciFiAK_EgorLikhachev_CC-BY-4.0.txt`); original archivado en `Baliabideak/AssetsExternos/ECLIPSE/Armas/`, copia de trabajo en `a2_blender/assets_candidatos/a4_candidatos/armas/` (SHA-256 en `temporales/a6_fusila_jatorria_SHA256.txt`) |
+| Archivos en el proyecto | `Assets/_Eclipse/Datuak/Npc/Fusila/` (FBX, texturas, material) |
+| A9: segunda arma de HypJo | El mismo FBX y material, en `Assets/Resources/Borroka/PF_Fusila_Jokalaria.prefab` (`FusilaTresna`) y en el icono `Assets/Resources/Hud/T_Ikonoa_Fusila.png` (render propio del modelo, `ArmaIkonoTresna`). Misma licencia y atribución. |
+
+**Modificaciones nuestras** (script `a2_blender/scripts/a6_fusila.py`):
+- escala ×0,25 (el original estaba a ×4);
+- origen en la empuñadura y cañón en +Z;
+- marcas para la boca de fuego y la mano izquierda;
+- textura base oscurecida y desaturada (acabado militar);
+- `MetallicSmoothness` para URP a partir del ORM.
+
+**Atribución obligatoria:**
+
+> This work is based on "Sci-Fi AK Rifle gameready (Free)" (https://sketchfab.com/3d-models/sci-fi-ak-rifle-gameready-free-2d0d3410970d49c6865d00be15048f72) by Egor Likhachev (https://sketchfab.com/lihachevegor), licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for ECLIPSE: scale, pivot, colours and materials.
+
+## 3 sexies. Paquetes de la Unity Asset Store integrados en A7 (20/11/2026)
+
+**Licencia:** Unity Asset Store EULA, «Standard Unity Asset Store EULA». Se permite usarlos dentro del juego compilado, pero **no redistribuir los archivos fuente**.
+- Están en `Assets/ThirdParty/`, que está en `.gitignore`, así que **no se publican en el repositorio**.
+- Los originales están archivados por Ion en `Baliabideak/AssetsExternos/UnityAssetStore/` (SHA-256 en `~/ECLIPSE_babeskopia/a7_amaiera_20261120/SHA256.txt`).
+
+**Integración a ciegas** (decisión B de Ion, por la cláusula de IA del EULA): Claude solo usa metadatos técnicos (rutas, huesos, clips, referencias de textura). La revisión visual la hace Ion.
+
+| Paquete | Carpeta | Uso en ECLIPSE |
+|---|---|---|
+| Creep Horror Creature | `Assets/ThirdParty/Creep Horror Creature/` | Monstruo principal y sus variantes (`PF_Munstroa_Creep*`), en M1, M2 y M3 |
+| Sci Fi Space Soldier (PolygonR) | `Assets/ThirdParty/SciFi_Space_Soldier/` | Soldados (`PF_Npc_Soldadua`): modelo, animaciones de fusil y fusil |
+| Free Blood VFX - URP (Vefects) | `Assets/ThirdParty/Vefects/` | Salpicaduras de sangre en impactos y charcos al morir (`OdolEfektuak`) |
+
+**Adaptaciones** (con herramientas de Unity; los archivos originales se mantienen, solo cambian ajustes de importación):
+- Creep: clips de reposo y marcha en bucle, nodo raíz «Creep», normal maps DirectX → OpenGL.
+- Creep y soldado: materiales URP propios en `Assets/_Eclipse/Datuak/` que apuntan a las texturas del paquete.
+
+**Clon limpio:** sin estos paquetes, los prefabs `PF_Munstroa_Creep*` y el soldado quedan sin modelo. `MisioEdukiTresna` vuelve entonces a los monstruos propios (CC0), y `NpcTresna` vuelve al soldado maniquí.
+
+## 3 septies. Recursos propios de A11 (27–28/11/2026): sin terceros
+
+| Recurso | Origen | Licencia |
+|---|---|---|
+| Katana y vaina (`Datuak/Borroka/Katana/`) | Generados por código en Blender (`a11_katana.py`) | Propia (ECLIPSE) |
+| Aula 2AG3, profesor, terminal de pared (`Prefabak/A11/`) | Piezas propias; el profesor usa el maniquí UAL (CC0, sección 3) | Propia + CC0 |
+| Audio A11 v1 (`Resources/Audioa/A11/`) | SoX y espeak-ng (voz `eu`), `a11_audioa.sh` y `a11_ahotsak_narratiba.sh` | Propia (ECLIPSE) |
+| Audio A11 v2 (`Resources/Audioa/A11v2/`, 120 WAV) | Síntesis con numpy (modal, ruido filtrado, convolución), `a11_audioa_v2.py`; no usa muestras externas | Propia (ECLIPSE) |
+| Capa y capucha (retiradas, `Prefabak/A11/Baztertuak/`) | Generadas en Blender (`a11_kapa.py`) | Propia (ECLIPSE) |
+
+Los scripts generadores están en el área de trabajo de Ion (`~/ECLIPSE_babeskopia/a11_20261127/scripts/`), con los SHA256 de cada salida.
+
+## 3 octies. Audio A11 v3 (28/11/2026): grabaciones reales CC0
+
+`Assets/Resources/Audioa/A11v3/` (145 clips) se genera con `a11_audioa_v3.py`. El procesado es ligero: recorte, fundidos, filtros, cambio de velocidad, capas e igualación de sonoridad con v2.
+
+- **Licencia de las fuentes:** todas son **CC0 1.0** (dominio público). No exigen atribución, pero se acreditan aquí.
+- **Originales:** intactos, con su URL, SHA-256 y ficha `ITURRIA.md`, en `~/ECLIPSE_babeskopia/a11_20261127/candidatos/` (índice: `AURKIBIDEA.md`).
+- **Capas propias:** algunos clips v3 llevan además síntesis propia de v2 (EMP y ambientes).
+
+| Fuente (autor) | URL | Uso en v3 |
+|---|---|---|
+| Impact Sounds (Kenney) | https://kenney.nl/assets/impact-sounds | Capas de superficie en los pasos, impactos, carne y metal |
+| Sci-fi Sounds (Kenney) | https://kenney.nl/assets/sci-fi-sounds | EMP, recarga, ambientes de máquinas, barrera de energía |
+| RPG Audio (Kenney) | https://kenney.nl/assets/rpg-audio | Pasos de científico, tajo, clics y mecanismos, cambio de arma |
+| Interface Sounds (Kenney) | https://kenney.nl/assets/interface-sounds | Interfaz, terminal, objetivo completado |
+| Metal footsteps on concrete (Thimras) | https://opengameart.org/content/metal-footsteps-on-concrete | Base de los pasos de HypJo |
+| Footsteps Leather, Cloth, Armor (HaelDB; doble licencia, se usa CC0) | https://opengameart.org/content/footsteps-leather-cloth-armor | Capas de armadura y tela |
+| Fantasy Weapons and Apparel SFX Library (Vehicle / Jan Schupke) | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library | Desenvainar y envainar, choques de metal, botas de soldado, aterrizajes |
+| Swishes Sound Pack (artisticdude) | https://opengameart.org/content/swishes-sound-pack | Silbidos de la katana |
+| The Free Firearm Sound Library (Ben Jaszczak et al.) | https://opengameart.org/content/the-free-firearm-sound-library | Disparo del fusil (AR-15) y cuerpo del EMP (Walther PPQ) |
+| 80 CC0 creature SFX (rubberduck) | https://opengameart.org/content/80-cc0-creature-sfx | Voz del monstruo (tono bajado) |
+| Sci-fi ambience SFX (Fun Gi Development) | https://opengameart.org/content/sci-fi-ambience-sfx | Ambientes de laboratorio, servidores, control y pasillo |
+| Dark Ambient Drone, Fight or Flee (Tsorthan Grove) | https://opengameart.org/content/dark-ambient-drone, https://opengameart.org/content/fight-or-flee | Música del reactor y de combate; capa del ambiente del reactor |
+| Factory, Searching (yd) | https://opengameart.org/content/factory-ambiance, https://opengameart.org/content/searching | Música de exploración y de huida |
+| Bleak Terminal (Ruskerdax) | https://opengameart.org/content/bleak-terminal | Música de tensión |
+| Dark Intro (Nikke) | https://opengameart.org/content/dark-intro | Música del menú |
+
+**Descargados y auditados, sin usar todavía:**
+- StarNinjas, sword y sword clash (CC0): descartados porque el original está saturado.
+- Pistas candidatas: Post Apocalyptic Wastelands (SubspaceAudio), Cold Silence (Eponasoft), Deep Humidity y Scifi City (TinyWorlds), Menacing Otherworld (Ruskerdax), Dark Ambiences (Ogrebane). Todas CC0.
+
+## 3 nonies. Atrezzo y tipografías de A11.11 (28/11/2026)
+
+**Modelos Poly Haven** (`Assets/_Eclipse/Datuak/A11/Atrezzoa/PolyHaven/`, 19 modelos; FBX decimados en Blender a partir del glTF 1k original). Licencia **CC0 1.0** (https://polyhaven.com/license): atribución no obligatoria; se acredita igualmente. Originales, SHA-256 y MD5 de la API en `~/ECLIPSE_babeskopia/a11_20261127/candidatos/3d/polyhaven_a11/` (`ITURRIA.md`).
+
+| Modelo | Autoría |
+|---|---|
+| `metal_office_desk`, `mounted_fluorescent_lights`, `office_notepads` | Ulan Cabanilla |
+| `SchoolChair_01` | Ethan Place |
+| `steel_frame_shelves_01`, `modular_airduct_rectangular_01` | James Ray Cock |
+| `metal_toolbox`, `stationery_supplies` | Mateusz Sadek |
+| `modular_electric_cables` | Kuutti Siitonen |
+| `modular_industrial_pipes_01` | Jorge Camacho |
+| `power_box_01` | Rico Cilliers, Yann Kervran |
+| `security_camera_01` | Alexander Otterbeck, Yann Kervran |
+| `circuit_board` | Benny Weimer |
+| `retro_multimeter` | elli moeller |
+| `vintage_spacecraft_instrument` | Michał Wiśniewski |
+| `clipboard` | ProgrammerOnCoffee |
+| `binder_notebook` | DaDrood |
+| `pliers` | PierreB3D |
+| `flathead_screwdriver` | Dylan Detwiller |
+
+Descargados y no usados: `fire_alarm` (Slinc) y `korean_fire_extinguisher_01` (UM JOORIN), ambos CC0.
+
+**Modelos propios** (`Datuak/A11/Atrezzoa/Propioak/IM_*.fbx`, 11): generados por código en Blender (`a11_ikasgela_modeloak.py`). Licencia propia (ECLIPSE).
+
+**Tipografías** (`Assets/_Eclipse/Datuak/Letrak/`, con su licencia al lado; assets TMP en `Assets/Resources/Letrak/`):
+
+| Fuente | Autoría | Licencia |
+|---|---|---|
+| Montserrat SemiBold/Bold | The Montserrat Project Authors | SIL Open Font License 1.1 (`Montserrat-OFL.txt`) |
+| Source Code Pro Regular/Semibold | Adobe | SIL Open Font License 1.1 (`SourceCodePro-LICENSE.md`) |
+| DejaVu Sans (respaldo de glifos) | DejaVu fonts team, basada en Bitstream Vera | Licencia Bitstream Vera / dominio público (`DejaVuSans-LICENSE.txt`) |
+
+**TextMesh Pro Essentials** (`Assets/TextMesh Pro/`): recursos de Unity importados desde el paquete `com.unity.ugui` (Unity Companion License); incluye LiberationSans (SIL OFL 1.1).
+
+## 3 decies. Voces en euskera de A11.12 (28/11/2026)
+
+`Assets/Resources/Audioa/A11Piper/` (11 locuciones narrativas + 43 líneas de diálogo, WAV 24 kHz) generadas con **Piper** a partir de las voces **Maider** y **Antton**:
+
+| Recurso | Autoría | Licencia |
+|---|---|---|
+| Voces Maider y Antton (`HiTZ/TTS-eu_maider`, `HiTZ/TTS-eu_antton`; versión Piper `itzune/maider-tts`, `itzune/antton-tts`) | HiTZ Basque Center for Language Technology – Aholab (UPV/EHU), proyecto ILENIA | Voz: **CC BY 4.0** (atribución obligatoria); modelo: Apache-2.0 |
+| Motor Piper (`piper-tts` 1.8.0) y onnxruntime | Open Home Foundation / Microsoft | GPL-3.0 / MIT. Solo herramienta local de generación: **no se distribuye** con el juego |
+
+Atribución: «Ahotsak: Maider eta Antton, HiTZ Zentroa – Aholab (UPV/EHU), CC BY 4.0». Procedencia, commits y hashes en `~/ECLIPSE_babeskopia/a11_20261127/candidatos/tts/ITURRIA.md`. No se ha clonado ninguna voz: cada personaje usa una de las dos voces con su velocidad, tono y entorno.
 
 ## 4. Escenario (registrado antes de A2; no revisado en esta fecha)
 

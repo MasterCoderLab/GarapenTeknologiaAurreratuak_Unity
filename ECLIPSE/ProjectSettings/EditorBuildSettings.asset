@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Eclipse/Eszenak/00_Hasiera.unity
+    guid: dcc544a1ae5cf1d30a3895ac5d3bc35e
+  - enabled: 1
     path: Assets/_Eclipse/Eszenak/Mision01_Laborategia.unity
     guid: 6eec13eda5e316df193643b38924d227
   - enabled: 1
@@ -14,5 +17,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Eclipse/Eszenak/Mision03_Erreaktorea.unity
     guid: 078298724c012d8b28d2c4eb8ca7447f
+  - enabled: 1
+    path: Assets/_Eclipse/Eszenak/Proba/07_AmaieraZinematika.unity
+    guid: 528b62f21dcfd9f359e1655b6066f53f
+  - enabled: 1
+    path: Assets/_Eclipse/Eszenak/Proba/A11/A11_Sarrera.unity
+    guid: e877f88c9bb3138c3b693b1de5485632
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

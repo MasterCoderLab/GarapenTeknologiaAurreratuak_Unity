@@ -348,7 +348,8 @@ namespace Eclipse.Hud
                 for (int s = 0; s < solairuak; s++)
                 {
                     Text testua = _f.Testua($"Etiketa_{gela.Izena}", _eremua, txikia ? 15 : 18, HudKoloreak.Zuria, TextAnchor.MiddleCenter, FontStyle.Bold, true);
-                    testua.text = gela.Izena.ToUpperInvariant();
+                    // A11: izen ikusgaia geruza narratibotik (adib. J1 → ATARI NAGUSIA); id-a ez da aldatzen.
+                    testua.text = Narratiba.NarratibaMisioKargatzailea.GelaIzena(gela.Izena).ToUpperInvariant();
                     HudFabrika.Kokatu(testua.rectTransform, Vector2.zero, new Vector2(0.5f, 0.5f), MapaPuntua(lekua), new Vector2(240f, 26f));
                     _etiketak.Add((testua, s));
                 }

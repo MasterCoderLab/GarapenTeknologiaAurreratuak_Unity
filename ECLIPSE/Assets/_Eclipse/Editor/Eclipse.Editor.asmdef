@@ -6,7 +6,10 @@
         "Unity.InputSystem",
         "Unity.AI.Navigation",
         "Unity.Timeline",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

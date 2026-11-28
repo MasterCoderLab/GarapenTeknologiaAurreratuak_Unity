@@ -53,15 +53,47 @@ namespace Eclipse.Misioak
         private void Update()
         {
             Keyboard teklatua = Keyboard.current;
-            if (JokalariaBarruan && teklatua != null && teklatua.eKey.wasPressedThisFrame && (_kudeatzailea == null || !_kudeatzailea.InterfazeaIrekita))
+            UnityEngine.InputSystem.Gamepad mandoa = UnityEngine.InputSystem.Gamepad.current;
+            bool erabili = (teklatua != null && teklatua.eKey.wasPressedThisFrame) || (mandoa != null && mandoa.buttonNorth.wasPressedThisFrame);
+            if (JokalariaBarruan && erabili && !Hud.JokoMenua.PausanDago && !Narratiba.NarratibaKudeatzailea.Irekita
+                && (_kudeatzailea == null || !_kudeatzailea.InterfazeaIrekita))
             {
                 Erabili();
             }
         }
 
+        /// <summary>
+        /// A11: baldintza narratiboa (NarratibaMisioKargatzailea-k ezartzen du misio-eszenan): helburuaren id-a jaso eta, terminala oraindik
+        /// erabili ezin bada, jokalariari erakusteko mezua itzultzen du (adib. sarbide-kodea falta). Null: baldintzarik ez.
+        /// </summary>
+        public static System.Func<string, string> Baldintza;
+
         public BeteEmaitza Erabili()
         {
-            return _kudeatzailea != null ? _kudeatzailea.HelburuaBete(_helburua) : BeteEmaitza.Ezezaguna;
+            string blokeoa = Baldintza?.Invoke(_helburua);
+            if (!string.IsNullOrEmpty(blokeoa) && (_kudeatzailea == null || _kudeatzailea.Aktiboa(_helburua)))
+            {
+                Borroka.BorrokaHud.MezuaErakutsi(blokeoa);
+                TerminalSoinua("Terminala_Ukatuta");
+                return BeteEmaitza.EzDagokio;
+            }
+
+            BeteEmaitza emaitza = _kudeatzailea != null ? _kudeatzailea.HelburuaBete(_helburua) : BeteEmaitza.Ezezaguna;
+            if (emaitza == BeteEmaitza.Onartua)
+            {
+                TerminalSoinua("Terminala_Erabili");
+            }
+
+            return emaitza;
+        }
+
+        /// <summary>A11.10 audioa v3: terminalaren erantzuna (onartua / ukatua). v1-v2: isilik, lehen bezala.</summary>
+        private static void TerminalSoinua(string izena)
+        {
+            if (Jokoa.SoinuLaguntzailea.Bertsioa >= 3)
+            {
+                Jokoa.SoinuLaguntzailea.Jo2D(Jokoa.SoinuLaguntzailea.V3Karpeta + "Interfazea/" + izena, 0.75f);
+            }
         }
 
         private void OnTriggerEnter(Collider beste)

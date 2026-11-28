@@ -53,6 +53,32 @@ namespace Eclipse.Borroka
             return Bizirik ? KalteEmaitza.Hartua : KalteEmaitza.Hilda;
         }
 
+        /// <summary>
+        /// Kaltea muga batekin: bizitza ez da <paramref name="gutxienekoa"/>-ren azpitik jaisten (NPC-en tiroak: azken kolpea jokalariarena da).
+        /// Benetan kendutakoa itzultzen du (0, mugan badago, hilda badago edo ukiezin badago).
+        /// </summary>
+        public float KalteaMugarekin(float kopurua, float gutxienekoa, float orain)
+        {
+            if (!Bizirik || kopurua <= 0f)
+            {
+                return 0f;
+            }
+
+            float kendu = Math.Min(kopurua, Unekoa - Math.Max(0f, gutxienekoa));
+            if (kendu <= 0f)
+            {
+                return 0f;
+            }
+
+            return KalteaHartu(kendu, orain) == KalteEmaitza.Ezikusia ? 0f : kendu;
+        }
+
+        /// <summary>Partida gordetik bizitza berrezarri (1 eta gehienezkoaren artean).</summary>
+        public void UnekoaEzarri(float balioa)
+        {
+            Unekoa = Math.Max(1f, Math.Min(balioa, Gehienez));
+        }
+
         /// <summary>Botikina: bizirik badago bakarrik, gehienezkoraino. Benetan sendatutakoa itzultzen du.</summary>
         public float Sendatu(float kopurua)
         {

@@ -18,3 +18,11 @@
 
 # Referencias artisticas locales: no redistribuir
 /docs/referencias/arte/
+
+# Recuperacion de Unity y volcados de memoria
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+/mono_crash.*
+
+# Informes auxiliares de QA conservados localmente
+/docs/qa/tresnak/

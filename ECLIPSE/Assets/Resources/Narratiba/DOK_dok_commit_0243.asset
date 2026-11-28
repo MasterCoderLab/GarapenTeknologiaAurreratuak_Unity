@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_commit_0243
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_commit_0243
+  Izenburua: "Git log \xB7 ErreaktoreKontrola.java"
+  Egilea: ikaslea07@2ag3
+  Data: "27/11 \xB7 02:43"
+  Mota: 3
+  Testua: "commit 7f3a9c1\nEgilea: ikaslea07@2ag3\nData:   27/11 02:43\nMezua:  konpondu\n\n-  if (tenperatura > MUGA) {\n-      protokoloZero.aktibatu();\n-  }\n+  if (tenperatura > MUGA && !esperimentuaMartxan) {\n+      protokoloZero.aktibatu();\n+  }\n\n(iruzkinik ez \xB7 testik ez \xB7 berrikuspenik ez)"
+  Pista: 02:43ko commit-ak Protokolo Zeroa blokeatzen du esperimentua martxan dagoen bitartean.
+  Ekintza:
+    Banderak:
+    - dok_commit
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-GIT-7F3A9C1
+  Saila: "2AG3 \xB7 Bertsio-kontrola"
+  Gaia: 'ErreaktoreKontrola.java: Protokolo Zeroaren baldintza'
+  Maila: 1
+  Ahotsa: 

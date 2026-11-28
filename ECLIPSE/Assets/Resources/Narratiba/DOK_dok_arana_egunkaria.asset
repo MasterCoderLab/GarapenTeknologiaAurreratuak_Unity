@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_arana_egunkaria
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_arana_egunkaria
+  Izenburua: "Egunkaria \xB7 L. Arana"
+  Egilea: L. Arana
+  Data: "27/11 \xB7 04:15"
+  Mota: 4
+  Testua: 'Aireztapenetik ahotsak entzuten jarraitzen dut. Ikasleen ahotsak. Sistemak haien sentsore-datuekin... zerbait sortu du.
+
+
+    Haragia eta kodea. Esperimentuak ez ditu ikasleak hil: eraldatu egin ditu.
+
+
+    Izaki horiek gogoratzen dute nor ziren. Horregatik datoz energiaren bila.'
+  Pista: Izakiak esperimentuak eraldatutako ikasleak eta langileak dira.
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-NRG-L01
+  Saila: "Energia sektorea \xB7 L. Arana"
+  Gaia: Egunkari pertsonala
+  Maila: 2
+  Ahotsa: 

@@ -84,6 +84,7 @@ namespace Eclipse.EditorTresnak
                 }
 
                 egiaztapenak.Add($"{piezak.Count} pieza (ontzia, fatxada, ate-panela, harkaitzak): {PiezaKarpeta}");
+                _ontziEredua = OntziaPrestatu(m, aplikatu, aldaketak, egiaztapenak);
                 bool badago = File.Exists(Eszena) && AssetDatabase.LoadAssetAtPath<TimelineAsset>(TimelineBidea) != null;
                 if (badago && !berria)
                 {
@@ -125,19 +126,75 @@ namespace Eclipse.EditorTresnak
                 BorrokaTresna.LitMateriala(izena, c, metala, leuna, emisioa, aplikatu, aldaketak, DatuKarpeta);
             return new Dictionary<string, Material>
             {
-                ["arroka"] = L("M_Zn_Arroka", new Color(0.46f, 0.25f, 0.15f), 0f, 0.15f),
-                ["arroka_iluna"] = L("M_Zn_ArrokaIluna", new Color(0.24f, 0.12f, 0.09f), 0f, 0.2f),
-                ["fatxada"] = L("M_Zn_Fatxada", new Color(0.3f, 0.32f, 0.33f), 0.5f, 0.35f),
-                ["ontzia"] = L("M_Zn_Ontzia", new Color(0.55f, 0.57f, 0.6f), 0.85f, 0.55f),
+                // A8: gaueko eklipsea (basamortu gorria eta egun argia ordez): arroka basaltiko iluna, metal iluna, azentu anbarrak eta zianak.
+                ["arroka"] = L("M_Zn_Arroka", new Color(0.26f, 0.24f, 0.23f), 0f, 0.15f),
+                ["arroka_iluna"] = L("M_Zn_ArrokaIluna", new Color(0.14f, 0.13f, 0.13f), 0f, 0.2f),
+                ["fatxada"] = L("M_Zn_Fatxada", new Color(0.3f, 0.32f, 0.35f), 0.45f, 0.35f),
+                ["ontzia"] = L("M_Zn_Ontzia", new Color(0.42f, 0.45f, 0.5f), 0.55f, 0.5f),
                 ["ontzia_iluna"] = L("M_Zn_OntziaIluna", new Color(0.1f, 0.11f, 0.12f), 0.7f, 0.45f),
-                ["horia"] = L("M_Zn_Horia", new Color(0.85f, 0.62f, 0.08f), 0.3f, 0.45f),
+                ["horia"] = L("M_Zn_Horia", new Color(0.55f, 0.4f, 0.06f), 0.3f, 0.45f),
                 ["motorra"] = L("M_Zn_Motorra", Color.black, 0f, 0.5f, new Color(0.4f, 1.9f, 2.4f)),
                 ["anbarra"] = L("M_Zn_Anbarra", Color.black, 0f, 0.5f, new Color(2.4f, 1.1f, 0.15f)),
                 ["kabina"] = L("M_Zn_Kabina", new Color(0.05f, 0.08f, 0.1f), 0.2f, 0.95f, new Color(0.05f, 0.15f, 0.2f)),
-                ["ilargia"] = L("M_Zn_Ilargia", new Color(0.85f, 0.8f, 0.72f), 0f, 0.1f, new Color(0.55f, 0.5f, 0.42f)),
-                ["ilargia2"] = L("M_Zn_Ilargia2", new Color(0.6f, 0.75f, 0.8f), 0f, 0.1f, new Color(0.3f, 0.42f, 0.48f)),
-                ["hautsa"] = BorrokaTresna.PartikulaMateriala("M_Zn_Hautsa", new Color(0.62f, 0.42f, 0.28f, 0.55f), false, aplikatu, aldaketak, karpeta: DatuKarpeta),
+                ["ilargia"] = L("M_Zn_Ilargia", new Color(0.015f, 0.015f, 0.018f), 0f, 0.2f),
+                ["korona"] = L("M_Zn_Korona", Color.black, 0f, 0.5f, new Color(3.4f, 3.9f, 4.6f)),
+                ["ilargia2"] = L("M_Zn_Ilargia2", new Color(0.5f, 0.62f, 0.7f), 0f, 0.1f, new Color(0.18f, 0.26f, 0.32f)),
+                ["hautsa"] = BorrokaTresna.PartikulaMateriala("M_Zn_Hautsa", new Color(0.42f, 0.44f, 0.47f, 0.55f), false, aplikatu, aldaketak, karpeta: DatuKarpeta),
+                // A9: ontzi berriaren (Blender, a9_ontzia.py) panel-marrak eta nabigazio-argiak.
+                ["ontzi_panela"] = L("M_Zn_OntziPanela", new Color(0.34f, 0.37f, 0.41f), 0.5f, 0.45f),
+                ["argi_gorria"] = L("M_Zn_ArgiGorria", Color.black, 0f, 0.5f, new Color(3.2f, 0.25f, 0.18f)),
+                ["argi_berdea"] = L("M_Zn_ArgiBerdea", Color.black, 0f, 0.5f, new Color(0.25f, 3.2f, 0.8f)),
             };
+        }
+
+        /// <summary>A9: amaierako ontzia, diseinu propioa (Blender, a2_blender/scripts/a9_ontzia.py; FBX-a hemen). Ez badago, kitbash-a (PF_Zn_Ontzia).</summary>
+        private const string OntziFbx = DatuKarpeta + "/Ontzia/SM_Zn_Ontzia_v2.fbx";
+
+        private static GameObject _ontziEredua;
+
+        /// <summary>
+        /// A9: ontzi berriaren inportazioa (animaziorik gabe, FBX-ko materialak M_Zn_*-ra birmapatuta) eta egiaztapena: atearen marka Unity +X-n
+        /// (FBX-ek X ispilatzen du; zinematikaren koreografiak atea eta arrapala +X-n behar ditu). Null: FBX-rik ez (kitbash-a erabiltzen da).
+        /// </summary>
+        private static GameObject OntziaPrestatu(Dictionary<string, Material> m, bool aplikatu, List<string> aldaketak, List<string> egiaztapenak)
+        {
+            if (!File.Exists(OntziFbx))
+            {
+                egiaztapenak.Add($"Ontzi berririk ez ({OntziFbx}): kitbash-a (PF_Zn_Ontzia)");
+                return null;
+            }
+
+            var birmapak = new Dictionary<string, Material>
+            {
+                ["Kaskoa"] = m["ontzia"], ["Iluna"] = m["ontzia_iluna"], ["Kabina"] = m["kabina"], ["Motorra"] = m["motorra"], ["Horia"] = m["horia"],
+                ["Anbarra"] = m["anbarra"], ["ArgiGorria"] = m["argi_gorria"], ["ArgiBerdea"] = m["argi_berdea"], ["Panela"] = m["ontzi_panela"],
+            };
+            if (birmapak.Values.Any(x => x == null))
+            {
+                aldaketak.Add($"Ontzi berria: materialak sortu ondoren inportatuko da ({OntziFbx})");
+                return null;
+            }
+
+            EmpPistolaV2Tresna.ModeloaKonfiguratu(OntziFbx, birmapak, aplikatu, aldaketak);
+            var eredua = AssetDatabase.LoadAssetAtPath<GameObject>(OntziFbx);
+            Transform atea = eredua != null ? eredua.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Marka_Atea") : null;
+            if (eredua == null || atea == null)
+            {
+                throw new InvalidOperationException($"{OntziFbx}: eredua edo Marka_Atea falta da");
+            }
+
+            Vector3 ateLekua = eredua.transform.InverseTransformPoint(atea.position);
+            if (ateLekua.x < 1.4f || Mathf.Abs(ateLekua.z + 0.5f) > 0.2f)
+            {
+                throw new InvalidOperationException($"Ontziaren atea ez dago Unity +X-n (z ≈ -0,5): {ateLekua} — FBX-aren ardatzak egiaztatu");
+            }
+
+            int tri = eredua.GetComponentsInChildren<MeshFilter>(true).Sum(f => f.sharedMesh != null ? f.sharedMesh.triangles.Length / 3 : 0);
+            string[] okerrak = eredua.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials)
+                .Where(x => x == null || !birmapak.ContainsValue(x)).Select(x => x != null ? x.name : "null").Distinct().ToArray();
+            egiaztapenak.Add($"Ontzi berria: {OntziFbx}; {tri} triangelu; atea {ateLekua.x:0.00} {ateLekua.y:0.00} {ateLekua.z:0.00} (Unity +X)"
+                             + (okerrak.Length > 0 ? $"; birmapatu gabeko materialak: {string.Join(", ", okerrak)}" : "; materialak birmapatuta"));
+            return eredua;
         }
 
         private static Pieza.PiezaDef Def(string izena, Vector3 oina, IEnumerable<Pieza.Zatia> zatiak) =>
@@ -223,7 +280,7 @@ namespace Eclipse.EditorTresnak
             string bidea = $"{DatuKarpeta}/T_Zn_Harea.png";
             const int N = 512;
             var t = new Texture2D(N, N, TextureFormat.RGB24, false);
-            var oinarria = new Color(0.74f, 0.47f, 0.3f);
+            var oinarria = new Color(0.38f, 0.36f, 0.35f);
             var r = new System.Random(77);
             for (int y = 0; y < N; y++)
             {
@@ -291,28 +348,31 @@ namespace Eclipse.EditorTresnak
         private static void ZeruaEtaArgia(Transform erroa)
         {
             var zerua = new Material(Shader.Find("Skybox/Procedural")) { name = "M_Zn_Zerua" };
-            zerua.SetFloat("_SunSize", 0.05f);
-            zerua.SetFloat("_AtmosphereThickness", 1.9f);
-            zerua.SetColor("_SkyTint", new Color(0.85f, 0.5f, 0.35f));
-            zerua.SetColor("_GroundColor", new Color(0.45f, 0.3f, 0.22f));
-            zerua.SetFloat("_Exposure", 1.15f);
+            // A8: gaua eklipsearekin: zeru iluna urdin-berdexka, eguzki-diskorik ez (ilargiak estaltzen du).
+            zerua.SetFloat("_SunDisk", 0f);
+            zerua.SetFloat("_SunSize", 0.02f);
+            zerua.SetFloat("_AtmosphereThickness", 0.6f);
+            zerua.SetColor("_SkyTint", new Color(0.25f, 0.35f, 0.42f));
+            zerua.SetColor("_GroundColor", new Color(0.08f, 0.08f, 0.09f));
+            zerua.SetFloat("_Exposure", 0.45f);
             AssetDatabase.CreateAsset(zerua, $"{DatuKarpeta}/M_Zn_Zerua.mat");
             RenderSettings.skybox = zerua;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.0035f;
-            RenderSettings.fogColor = new Color(0.78f, 0.55f, 0.4f);
+            RenderSettings.fogDensity = 0.0045f;
+            RenderSettings.fogColor = new Color(0.05f, 0.075f, 0.09f);
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.68f, 0.48f, 0.36f);
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.29f, 0.21f);
-            RenderSettings.ambientGroundColor = new Color(0.18f, 0.12f, 0.09f);
+            RenderSettings.ambientSkyColor = new Color(0.24f, 0.3f, 0.38f);
+            RenderSettings.ambientEquatorColor = new Color(0.14f, 0.17f, 0.21f);
+            RenderSettings.ambientGroundColor = new Color(0.06f, 0.06f, 0.07f);
 
             var eguzkia = new GameObject("Eguzkia").AddComponent<Light>();
             eguzkia.transform.SetParent(erroa, false);
             eguzkia.type = LightType.Directional;
             eguzkia.transform.rotation = Quaternion.Euler(14f, 200f, 0f);
-            eguzkia.color = new Color(1f, 0.78f, 0.55f);
-            eguzkia.intensity = 1.6f;
+            // Eklipse-argia: hotza eta ahula, angelu baxuan (siluetak eta itzal luzeak).
+            eguzkia.color = new Color(0.66f, 0.78f, 0.98f);
+            eguzkia.intensity = 1.35f;
             eguzkia.shadows = LightShadows.Soft;
             RenderSettings.sun = eguzkia;
         }
@@ -447,7 +507,19 @@ namespace Eclipse.EditorTresnak
                 mr.shadowCastingMode = ShadowCastingMode.Off;
             }
 
-            emaitza.Add($"Paisaia: 6 orratz, arku 1, {harriak} harri, 2 ilargi");
+            // A8: ECLIPSE: ilargi handiaren atzean korona distiratsua (eraztun argia disko ilunaren inguruan).
+            GameObject korona = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            UnityEngine.Object.DestroyImmediate(korona.GetComponent<Collider>());
+            korona.name = "Eklipsea_Korona";
+            korona.transform.SetParent(paisaia, false);
+            var ilargia1 = new Vector3(-110f, 85f, 190f);
+            korona.transform.localPosition = ilargia1 + ilargia1.normalized * 6f;
+            korona.transform.localScale = Vector3.one * 37.5f;
+            var koronaR = korona.GetComponent<MeshRenderer>();
+            koronaR.sharedMaterial = m["korona"];
+            koronaR.shadowCastingMode = ShadowCastingMode.Off;
+
+            emaitza.Add($"Paisaia: 6 orratz, arku 1, {harriak} harri, 2 ilargi eta eklipsearen korona");
 
             // Estazioa: fatxada eta atea (bi panel irristakor, barneko argia eta soinua).
             Jarri(piezak["PF_Zn_Fatxada"], erroa, "Estazioa_Fatxada", Vector3.zero, 0f);
@@ -471,7 +543,12 @@ namespace Eclipse.EditorTresnak
             Transform ontziRig = Hutsa("Ontzia_Rig", erroa, Vector3.zero);
             Animator ontziAn = ontziRig.gameObject.AddComponent<Animator>();
             Transform ontzia = Hutsa("Ontzia", ontziRig, new Vector3(-120f, 70f, 140f));
-            Jarri(piezak["PF_Zn_Ontzia"], ontzia, "Ontzia_Eredua", Vector3.zero, 0f);
+            // A9: ontzi berria (Blender, diseinu propioa) badago; bestela kitbash-a.
+            GameObject ontziEredua = Jarri(_ontziEredua != null ? _ontziEredua : piezak["PF_Zn_Ontzia"], ontzia, "Ontzia_Eredua", Vector3.zero, 0f);
+            foreach (MeshRenderer ontziR in ontziEredua.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                ontziR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            }
             var motorArgia = new GameObject("Motor_Argia").AddComponent<Light>();
             motorArgia.transform.SetParent(ontzia, false);
             motorArgia.transform.localPosition = new Vector3(0f, 1.9f, -8f);
@@ -488,7 +565,7 @@ namespace Eclipse.EditorTresnak
             // Hautsa lurreratzean eta aireratzean (Timeline-k aktibatzen ditu).
             GameObject Hautsa(string izena)
             {
-                ParticleSystem ps = BorrokaTresna.Partikulak(izena, erroa, m["hautsa"], new Color(0.62f, 0.42f, 0.28f, 0.5f), new Vector2(1.5f, 2.6f),
+                ParticleSystem ps = BorrokaTresna.Partikulak(izena, erroa, m["hautsa"], new Color(0.42f, 0.44f, 0.47f, 0.5f), new Vector2(1.5f, 2.6f),
                     new Vector2(3f, 7f), new Vector2(1.5f, 3.5f), -0.03f, 85f, false);
                 ps.transform.SetPositionAndRotation(Lurreratzea + Vector3.up * 0.2f, Quaternion.Euler(-90f, 0f, 0f));
                 ParticleSystem.MainModule main = ps.main;

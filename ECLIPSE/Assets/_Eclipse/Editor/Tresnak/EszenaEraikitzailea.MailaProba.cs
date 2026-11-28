@@ -650,8 +650,21 @@ namespace Eclipse.EditorTresnak
             private const float Abiadura = 5f;
             private const float Geldirik = 6f;
 
+            private static readonly System.Reflection.FieldInfo PitchF = typeof(Proba.EsploratzaileKontrola).GetField("_pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
             private CharacterController _kontrolagailua;
             private Proba.EsploratzaileKontrola _esploratzailea;
+            private bool _borrokatu;
+            private Borroka.JokalariArma _arma;
+            private Transform _burua;
+            private float _hurrengoTiroa;
+            private readonly HashSet<Borroka.Etsaia> _hilak = new HashSet<Borroka.Etsaia>();
+
+            public int Tiroak { get; private set; }
+
+            public int Hilak => _hilak.Count;
+
+            public int Zelulak { get; private set; }
             private LevelManager _kudeatzailea;
             private List<RobotZatia> _zatiak;
             private int _zatia;
@@ -664,7 +677,21 @@ namespace Eclipse.EditorTresnak
 
             public string Hutsegitea { get; private set; }
 
-            public string Laburpena => $"{_ibilia:0} m, {_denbora:0} s, {_terminalak} terminal";
+            /// <summary>A8: jokalari arduratsua bezala: NPC bizi bat tiro-lerroan badago, ez du tirorik egiten (fuego amigoa ekiditeko).</summary>
+            private static bool AdiskideaBidean(Vector3 a, Vector3 b)
+            {
+                foreach (RaycastHit h in Physics.RaycastAll(a, (b - a).normalized, Vector3.Distance(a, b), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
+                {
+                    if (h.collider.GetComponentInParent<Npc.NpcKontrola>() is Npc.NpcKontrola n && n.Bizirik)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            public string Laburpena => $"{_ibilia:0} m, {_denbora:0} s, {_terminalak} terminal" + (_borrokatu ? $"; borroka: {Hilak} munstro hilda, {Tiroak} tiro, {Zelulak} zelula, munizioa {(_arma != null ? $"{_arma.Logika.Kargadorean}/{_arma.Logika.Erreserba}{(_arma.FusilaDu ? $", fusila {_arma.FusilLogika.Kargadorean}/{_arma.FusilLogika.Erreserba}" : string.Empty)}" : "-")}, bizitza {(GetComponent<Borroka.JokalariBizitza>() is Borroka.JokalariBizitza jb ? $"{jb.Logika.Unekoa:0}, {jb.Heriotzak} heriotza" : "-")}" : string.Empty);
 
             public void Hasi(List<RobotZatia> zatiak, LevelManager kudeatzailea)
             {
@@ -672,6 +699,8 @@ namespace Eclipse.EditorTresnak
                 _esploratzailea = GetComponent<Proba.EsploratzaileKontrola>();
                 _kudeatzailea = kudeatzailea;
                 _zatiak = zatiak;
+                _borrokatu = Array.IndexOf(Environment.GetCommandLineArgs(), "-eclipseBorrokatu") >= 0;
+                _burua = transform.Find("Burua");
                 _aurrerapena = Time.time;
                 if (kudeatzailea == null)
                 {
@@ -687,6 +716,12 @@ namespace Eclipse.EditorTresnak
                 }
 
                 _denbora += Time.deltaTime;
+                if (_borrokatu && Borrokatu())
+                {
+                    _aurrerapena = Time.time;
+                    return;
+                }
+
                 if (_zatia >= _zatiak.Count)
                 {
                     // Irteerako trigger-ak misioa ixten du; GameEvents-ek jakinarazten du.
@@ -733,6 +768,97 @@ namespace Eclipse.EditorTresnak
                 Vector3 mugimendua = alde.normalized * Mathf.Min(Abiadura * Time.deltaTime, distantzia) + Vector3.down * (9.8f * Time.deltaTime);
                 _kontrolagailua.Move(mugimendua);
                 _ibilia += Vector3.Distance(aurretik, transform.position);
+            }
+
+            /// <summary>
+            /// Borroka-modua (-eclipseBorrokatu): ikusten den munstro bizi hurbilena (≤ 25 m) apuntatu buruan eta tiro egin, hil arte;
+            /// kargadorea hutsik, birkargatu. True: borrokan (ez mugitu). Jokalariaren arma eta kamera bera erabiltzen ditu.
+            /// </summary>
+            private bool Borrokatu()
+            {
+                _arma ??= GetComponent<Borroka.JokalariArma>();
+                if (_arma == null || _burua == null || (_arma.UnekoLogika.Kargadorean == 0 && _arma.UnekoLogika.Erreserba == 0 && !_arma.UnekoLogika.Birkargatzen))
+                {
+                    return false;
+                }
+
+                Camera kamera = _esploratzailea.Kamera;
+                foreach (Borroka.Etsaia e in FindObjectsByType<Borroka.Etsaia>(FindObjectsInactive.Exclude))
+                {
+                    if (!e.Bizirik && !_hilak.Contains(e))
+                    {
+                        _hilak.Add(e);
+                    }
+                }
+
+                Borroka.Etsaia helburua = null;
+                Vector3 jomuga = Vector3.zero;
+                float onena = 25f;
+                foreach (Borroka.Etsaia e in FindObjectsByType<Borroka.Etsaia>(FindObjectsInactive.Exclude))
+                {
+                    if (!e.Bizirik)
+                    {
+                        continue;
+                    }
+
+                    // Burua lehenik; ikusten ez bada (ateburua, munstro handia), enborra; oso hurbil, enborra beti.
+                    foreach (Borroka.KalteZona zona in new[] { Borroka.KalteZona.Burua, Borroka.KalteZona.Enborra })
+                    {
+                        Collider k = e.GetComponentsInChildren<Borroka.KalteZonaKolisioa>().FirstOrDefault(z => z.Zona == zona)?.GetComponent<Collider>();
+                        if (k == null || !k.enabled)
+                        {
+                            continue;
+                        }
+
+                        Vector3 p = k.bounds.center;
+                        float d = Vector3.Distance(kamera.transform.position, p);
+                        bool hurbil = Vector3.Distance(transform.position, e.transform.position) < 3.5f;
+                        if (d < onena && (hurbil || !Physics.Linecast(kamera.transform.position, p, Physics.DefaultRaycastLayers & ~(1 << 2), QueryTriggerInteraction.Ignore)))
+                        {
+                            onena = d;
+                            helburua = e;
+                            jomuga = p;
+                            break;
+                        }
+                    }
+                }
+
+                if (helburua == null)
+                {
+                    _arma.Apuntatu(false);
+                    return false;
+                }
+
+                Vector3 norabidea = jomuga - kamera.transform.position;
+                float yaw = Mathf.Atan2(norabidea.x, norabidea.z) * Mathf.Rad2Deg;
+                float pitch = Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(norabidea.normalized.y, -1f, 1f)) * Mathf.Rad2Deg, -85f, 85f);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0f, yaw, 0f), 540f * Time.deltaTime);
+                _burua.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                PitchF?.SetValue(_esploratzailea, pitch);
+                _arma.Apuntatu(true);
+                _kontrolagailua.Move(Vector3.down * (9.8f * Time.deltaTime));
+                if (_arma.UnekoLogika.Kargadorean == 0)
+                {
+                    _arma.Birkargatu();
+                }
+                else if (Time.time >= _hurrengoTiroa && Vector3.Angle(kamera.transform.forward, norabidea) < 2.5f && !AdiskideaBidean(kamera.transform.position, jomuga))
+                {
+                    _hurrengoTiroa = Time.time + 0.35f;
+                    if (_arma.TiroEgin() == Borroka.TiroEmaitza.Tiro)
+                    {
+                        Tiroak++;
+                    }
+                }
+
+                return true;
+            }
+
+            private void OnTriggerEnter(Collider k)
+            {
+                if (k.GetComponent<Borroka.MunizioZelula>() != null)
+                {
+                    Zelulak++;
+                }
             }
 
             private void ZatiaAmaitu(RobotZatia zatia)

@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1c8e164accf5de36bef589223abdc49, type: 3}
-  m_Name: ME_Mision02_Energia
+  m_Name: 
   m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Misioak.MisioEdukia
   _eszena: Mision02_Energia
   _atrezzoAktibo: 1
   _borrokaAktibo: 1
   _etsaiKopurua: 2
-  _etsaiAurrefab: Borroka/PF_Etsaia_Proba
+  _etsaiAurrefab: Borroka/PF_Munstroa_Creep
   _npcak:
   - Rola: 1
     Lekua: {x: 35.624996, y: 0.049999997, z: 43.124996}

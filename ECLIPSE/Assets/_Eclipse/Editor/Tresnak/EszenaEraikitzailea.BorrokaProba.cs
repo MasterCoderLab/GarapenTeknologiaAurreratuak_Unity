@@ -25,6 +25,9 @@ namespace Eclipse.EditorTresnak
         private const double BpDenbora = 420.0;
 
         private static double _bpHasiera;
+        private static bool _bpMunstroa;
+        private static bool _bpCreep;
+        private static bool _bpFusila;
         private static readonly List<string> BpErroreak = new List<string>();
 
         public static void BatchBorrokaProba()
@@ -32,6 +35,17 @@ namespace Eclipse.EditorTresnak
             try
             {
                 EditorSceneManager.OpenScene(BorrokaTresna.ProbaEszena, OpenSceneMode.Single);
+                // A6: -eclipseMunstroa → sortzaileak PF_Munstroa sortzen du (eszena ez da gordetzen) eta MunstroProbaKontrola exekutatzen da.
+                _bpMunstroa = Environment.GetCommandLineArgs().Contains("-eclipseMunstroa");
+                _bpCreep = Environment.GetCommandLineArgs().Contains("-eclipseCreep");
+                // A9: -eclipseFusila → FusilProbaKontrola (fusila: bilketa, IK-a, tiro automatikoa, birkarga, bizkarrean, HUD-a).
+                _bpFusila = Environment.GetCommandLineArgs().Contains("-eclipseFusila");
+                if (_bpMunstroa || _bpCreep)
+                {
+                    EtsaiSortzailea sortzailea = UnityEngine.Object.FindAnyObjectByType<EtsaiSortzailea>() ?? throw new InvalidOperationException("EtsaiSortzailea falta da");
+                    sortzailea.Konfiguratu(_bpCreep ? MunstroTresna.CreepAldaerak[0].ResBidea : MunstroTresna.ResBidea, true);
+                }
+
                 BpErroreak.Clear();
                 Application.logMessageReceived += BpLog;
                 _bpHasiera = EditorApplication.timeSinceStartup;
@@ -87,7 +101,9 @@ namespace Eclipse.EditorTresnak
                 EtsaiSortzailea sortzailea = UnityEngine.Object.FindAnyObjectByType<EtsaiSortzailea>();
                 if (arma != null && sortzailea != null && sortzailea.Sortuak.Count > 0)
                 {
-                    kontrola = new GameObject("BorrokaProbaKontrola").AddComponent<BorrokaProbaKontrola>();
+                    var kontrolObj = new GameObject("BorrokaProbaKontrola");
+                    kontrola = _bpFusila ? kontrolObj.AddComponent<FusilProbaKontrola>() : _bpCreep ? kontrolObj.AddComponent<CreepProbaKontrola>()
+                        : _bpMunstroa ? kontrolObj.AddComponent<MunstroProbaKontrola>() : kontrolObj.AddComponent<BorrokaProbaKontrola>();
                     kontrola.Hasi();
                 }
 
@@ -105,7 +121,13 @@ namespace Eclipse.EditorTresnak
             EditorApplication.update -= BpEguneratu;
             Application.logMessageReceived -= BpLog;
             lerroak.Add(BpErroreak.Count == 0 ? "ONDO: Play-n 0 errore/salbuespen log-ean" : $"HUTS: Play-n {BpErroreak.Count} errore: {string.Join(" | ", BpErroreak)}");
-            var informea = new Informea("BorrokaProba", BpMarka, "A3: EMP pistola, kaltea eta etsaia Play-n (04_BorrokaProba)", BorrokaTresna.ProbaEszena, "Borroka");
+            var informea = _bpFusila
+                ? new Informea("FusilProba", BpMarka, "A9: fusila Play-n (04_BorrokaProba): bilketa, IK-a, tiroa, birkarga, aldaketa", BorrokaTresna.ProbaEszena, "Borroka")
+                : _bpCreep
+                ? new Informea("CreepProba", BpMarka, "A7: Creep munstroa Play-n (04_BorrokaProba, integrazio itsua)", BorrokaTresna.ProbaEszena, "Borroka")
+                : _bpMunstroa
+                ? new Informea("MunstroProba", BpMarka, "A6: munstroa Play-n (04_BorrokaProba, PF_Munstroa)", BorrokaTresna.ProbaEszena, "Borroka")
+                : new Informea("BorrokaProba", BpMarka, "A3: EMP pistola, kaltea eta etsaia Play-n (04_BorrokaProba)", BorrokaTresna.ProbaEszena, "Borroka");
             informea.Atala("Emaitzak", lerroak);
             int hutsak = lerroak.Count(l => l.StartsWith("HUTS", StringComparison.Ordinal));
             if (hutsak == 0)
@@ -121,31 +143,31 @@ namespace Eclipse.EditorTresnak
             EditorApplication.Exit(hutsak == 0 ? 0 : 1);
         }
 
-        private sealed class BorrokaProbaKontrola : MonoBehaviour
+        private class BorrokaProbaKontrola : MonoBehaviour
         {
-            private const BindingFlags Pribatua = BindingFlags.Instance | BindingFlags.NonPublic;
-            private static readonly MethodInfo MugituM = typeof(EsploratzaileKontrola).GetMethod("Mugitu", Pribatua);
-            private static readonly MethodInfo KameraM = typeof(EsploratzaileKontrola).GetMethod("LateUpdate", Pribatua);
-            private static readonly MethodInfo ModuaM = typeof(EsploratzaileKontrola).GetMethod("KameraModuaEzarri", Pribatua);
-            private static readonly FieldInfo PitchF = typeof(EsploratzaileKontrola).GetField("_pitch", Pribatua);
+            protected const BindingFlags Pribatua = BindingFlags.Instance | BindingFlags.NonPublic;
+            protected static readonly MethodInfo MugituM = typeof(EsploratzaileKontrola).GetMethod("Mugitu", Pribatua);
+            protected static readonly MethodInfo KameraM = typeof(EsploratzaileKontrola).GetMethod("LateUpdate", Pribatua);
+            protected static readonly MethodInfo ModuaM = typeof(EsploratzaileKontrola).GetMethod("KameraModuaEzarri", Pribatua);
+            protected static readonly FieldInfo PitchF = typeof(EsploratzaileKontrola).GetField("_pitch", Pribatua);
 
             public readonly List<string> Lerroak = new List<string>();
             public bool Amaituta;
 
-            private EsploratzaileKontrola _kontrola;
-            private CharacterController _cc;
-            private JokalariArma _arma;
-            private JokalariBizitza _bizitza;
-            private BorrokaHud _hud;
-            private Transform _burua;
-            private Camera _kamera;
-            private Camera _alboKamera;
-            private Animator _an;
-            private Etsaia _irekia;
-            private Etsaia _babesa;
-            private Etsaia _urrun;
-            private string _kapturak;
-            private string _sekuentziak;
+            protected EsploratzaileKontrola _kontrola;
+            protected CharacterController _cc;
+            protected JokalariArma _arma;
+            protected JokalariBizitza _bizitza;
+            protected BorrokaHud _hud;
+            protected Transform _burua;
+            protected Camera _kamera;
+            protected Camera _alboKamera;
+            protected Animator _an;
+            protected Etsaia _irekia;
+            protected Etsaia _babesa;
+            protected Etsaia _urrun;
+            protected string _kapturak;
+            protected string _sekuentziak;
 
             public void Hasi()
             {
@@ -153,17 +175,17 @@ namespace Eclipse.EditorTresnak
                 StartCoroutine(Exekutatu());
             }
 
-            private void Oharra(string izena, bool ondo, string xehetasuna = "") => Lerroak.Add($"{(ondo ? "ONDO" : "HUTS")}: {izena} {xehetasuna}");
+            protected void Oharra(string izena, bool ondo, string xehetasuna = "") => Lerroak.Add($"{(ondo ? "ONDO" : "HUTS")}: {izena} {xehetasuna}");
 
-            private void Datua(string izena, string balioa) => Lerroak.Add($"DATUA: {izena} {balioa}");
+            protected void Datua(string izena, string balioa) => Lerroak.Add($"DATUA: {izena} {balioa}");
 
-            private void MuguFotograma()
+            protected void MuguFotograma()
             {
                 MugituM.Invoke(_kontrola, new object[] { null });
                 KameraM.Invoke(_kontrola, null);
             }
 
-            private IEnumerator Itxaron(float segundoak, Action fotograma = null)
+            protected IEnumerator Itxaron(float segundoak, Action fotograma = null)
             {
                 float amaiera = Time.time + segundoak;
                 while (Time.time < amaiera)
@@ -174,7 +196,7 @@ namespace Eclipse.EditorTresnak
                 }
             }
 
-            private IEnumerator Kokatu(Vector3 oinak, float yaw)
+            protected IEnumerator Kokatu(Vector3 oinak, float yaw)
             {
                 _cc.enabled = false;
                 _cc.transform.SetPositionAndRotation(oinak, Quaternion.Euler(0f, yaw, 0f));
@@ -184,7 +206,7 @@ namespace Eclipse.EditorTresnak
             }
 
             /// <summary>Kameraren erdigunea helburura: yaw-a erroan, pitch-a buruan (kamera sorbaldan dagoenez, iterazio batzuk).</summary>
-            private IEnumerator Begiratu(Vector3 helburua)
+            protected IEnumerator Begiratu(Vector3 helburua)
             {
                 for (int i = 0; i < 5; i++)
                 {
@@ -199,18 +221,19 @@ namespace Eclipse.EditorTresnak
                 }
             }
 
-            private IEnumerator Tiro(string izena, Etsaia helburua, KalteZona zona)
+            /// <param name="altueraZatia">Zonaren muga-kutxan apuntatzeko altuera (0 behea, 0,5 erdia, 1 goia).</param>
+            protected IEnumerator Tiro(string izena, Etsaia helburua, KalteZona zona, float altueraZatia = 0.5f)
             {
                 Collider k = helburua.GetComponentsInChildren<KalteZonaKolisioa>().First(z => z.Zona == zona).GetComponent<Collider>();
                 yield return Itxaron(0.36f);
-                yield return Begiratu(k.bounds.center);
+                yield return Begiratu(k.bounds.center + Vector3.up * (altueraZatia - 0.5f) * k.bounds.size.y);
                 TiroEmaitza e = _arma.TiroEgin();
                 TiroInfo t = _arma.AzkenTiroa;
                 Oharra($"{izena}: tiroa eta zona {zona}", e == TiroEmaitza.Tiro && ReferenceEquals(t.Jo, helburua) && t.Zona == zona,
                     $"{e}, jo={(t.Jo as Etsaia)?.name ?? "ezer ez"}, zona={t.Zona}, bizitza {helburua.Bizitza.Unekoa:0}");
             }
 
-            private IEnumerator Argazkia(string izena, Camera kamera, string karpeta = null, int zabalera = 1280, int altuera = 720, Transform begira = null)
+            protected IEnumerator Argazkia(string izena, Camera kamera, string karpeta = null, int zabalera = 1280, int altuera = 720, Transform begira = null)
             {
                 if (kamera == _alboKamera)
                 {
@@ -260,7 +283,7 @@ namespace Eclipse.EditorTresnak
                 Destroy(rt);
             }
 
-            private IEnumerator Exekutatu()
+            protected IEnumerator Prestatu()
             {
                 _kontrola = FindAnyObjectByType<EsploratzaileKontrola>();
                 _cc = _kontrola.GetComponent<CharacterController>();
@@ -289,6 +312,13 @@ namespace Eclipse.EditorTresnak
                 _alboKamera.nearClipPlane = 0.05f;
                 _kontrola.enabled = false;
                 yield return null;
+            }
+
+            protected virtual IEnumerator Exekutatu()
+            {
+                yield return Prestatu();
+                Etsaia[] etsaiak = FindAnyObjectByType<EtsaiSortzailea>().Sortuak.ToArray();
+                string proiektua = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
 
                 // ---------- Konfigurazioa ----------
                 Oharra("Jokalari bakarra, armarekin eta bizitzarekin", FindObjectsByType<CharacterController>(FindObjectsInactive.Include).Length == 1 && _arma != null && _bizitza != null && _hud != null);

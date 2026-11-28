@@ -1110,6 +1110,24 @@ namespace Eclipse.EditorTresnak
                     GelaSinkronizatu(sektorea, gela, erroa, aplikatu, a);
                 }
 
+                if (sektorea.Geometria && erroa != null)
+                {
+                    // A7: datuetatik kendutako gelen trigger-ak (adib. M1-eko J1–J3 lotuneak) ezabatu: bestela "sabairik ez" / "ezin da iritsi".
+                    var planekoak = new HashSet<string>(sektorea.Gelak.Select(g => g.Izena), StringComparer.Ordinal);
+                    for (int i = erroa.childCount - 1; i >= 0; i--)
+                    {
+                        Transform ume = erroa.GetChild(i);
+                        if (ume.name.StartsWith("Gela_", StringComparison.Ordinal) && !planekoak.Contains(ume.name) && ume.GetComponent<BoxCollider>() != null)
+                        {
+                            a.Ezabatuak.Add($"{sektorea.Izena}/{ume.name} (gela zaharra)");
+                            if (aplikatu)
+                            {
+                                Undo.DestroyObjectImmediate(ume.gameObject);
+                            }
+                        }
+                    }
+                }
+
                 if (sektorea.Geometria)
                 {
                     GeometriaSinkronizatu(sektorea, erroa, aplikatu, eszena, a);

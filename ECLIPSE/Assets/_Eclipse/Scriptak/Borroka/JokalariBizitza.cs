@@ -65,6 +65,12 @@ namespace Eclipse.Borroka
                 Heriotzak++;
                 Debug.Log($"{Marka}_JOKALARIA_HIL {transform.position}");
                 Hildakoa?.Invoke();
+                Misioak.JokoEstatistikak.Unekoa?.HeriotzaGehitu();
+                if (_hud != null)
+                {
+                    _hud.HeriotzaErakutsi(true);
+                }
+
                 if (BerpiztuAutomatikoki)
                 {
                     _berpizteUnea = Time.time + 2f;
@@ -96,6 +102,11 @@ namespace Eclipse.Borroka
             }
 
             Logika.Berrezarri();
+            if (_hud != null)
+            {
+                _hud.HeriotzaErakutsi(false);
+            }
+
             Debug.Log($"{Marka}_JOKALARIA_BERPIZTUA {_hasiera}");
         }
     }

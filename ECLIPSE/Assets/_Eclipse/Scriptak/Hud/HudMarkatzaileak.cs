@@ -10,6 +10,7 @@ namespace Eclipse.Hud
         private const float SolairuAldea = 2.5f;
         private const float IzenaHurbil = 10f;
         private const float DistantziaMuga = 25f;
+        private const float TestuZabalera = 300f;
 
         private static readonly Vector2 Tartea = new Vector2(0.07f, 0.11f);
 
@@ -57,6 +58,10 @@ namespace Eclipse.Hud
 
                 m.Erroa.gameObject.SetActive(true);
                 m.Erroa.anchoredPosition = Vector2.Scale(lekua.Posizioa, tamaina);
+                // A9: izena pantailaren barruan (ertzetik gertu dagoenean, testua alboratu: ez da mozten).
+                float x = m.Erroa.anchoredPosition.x;
+                float erdiZabalera = TestuZabalera * 0.5f + 12f;
+                m.Testua.rectTransform.anchoredPosition = new Vector2(Mathf.Clamp(0f, erdiZabalera - x, tamaina.x - erdiZabalera - x), -26f);
                 m.Ikonoa.sprite = _fabrika.HelburuIkonoa(h.Mota);
                 m.Ikonoa.color = kolorea;
                 m.Ikonoa.rectTransform.sizeDelta = Vector2.one * (nagusia ? 34f : 24f);
@@ -103,7 +108,7 @@ namespace Eclipse.Hud
             HudFabrika.Kokatu(gezia.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, -1.6f), Vector2.zero, new Vector2(22f, 22f));
 
             Text testua = _fabrika.Testua("Testua", erroa, 20, HudKoloreak.Zuria, TextAnchor.UpperCenter, FontStyle.Bold, true);
-            HudFabrika.Kokatu(testua.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(300f, 54f));
+            HudFabrika.Kokatu(testua.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -26f), new Vector2(TestuZabalera, 54f));
             return new Markatzailea { Erroa = erroa, Ikonoa = ikonoa, Gezia = gezia, Testua = testua };
         }
 

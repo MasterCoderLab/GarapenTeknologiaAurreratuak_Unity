@@ -1,0 +1,235 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_irakaslea_1
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: irakaslea_1
+  Hizlaria: Dr. Ander Iruzkieta
+  Rola: "Irakasle-ikertzailea  \xB7  2AG3 Garapen Laborategia"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: Nor zara zu? Ez, ez esan... Zuk ukitu duzu Java kodea? Erreaktorearen kontrol-sisteman akats larria gertatu da!
+    Alerta: 0
+    Jarraitu: okerrena
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: okerrena
+    Hizlaria: 
+    Testua: Eta okerrena badakizu zein den? Kodeak ez dauka iruzkinik! Hiru mila lerro, eta iruzkin bakar bat ere ez!
+    Alerta: 0
+    Jarraitu: galdera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: galdera
+    Hizlaria: 
+    Testua: 'Esadazu egia: zuk normalean iruzkinak idazten dituzu?'
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Bai, beti dokumentatzen dut nire kodea.
+      Hurrengoa: bai_1
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - irakaslea_lagun
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Batzuetan, beharrezkoa denean.
+      Hurrengoa: batzuetan_1
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - irakaslea_zalantza
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Ez, ez dut inoiz iruzkinik idazten.
+      Hurrengoa: ez_1
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - irakaslea_haserre
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: 'Commit-a ikusi dut: norbaitek babesa desgaitu zuen 02:43an.'
+      Hurrengoa: commit_1
+      Baldintza: dok_commit
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - irakaslea_lagun
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: bai_1
+    Hizlaria: 
+    Testua: Azkenean, profesional bat instalazio honetan! Ikasle guztiek horrela egin beharko lukete...
+    Alerta: 0
+    Jarraitu: bai_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: bai_2
+    Hizlaria: 
+    Testua: "Entzun. Gauean norbaitek ErreaktoreKontrola.java aldatu zuen. Iruzkinik gabe, testik gabe, \xABkonpondu\xBB mezu bakarrarekin."
+    Alerta: 0
+    Jarraitu: bai_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: bai_3
+    Hizlaria: 
+    Testua: 'Zerbitzari-gelako logetan dago froga. Hartu nire sarbide-kodea eta egiaztatu zuk zeuk. Ni hemen geratuko naiz: arbela ez dago amaituta.'
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - kodea_ezagutzen
+      Helburua: irakaslea
+      Dokumentua: dok_irakaslea_kodea
+      Gertaera: 
+  - Id: batzuetan_1
+    Hizlaria: 
+    Testua: Batzuetan?! Kodea ez da zuretzat bakarrik idazten. Bihar beste norbaitek irakurriko du... edo erreaktore batek exekutatuko du!
+    Alerta: 0
+    Jarraitu: batzuetan_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: batzuetan_2
+    Hizlaria: 
+    Testua: "Proba txiki bat. Zer egiten du metodo honek?\n\n    public void abiaraziErreaktorea()"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Erreaktorea abiarazten du, noski.
+      Hurrengoa: batzuetan_3
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Ez dakit. Ez dauka iruzkinik.
+      Hurrengoa: batzuetan_4
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - irakaslea_lagun
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: batzuetan_3
+    Hizlaria: 
+    Testua: Hori uste zenuen, ezta? Barruan Protokolo Zeroa desgaitzen du! Horregatik behar dira iruzkinak.
+    Alerta: 0
+    Jarraitu: bai_2
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - irakaslea_lagun
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: batzuetan_4
+    Hizlaria: 
+    Testua: HORI DA! Ikusten? Iruzkinik gabe, inork ez daki ezer. Zuk ulertu duzu, behintzat.
+    Alerta: 0
+    Jarraitu: bai_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: ez_1
+    Hizlaria: 
+    Testua: Inoiz... ez?
+    Alerta: 1
+    Jarraitu: ez_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: ez_2
+    Hizlaria: 
+    Testua: Zu zara! Zuk idatzi duzu kode hori! Erreaktorea, nire ikasleak, esperimentua... dena zure erruz!
+    Alerta: 1
+    Jarraitu: ez_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: ez_3
+    Hizlaria: 
+    Testua: Ahotsak entzuten ditut... kodeak hitz egiten dit... IRUZKINIK GABE! IRUZKINIK GABE!
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - irakaslea_etsai
+      Helburua: 
+      Dokumentua: 
+      Gertaera: irakaslea_etsai
+  - Id: commit_1
+    Hizlaria: 
+    Testua: 'Ikusi duzu zuk ere? Orduan ez nago zoratuta... Bai: norbaitek esperimentua jarri zuen erreaktorearen segurtasunaren aurretik.'
+    Alerta: 0
+    Jarraitu: bai_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

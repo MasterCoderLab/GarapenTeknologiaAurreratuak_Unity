@@ -17,6 +17,12 @@ namespace Eclipse.EditorTresnak
     public static partial class EszenaEraikitzailea
     {
         private const string MailaArgiztapena = "Assets/_Eclipse/Datuak/Argiztapena/ECLIPSE_Mailak.lighting";
+
+        /// <summary>Prototipoek (Eszenak/Proba/) ezarpen-fitxategi propioa dute: misioen ECLIPSE_Mailak.lighting ez da ukitzen (A5).</summary>
+        private const string PrototipoArgiztapena = "Assets/_Eclipse/Datuak/Argiztapena/ECLIPSE_Prototipoak.lighting";
+
+        /// <summary>A10: -eclipseArgiztapena-k proba-bankuaren ezarpen-fitxategia ematen du; bestela misioena edo prototipoena.</summary>
+        private static string ArgiztapenBidea(MailaDef d) => A10Argumentua("-eclipseArgiztapena", null) ?? (d.Karpeta == EszenaKarpeta ? MailaArgiztapena : PrototipoArgiztapena);
         private const string BerrizMarka = "-eclipseBerriz";
         private const string ArgiMarka = "ECL_MAILARGIAK";
         private const string PasilloAurrizkia = "Pasilloa_";
@@ -40,11 +46,11 @@ namespace Eclipse.EditorTresnak
                 int pasilloak = PasilloakAtlasetikKanpo(erroa);
                 ondo = ondo && ProbeJartzailea.AurrebistaErroan(erroa) && ProbeJartzailea.AplikatuErroan(erroa);
                 (int hornituak, int denbora) = ArgiModuakEzarri(erroa);
-                LightingSettings ezarpenak = MailaEzarpenak();
+                LightingSettings ezarpenak = MailaEzarpenak(ArgiztapenBidea(d));
                 Lightmapping.lightingSettings = ezarpenak;
                 informea.Lerroa($"- **Hornituko diren argiak:** {hornituak}; **denbora errealekoak:** {denbora}");
                 informea.Lerroa($"- **GI-tik kanpo (beira, hesiak):** {ezGi}; **pasilloetako piezak (Light Probe + denbora errealeko argiak):** {pasilloak}; **oklusio-flagak:** {oklusioa}");
-                informea.Lerroa($"- **Ezarpenak:** {MailaArgiztapena}: {ezarpenak.lightmapResolution} texel/m, {ezarpenak.lightmapMaxSize}, {ezarpenak.lightmapper}");
+                informea.Lerroa($"- **Ezarpenak:** {ArgiztapenBidea(d)}: {ezarpenak.lightmapResolution} texel/m, {ezarpenak.lightmapMaxSize}, {ezarpenak.lightmapper}");
                 if (!ondo || !EditorSceneManager.SaveScene(eszena))
                 {
                     informea.AmaituErrorearekin("Prestaketak huts egin du: ikusi tresnen informeak");
@@ -111,9 +117,39 @@ namespace Eclipse.EditorTresnak
             {
                 MailaDef d = BatchMailaLortu();
                 Scene eszena = EditorSceneManager.OpenScene(d.Bidea, OpenSceneMode.Single);
-                StaticOcclusionCulling.smallestOccluder = 1.5f;
-                StaticOcclusionCulling.smallestHole = 0.25f;
+
+                // A10: aurrebista lehenik. Oklusore-flagak OklusioFlagakEzarri-ren arauekin bat datozen (aldaketarik ez espero) eta zein fitxategi aldatuko diren.
+                GameObject erroa = eszena.GetRootGameObjects().First(o => o.name == d.Erroa);
+                var aldatuko = new List<string>();
+                OklusioFlagakEzarri(erroa, false, aldatuko);
+                string datuak = System.IO.Path.ChangeExtension(d.Bidea, null) + "/OcclusionCullingData.asset";
+                string egoera = System.IO.File.Exists(datuak) ? $"{new System.IO.FileInfo(datuak).Length / 1024} KB, {System.IO.File.GetLastWriteTime(datuak):yyyy-MM-dd HH:mm}" : "ez dago";
+                Debug.Log($"{ArgiMarka}_OKLUSIO_AURREBISTA {d.Izena}: flag-aldaketak {aldatuko.Count}{(aldatuko.Count > 0 ? " (" + string.Join(", ", aldatuko.Take(10)) + ")" : string.Empty)}; "
+                          + $"datuak {datuak} ({egoera}); aplikatzean aldatuko dira: {datuak} eta {d.Bidea}; ezarpenak 1.5 / 0.25 / 100");
+                if (Environment.GetCommandLineArgs().Contains("-eclipseAurrebista"))
+                {
+                    EditorApplication.Exit(0);
+                    return;
+                }
+
+                if (aldatuko.Count > 0 && !Environment.GetCommandLineArgs().Contains("-eclipseFlagakAplikatu"))
+                {
+                    Debug.LogError($"{ArgiMarka}_ERROR {d.Izena}: {aldatuko.Count} flag ez datoz bat arauekin; ez da kalkulatzen (aurrebista berrikusi; onartuz gero: -eclipseFlagakAplikatu).");
+                    EditorApplication.Exit(1);
+                    return;
+                }
+
+                if (aldatuko.Count > 0)
+                {
+                    int aplikatuak = OklusioFlagakEzarri(erroa, true, null);
+                    Debug.Log($"{ArgiMarka}_OKLUSIO_FLAGAK {d.Izena}: {aplikatuak} flag aplikatuta (aurrebistan onartuak).");
+                }
+
+                // A10: parametroak aukeran (-eclipseOklusoreTxikiena, -eclipseZuloTxikiena); lehenetsiak 06/11koak.
+                StaticOcclusionCulling.smallestOccluder = float.Parse(A10Argumentua("-eclipseOklusoreTxikiena", "1.5"), System.Globalization.CultureInfo.InvariantCulture);
+                StaticOcclusionCulling.smallestHole = float.Parse(A10Argumentua("-eclipseZuloTxikiena", "0.25"), System.Globalization.CultureInfo.InvariantCulture);
                 StaticOcclusionCulling.backfaceThreshold = 100f;
+                Debug.Log($"{ArgiMarka}_OKLUSIO_PARAMETROAK oklusorea {StaticOcclusionCulling.smallestOccluder} m, zuloa {StaticOcclusionCulling.smallestHole} m, atzealdea {StaticOcclusionCulling.backfaceThreshold}");
                 float hasiera = Time.realtimeSinceStartup;
                 bool ondo = StaticOcclusionCulling.Compute();
                 float iraupena = Time.realtimeSinceStartup - hasiera;
@@ -306,7 +342,7 @@ namespace Eclipse.EditorTresnak
             return aldaketak;
         }
 
-        private static int OklusioFlagakEzarri(GameObject erroa)
+        private static int OklusioFlagakEzarri(GameObject erroa, bool aplikatu = true, List<string> zerrenda = null)
         {
             Transform geometria = SemeaBilatu(erroa.transform, Geometria);
             if (geometria == null)
@@ -332,6 +368,13 @@ namespace Eclipse.EditorTresnak
 
                 if (flagak != nahi)
                 {
+                    zerrenda?.Add(r.gameObject.name);
+                    if (!aplikatu)
+                    {
+                        aldaketak++;
+                        continue;
+                    }
+
                     GameObjectUtility.SetStaticEditorFlags(r.gameObject, nahi);
                     if (PrefabUtility.IsPartOfPrefabInstance(r.gameObject))
                     {
@@ -381,11 +424,11 @@ namespace Eclipse.EditorTresnak
         }
 
         /// <summary>16 texel/m: maila hauek 01_Instalazioa baino askoz handiagoak dira, eta memoria eta denbora mugatu behar dira.</summary>
-        private static LightingSettings MailaEzarpenak()
+        private static LightingSettings MailaEzarpenak(string bidea)
         {
-            var ezarpenak = AssetDatabase.LoadAssetAtPath<LightingSettings>(MailaArgiztapena);
+            var ezarpenak = AssetDatabase.LoadAssetAtPath<LightingSettings>(bidea);
             bool berria = ezarpenak == null;
-            ezarpenak ??= new LightingSettings { name = "ECLIPSE_Mailak" };
+            ezarpenak ??= new LightingSettings { name = System.IO.Path.GetFileNameWithoutExtension(bidea) };
             ezarpenak.lightmapper = LightingSettings.Lightmapper.UnityComputeGPU;
             ezarpenak.lightmapResolution = 16f;
             ezarpenak.lightmapMaxSize = 2048;
@@ -399,7 +442,7 @@ namespace Eclipse.EditorTresnak
             ezarpenak.realtimeGI = false;
             if (berria)
             {
-                AssetDatabase.CreateAsset(ezarpenak, MailaArgiztapena);
+                AssetDatabase.CreateAsset(ezarpenak, bidea);
             }
             else
             {

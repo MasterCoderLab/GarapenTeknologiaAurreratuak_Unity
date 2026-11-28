@@ -211,7 +211,8 @@ namespace Eclipse.EditorTresnak
                 Oharra("3 zientzialari eta 2 soldadu", zientzialariak.Length == 3 && soldaduak.Length == 2, string.Join(", ", npcak.Select(n => n.name)));
                 Oharra("NPC-ak ez dira etsaiak (rola)", npcak.All(n => !NpcEgoeraMakina.Etsaia(n.Rola)));
                 Oharra("NPC guztiak NavMesh-ean", npcak.All(n => n.GetComponent<NavMeshAgent>().isOnNavMesh));
-                Oharra("NPC-ek ez dute kalte-zonarik (jokalariaren tiroek ez diete eragiten)", npcak.All(n => n.GetComponentInChildren<KalteZonaKolisioa>() == null && n.GetComponent<IKalteHartzailea>() == null));
+                Oharra("A8: NPC guztiek kalte-zona dute (jokalariaren tiroek zauritu ditzakete)", npcak.All(n => n.GetComponentInChildren<KalteZonaKolisioa>() != null && n.GetComponent<IKalteHartzailea>() != null));
+                Oharra("A8: hasieran NPC guztiak aliatuak (inor ez etsaitua)", npcak.All(n => !n.Etsaitua));
                 Oharra("2 etsai desmenbragarri (runtime, markatzaileetan)", etsaiak.Length == 2 && munstroa != jomuga && etsaiak.All(e => e.GetComponent<Desmenbratzea>() != null),
                     string.Join(", ", etsaiak.Select(e => e.name)));
                 Oharra($"Etsai desmenbragarriaren bizitza {NpcTresna.DesmenBizitza}", etsaiak.All(e => Mathf.Approximately(e.Bizitza.Gehienez, NpcTresna.DesmenBizitza)));
@@ -263,6 +264,7 @@ namespace Eclipse.EditorTresnak
                 desmen.ZatiIraupena = 3f;
                 munstroa.AdimenaGelditu = true;
                 munstroa.GetComponent<NavMeshAgent>().Warp(new Vector3(-2f, 0f, -7f));
+                munstroa.Entzun(munstroa.transform.position);
                 float[] d0 = zientzialariak.Select(z => Horiz(z.transform.position, munstroa.transform.position)).ToArray();
                 float hp0 = munstroa.Bizitza.Unekoa;
                 yield return Itxaron(1.2f);
@@ -279,9 +281,36 @@ namespace Eclipse.EditorTresnak
                 NpcKontrola s1 = soldaduak[0];
                 yield return Argazkia("05_soldadua_tiro", s1.transform.position + s1.transform.right * 2.2f + new Vector3(0f, 1.6f, 0f) - s1.transform.forward * 1.5f,
                     s1.transform.position + s1.transform.forward * 3f + Vector3.up * 1.2f);
-                float hilArte = -1f;
-                yield return Arte(() => munstroa == null || !munstroa.Bizirik, 25f, t => hilArte = t);
-                Oharra("Soldaduek munstroa hiltzen dute", hilArte >= 0f, $"{hilArte:0.0} s gehiago");
+                // A6: soldaduek % 35eraino bakarrik jaisten dute (azken kolpea jokalariarena); jokalariaren tiroak hiltzen du.
+                float mugaArte = -1f;
+                yield return Arte(() => munstroa == null || munstroa.Bizitza.Ehunekoa <= 0.351f, 25f, t => mugaArte = t);
+                Oharra("Soldaduek munstroa mugaraino zauritzen dute, ez hil (% 35)", mugaArte >= 0f && munstroa != null && munstroa.Bizirik,
+                    munstroa != null ? $"{mugaArte:0.0} s, {munstroa.Bizitza.Unekoa:0}/{munstroa.Bizitza.Gehienez:0}, NPC kaltea {munstroa.NpcKaltea:0}" : "ezabatuta");
+                yield return Itxaron(1.5f);
+                Oharra("Mugan geratzen da tiroek jarraitu arren", munstroa != null && munstroa.Bizirik && munstroa.Bizitza.Ehunekoa >= 0.349f, munstroa != null ? $"{munstroa.Bizitza.Unekoa:0}" : "");
+                // A7: munstro alertatuak, jokalaria ikusten ez duela, soldadu bati erasotzen dio.
+                if (munstroa != null)
+                {
+                    munstroa.AdimenaGelditu = false;
+                    float npcArte = -1f;
+                    bool helburua = false;
+                    yield return Arte(() =>
+                    {
+                        helburua |= munstroa != null && munstroa.NpcHelburua != null;
+                        return munstroa == null || munstroa.NpcKolpeak > 0;
+                    }, 15f, t => npcArte = t);
+                    NpcKontrola jota = soldaduak.FirstOrDefault(s => s.Bizitza != null && s.Bizitza.Unekoa < s.Bizitza.Gehienez);
+                    Oharra("Munstroak soldadu bat hartzen du helburutzat (jokalaria ikusmenetik kanpo)", helburua, munstroa != null && munstroa.NpcHelburua != null ? munstroa.NpcHelburua.name : "-");
+                    Lerroak.Add($"DATUA: Munstroa vs soldaduak: {munstroa?.NpcKolpeak ?? 0} kolpe ({(npcArte >= 0f ? $"{npcArte:0.0} s" : "15 s-tan ez")}); {(jota != null ? $"{jota.name} {jota.Bizitza.Unekoa:0}/{jota.Bizitza.Gehienez:0}" : "soldadurik ez jota")}");
+                    Oharra("Jokalariaren bizitza ez da aldatu munstroaren eraso honetan", Mathf.Approximately(bizitza.Logika.Unekoa, bizitza0));
+                }
+
+                if (munstroa != null)
+                {
+                    munstroa.KalteaJaso(new KalteInfo(KalteZona.Burua, 500f, munstroa.transform.position + Vector3.up * 1.6f, Vector3.forward));
+                }
+
+                Oharra("Jokalariaren kolpeak hiltzen du", munstroa == null || !munstroa.Bizirik);
                 float ezabatuArte = -1f;
                 yield return Arte(() => munstroa == null, 8f, t => ezabatuArte = t);
                 Oharra("Gorpua aldi baterakoa: hondoratu eta ezabatzen da", ezabatuArte >= 0f, $"{ezabatuArte:0.0} s (HilotzIraupena 3 s + hondoratzea)");
@@ -339,7 +368,177 @@ namespace Eclipse.EditorTresnak
                 float garbiArte = -1f;
                 yield return Arte(() => jomuga == null && zatiak.All(z => z == null) && orbanak.All(o => o == null), 9f, t => garbiArte = t);
                 Oharra("Gorpua, zatiak eta orbanak ezabatuta (aldi baterakoak)", garbiArte >= 0f, $"{garbiArte:0.0} s");
+                yield return FuegoAmigoa(jokalaria, bizitza, soldaduak, zientzialariak);
                 Amaituta = true;
+            }
+
+            /// <summary>
+            /// A8: fuego amigoa eta zientzialari zaurgarriak. Jokalariaren kolpea armak bezala doa (izpiak kalte-zona jo → Jabea.KalteaJaso).
+            /// Soldadu zauritua eta bere taldea etsai bihurtzen dira eta jokalariari tiro egiten diote; zientzialaria zauritzean ihes egiten du eta hil
+            /// daiteke, soldaduak etsaitu gabe; jokalaria hiltzean etsaitasuna amaitzen da.
+            /// </summary>
+            private IEnumerator FuegoAmigoa(EsploratzaileKontrola jokalaria, JokalariBizitza bizitza, NpcKontrola[] soldaduak, NpcKontrola[] zientzialariak)
+            {
+                NpcKontrola s = soldaduak[0];
+                NpcKontrola beste = soldaduak[1];
+                bool taldekideak = Horiz(s.HasieraLekua, beste.HasieraLekua) <= 20f;
+                Vector3 aurrean = s.transform.position + s.transform.forward * 5f;
+                if (NavMesh.SamplePosition(aurrean, out NavMeshHit lekua, 3f, NavMesh.AllAreas))
+                {
+                    aurrean = lekua.position;
+                }
+
+                Vector3 nora = s.transform.position - aurrean;
+                yield return Kokatu(aurrean, Mathf.Atan2(nora.x, nora.z) * Mathf.Rad2Deg);
+                yield return Itxaron(0.5f);
+                Oharra("Soldaduari begiratzeak ez du etsaitzen", !s.Etsaitua && !beste.Etsaitua);
+
+                // Izpiak (armak bezala: trigger-ak barne, Default geruzak) soldaduaren kalte-zona jotzen du.
+                Vector3 bularra = jokalaria.transform.position + Vector3.up * 1.4f;
+                Vector3 jomuga = s.transform.position + Vector3.up * 1.1f;
+                KalteZonaKolisioa zona = Physics.RaycastAll(bularra, (jomuga - bularra).normalized, 30f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)
+                    .OrderBy(h => h.distance).Select(h => h.collider.GetComponent<KalteZonaKolisioa>()).FirstOrDefault(z => z != null);
+                Oharra("Jokalariaren izpiak soldaduaren kalte-zona jotzen du", zona != null && ReferenceEquals(zona.Jabea, s), zona != null ? zona.transform.parent.name : "ezer ez");
+                float hp0 = s.Bizitza.Unekoa;
+                float jHp0 = bizitza.Logika.Unekoa;
+                (zona != null ? zona.Jabea : s).KalteaJaso(new KalteInfo(KalteZona.Enborra, 34f, jomuga, (jomuga - bularra).normalized));
+                yield return null;
+                Oharra("Soldadu zauritua (kalte erreala)", s.Bizitza.Unekoa < hp0, $"{hp0:0} → {s.Bizitza.Unekoa:0}");
+                Oharra("Soldadu zauritua etsai bihurtu da", s.Etsaitua);
+                Oharra(taldekideak ? "Bere taldekidea ere etsai (taldea)" : "Beste taldeko soldadua aliatu geratzen da", beste.Etsaitua == taldekideak,
+                    $"hasierako tartea {Horiz(s.HasieraLekua, beste.HasieraLekua):0.0} m, {beste.name} etsaitua: {beste.Etsaitua}");
+                float joArte = -1f;
+                yield return Arte(() => s.JokalariaJo > 0 || !bizitza.Bizirik, 12f, t => joArte = t);
+                Oharra("Soldadu etsaituak jokalaria bilatu, apuntatu eta zauritu du", s.JokalariariTiroak > 0 && s.JokalariaJo > 0 && bizitza.Logika.Unekoa < jHp0,
+                    $"{s.JokalariariTiroak} tiro, {s.JokalariaJo} jo, {(joArte >= 0f ? $"{joArte:0.0} s" : "12 s-tan ez")}, bizitza {jHp0:0} → {bizitza.Logika.Unekoa:0}");
+                for (int i = 0; i < 8 && s.Bizirik; i++)
+                {
+                    s.KalteaJaso(new KalteInfo(KalteZona.Enborra, 34f, s.transform.position + Vector3.up * 1.1f, s.transform.forward * -1f));
+                }
+
+                yield return Itxaron(0.6f);
+                Animator sAn = s.GetComponentInChildren<Animator>();
+                Oharra("Jokalariak soldadu etsaitua hil dezake (heriotza-animazioa, IArik gabe)", !s.Bizirik && !s.Etsaitua && sAn != null && sAn.GetBool("Hilda"));
+
+                // ---------- Zientzialaria ----------
+                NpcKontrola z = zientzialariak[1];
+                bool besteEtsaitua = beste.Etsaitua;
+                float zHp0 = z.Bizitza.Unekoa;
+                z.KalteaJaso(new KalteInfo(KalteZona.Enborra, 30f, z.transform.position + Vector3.up * 1.1f, Vector3.forward));
+                yield return Itxaron(1f);
+                Oharra("Zientzialaria zauritu daiteke eta ihes egiten du", z.Bizirik && z.Bizitza.Unekoa < zHp0 && z.Egoera == NpcEgoera.Ihes, $"{zHp0:0} → {z.Bizitza.Unekoa:0}, {z.Egoera}");
+                Oharra("Zientzialaria zauritzeak ez ditu soldaduak etsaitzen", beste.Etsaitua == besteEtsaitua);
+                z.KalteaJaso(new KalteInfo(KalteZona.Burua, 30f, z.transform.position + Vector3.up * 1.6f, Vector3.forward));
+                yield return Itxaron(1.2f);
+                Animator zAn = z.GetComponentInChildren<Animator>();
+                bool zHilda = zAn != null && zAn.parameters.Any(p => p.name == "Hilda") && zAn.GetBool("Hilda");
+                Oharra("Zientzialaria hil daiteke (Death01 animazioa, IA eta kolisioak itzalita)", !z.Bizirik && zHilda && z.GetComponentsInChildren<Collider>().All(k => !k.enabled),
+                    $"bizirik {z.Bizirik}, Hilda {zHilda}");
+                Oharra("Beste zientzialariak bizirik", zientzialariak.Where(x => x != z).All(x => x.Bizirik));
+
+                // ---------- Jokalaria hiltzean topaketa amaitzen da ----------
+                if (beste.Bizirik && !beste.Etsaitua)
+                {
+                    beste.KalteaJaso(new KalteInfo(KalteZona.Enborra, 10f, beste.transform.position + Vector3.up * 1.1f, Vector3.forward));
+                }
+
+                bool etsaiaZen = beste.Etsaitua;
+                // Ukiezintasun-tartea izan daiteke (azken kolpetik): saiatu hil arte.
+                for (int i = 0; i < 30 && bizitza.Bizirik; i++)
+                {
+                    bizitza.KalteaJaso(new KalteInfo(KalteZona.Enborra, 1000f, jokalaria.transform.position + Vector3.up, Vector3.forward));
+                    yield return Itxaron(0.1f);
+                }
+
+                yield return Itxaron(0.4f);
+                Oharra("Jokalaria hiltzean etsaitasuna amaitzen da (berpiztean aliatuak)", etsaiaZen && !beste.Etsaitua && soldaduak.All(x => !x.Etsaitua));
+                float berpiztuArte = -1f;
+                yield return Arte(() => bizitza.Bizirik, 6f, t => berpiztuArte = t);
+                Oharra("Jokalaria berpiztu da", berpiztuArte >= 0f, $"{berpiztuArte:0.0} s");
+
+                // ---------- A9: fusila: benetako tiroak (JokalariArma.TiroEgin → KalteaJaso bide bera) soldadu aliatu baten aurka ----------
+                yield return Itxaron(1.5f);
+                Borroka.JokalariArma arma = jokalaria.GetComponent<Borroka.JokalariArma>();
+                NpcKontrola helburua = soldaduak.FirstOrDefault(x => x.Bizirik && !x.Etsaitua);
+                if (arma == null || helburua == null)
+                {
+                    Oharra("A9: fusilaren proba: arma eta soldadu aliatu bat", false, $"arma {arma != null}, soldadua {helburua != null}");
+                    yield break;
+                }
+
+                Oharra("A9: fusila lortu NPC eszenan", arma.FusilaLortu(true) && arma.Aktiboa == Borroka.ArmaMota.Fusila);
+                // Soldaduaren inguruan, 6 m-ra, ikusmen-lerro garbia duen lekua (06 eszenak trenkadak ditu): begietatik eta sorbaldako kameratik.
+                Vector3 bularra2 = helburua.transform.position + Vector3.up * 1.15f;
+                Vector3 aurrea = helburua.transform.position + helburua.transform.forward * 6f;
+                for (int a = 0; a < 360; a += 20)
+                {
+                    Vector3 nahia = helburua.transform.position + Quaternion.Euler(0f, a, 0f) * helburua.transform.forward * 6f;
+                    if (!NavMesh.SamplePosition(nahia, out NavMeshHit l2, 1.5f, NavMesh.AllAreas))
+                    {
+                        continue;
+                    }
+
+                    Vector3 nora2 = (helburua.transform.position - l2.position).normalized;
+                    Vector3 eskuin2 = Vector3.Cross(Vector3.up, nora2);
+                    Vector3 begiak = l2.position + Vector3.up * 1.5f;
+                    Vector3 kameraLekua = l2.position + Vector3.up * 1.6f + eskuin2 * 0.6f - nora2 * 1.3f;
+                    bool garbia = !Physics.Linecast(begiak, bularra2, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                                  && !Physics.Linecast(kameraLekua, bularra2, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    if (garbia)
+                    {
+                        aurrea = l2.position;
+                        break;
+                    }
+                }
+
+                Vector3 begira = helburua.transform.position - aurrea;
+                yield return Kokatu(aurrea, Mathf.Atan2(begira.x, begira.z) * Mathf.Rad2Deg);
+                yield return Itxaron(0.5f);
+                float h0 = helburua.Bizitza.Unekoa;
+                int tiroak = 0;
+                for (int i = 0; i < 60 && helburua.Bizitza.Unekoa >= h0 - 0.01f; i++)
+                {
+                    yield return NpcBegiratu(jokalaria, helburua.transform.position + Vector3.up * 1.15f);
+                    if (arma.TiroEgin() == Borroka.TiroEmaitza.Tiro)
+                    {
+                        tiroak++;
+                    }
+
+                    yield return Itxaron(0.12f);
+                }
+
+                yield return null;
+                Borroka.TiroInfo azkena = arma.AzkenTiroa;
+                Vector3 kameraNora = jokalaria.Kamera.transform.forward;
+                Vector3 benetakoa = (helburua.transform.position + Vector3.up * 1.15f - jokalaria.Kamera.transform.position).normalized;
+                Lerroak.Add($"DATUA: A9 fusila → soldadua: azken inpaktua {azkena.Inpaktua} ({(azkena.Kolisioa != null ? azkena.Kolisioa.name : "ezer ez")}), oztopatuta {azkena.Oztopatuta}, "
+                            + $"kamera-helburu angelua {Vector3.Angle(kameraNora, benetakoa):0.0}°, distantzia {Vector3.Distance(jokalaria.transform.position, helburua.transform.position):0.0} m, "
+                            + $"jokalaria {jokalaria.transform.position}, soldadua {helburua.transform.position}");
+                Oharra("A9: fusilaren tiroak soldadua zauritu eta etsaitu du (jokalariaren erasoa, 13 kalte)", helburua.Bizitza.Unekoa < h0 && helburua.Etsaitua
+                    && Mathf.Approximately(h0 - helburua.Bizitza.Unekoa, Borroka.JokalariArma.FusilKaltea * (arma.AzkenTiroa.Zona == KalteZona.Burua ? 2f : 1f)),
+                    $"{tiroak} tiro, {h0:0} → {helburua.Bizitza.Unekoa:0}, zona {arma.AzkenTiroa.Zona}, etsaitua {helburua.Etsaitua}");
+            }
+
+            private static readonly System.Reflection.FieldInfo PitchF =
+                typeof(EsploratzaileKontrola).GetField("_pitch", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+            /// <summary>A9: kameraren erdigunea helburura (yaw-a erroan, pitch-a buruan; kamera sorbaldan dagoenez, iterazio batzuk).</summary>
+            private static IEnumerator NpcBegiratu(EsploratzaileKontrola k, Vector3 helburua)
+            {
+                Transform burua = k.transform.Find("Burua");
+                for (int i = 0; i < 5; i++)
+                {
+                    Vector3 d = helburua - k.Kamera.transform.position;
+                    float pitch = -Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
+                    k.transform.rotation = Quaternion.Euler(0f, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 0f);
+                    if (burua != null)
+                    {
+                        burua.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+                    }
+
+                    PitchF?.SetValue(k, pitch);
+                    yield return null;
+                }
             }
         }
     }

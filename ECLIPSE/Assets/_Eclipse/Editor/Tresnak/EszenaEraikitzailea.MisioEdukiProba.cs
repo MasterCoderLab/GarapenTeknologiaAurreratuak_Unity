@@ -188,7 +188,7 @@ namespace Eclipse.EditorTresnak
                     {
                         float[] s = soldaduak.Select(x => ibilia[Array.IndexOf(npcak, x)]).ToArray();
                         Oharra("Soldaduak patruilan (≥ 3 m ibilita 10 s-tan)", soldaduak.All(x => x.Egoera == NpcEgoera.Patruila || x.Egoera == NpcEgoera.Begiratu) && s.All(m => m >= 3f),
-                            string.Join(", ", s.Select(m => $"{m:0.0} m")));
+                            string.Join(", ", soldaduak.Select((x, i) => $"{s[i]:0.0} m {x.Egoera} (tiroak {x.Tiroak})")));
                     }
 
                     Oharra("NPC-ek ez diote jokalariari kalterik egin", bizitza == null || Mathf.Approximately(bizitza.Logika.Unekoa, bizitza0));

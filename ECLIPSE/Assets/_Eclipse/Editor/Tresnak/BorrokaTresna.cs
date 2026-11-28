@@ -277,6 +277,53 @@ namespace Eclipse.EditorTresnak
         // ---------- EMP pistola ----------
 
         /// <summary>Pistola propioa primitiboekin (Z+ = kanoia, jatorria = heldulekua). 2 azpimalla: gorputza eta argi zianak.</summary>
+        /// <summary>
+        /// Pistolaren efektuak (EMP pistola eta v2): "Mutura" muturrean, izpia (LineRenderer), distira (argia), txinpartak eta audioa,
+        /// EmpPistolaBisuala konfiguratuta. Bi aurrefabrikatuek egitura bera dute, JokalariArma-k berdin erabil ditzan.
+        /// </summary>
+        /// <param name="kolorea">A9: distiraren eta txinparten kolorea (lehenetsia: EMP-aren ziana; fusilak kolore beroa).</param>
+        internal static EmpPistolaBisuala PistolaEfektuak(GameObject erroa, Vector3 muturLekua, Material izpia, Material txinpartak, Dictionary<string, AudioClip> soinuak,
+            Color? kolorea = null)
+        {
+            var mutura = new GameObject("Mutura").transform;
+            mutura.SetParent(erroa.transform, false);
+            mutura.localPosition = muturLekua;
+
+            var izpiObj = new GameObject("Izpia");
+            izpiObj.transform.SetParent(erroa.transform, false);
+            var lerroa = izpiObj.AddComponent<LineRenderer>();
+            lerroa.sharedMaterial = izpia;
+            lerroa.positionCount = 2;
+            lerroa.useWorldSpace = true;
+            lerroa.startWidth = 0.035f;
+            lerroa.endWidth = 0.012f;
+            lerroa.numCapVertices = 2;
+            lerroa.shadowCastingMode = ShadowCastingMode.Off;
+            lerroa.enabled = false;
+
+            var distiraObj = new GameObject("Distira");
+            distiraObj.transform.SetParent(mutura, false);
+            var distira = distiraObj.AddComponent<Light>();
+            distira.type = LightType.Point;
+            distira.color = kolorea ?? new Color(0.45f, 0.9f, 1f);
+            distira.range = 5f;
+            distira.intensity = 4f;
+            distira.shadows = LightShadows.None;
+            distira.enabled = false;
+
+            ParticleSystem txinpartaPS = Partikulak("Txinpartak", erroa.transform, txinpartak, kolorea ?? new Color(0.6f, 0.95f, 1f), new Vector2(0.15f, 0.35f),
+                new Vector2(1.5f, 5f), new Vector2(0.01f, 0.025f), 1f, 40f, true);
+            var audioa = erroa.AddComponent<AudioSource>();
+            audioa.playOnAwake = false;
+            audioa.spatialBlend = 0.6f;
+            audioa.volume = 0.8f;
+
+            EmpPistolaBisuala bisuala = erroa.AddComponent<EmpPistolaBisuala>();
+            bisuala.Konfiguratu(mutura, lerroa, distira, txinpartaPS, audioa,
+                soinuak["SFX_Emp_Tiroa"], soinuak["SFX_Emp_Hutsik"], soinuak["SFX_Emp_Birkarga"], soinuak["SFX_Inpaktua"]);
+            return bisuala;
+        }
+
         private static Mesh PistolaMalla(bool aplikatu, List<string> aldaketak)
         {
             Mesh malla = AssetDatabase.LoadAssetAtPath<Mesh>(PistolaMesh);
@@ -385,41 +432,7 @@ namespace Eclipse.EditorTresnak
                 erroa.AddComponent<MeshFilter>().sharedMesh = malla;
                 var errendatzailea = erroa.AddComponent<MeshRenderer>();
                 errendatzailea.sharedMaterials = new[] { gorputza, argia };
-                var mutura = new GameObject("Mutura").transform;
-                mutura.SetParent(erroa.transform, false);
-                mutura.localPosition = new Vector3(0f, 0.045f, 0.235f);
-
-                var izpiObj = new GameObject("Izpia");
-                izpiObj.transform.SetParent(erroa.transform, false);
-                var lerroa = izpiObj.AddComponent<LineRenderer>();
-                lerroa.sharedMaterial = izpia;
-                lerroa.positionCount = 2;
-                lerroa.useWorldSpace = true;
-                lerroa.startWidth = 0.035f;
-                lerroa.endWidth = 0.012f;
-                lerroa.numCapVertices = 2;
-                lerroa.shadowCastingMode = ShadowCastingMode.Off;
-                lerroa.enabled = false;
-
-                var distiraObj = new GameObject("Distira");
-                distiraObj.transform.SetParent(mutura, false);
-                var distira = distiraObj.AddComponent<Light>();
-                distira.type = LightType.Point;
-                distira.color = new Color(0.45f, 0.9f, 1f);
-                distira.range = 5f;
-                distira.intensity = 4f;
-                distira.shadows = LightShadows.None;
-                distira.enabled = false;
-
-                ParticleSystem txinpartaPS = Partikulak("Txinpartak", erroa.transform, txinpartak, new Color(0.6f, 0.95f, 1f), new Vector2(0.15f, 0.35f),
-                    new Vector2(1.5f, 5f), new Vector2(0.01f, 0.025f), 1f, 40f, true);
-                var audioa = erroa.AddComponent<AudioSource>();
-                audioa.playOnAwake = false;
-                audioa.spatialBlend = 0.6f;
-                audioa.volume = 0.8f;
-
-                erroa.AddComponent<EmpPistolaBisuala>().Konfiguratu(mutura, lerroa, distira, txinpartaPS, audioa,
-                    soinuak["SFX_Emp_Tiroa"], soinuak["SFX_Emp_Hutsik"], soinuak["SFX_Emp_Birkarga"], soinuak["SFX_Inpaktua"]);
+                PistolaEfektuak(erroa, new Vector3(0f, 0.045f, 0.235f), izpia, txinpartak, soinuak);
                 PrefabUtility.SaveAsPrefabAsset(erroa, PistolaAurrefab, out bool gordeta);
                 if (!gordeta)
                 {
@@ -448,7 +461,7 @@ namespace Eclipse.EditorTresnak
             (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, 0.07f, KalteZona.HankaEskuina),
         };
 
-        private static void Kapsula(string izena, Transform gurasoa, Vector3 a, Vector3 b, float erradioa, KalteZona zona, Etsaia jabea)
+        internal static void Kapsula(string izena, Transform gurasoa, Vector3 a, Vector3 b, float erradioa, KalteZona zona, Etsaia jabea)
         {
             var o = new GameObject(izena) { layer = 0 };
             o.transform.SetParent(gurasoa, true);

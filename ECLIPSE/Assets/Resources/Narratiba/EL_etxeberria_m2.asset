@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_etxeberria_m2
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: etxeberria_m2
+  Hizlaria: Kapitaina Etxeberria
+  Rola: "ECLIPSE \xB7 Segurtasuneko kapitaina"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: 'Agintaritzaren agentea. Ondo. Hemen ni naiz agintzen duena, eta agindua argia da: sorgailuek ez dute gelditu behar.'
+    Alerta: 0
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: menua
+    Hizlaria: 
+    Testua: Zer behar duzu?
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Zergatik ez dute gelditu behar?
+      Hurrengoa: zergatik
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Badago bizirik gehiago sektore honetan?
+      Hurrengoa: bizirik
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Erreskaterik ez, ezta? Lekukorik ez.
+      Hurrengoa: gezurra
+      Baldintza: dok_posta
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bukatu.
+      Hurrengoa: 
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zergatik
+    Hizlaria: 
+    Testua: 'Esperimentuaren datuak ezin dira galdu. Agintaritzak erreskate-ontzi bat bidali du: datuak eta langileak aterako ditugu. Denok.'
+    Alerta: 0
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - m2_etxeberria_erreskatea
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: bizirik
+    Hizlaria: 
+    Testua: Ez. Energia sektorean ez dago inor bizirik. Zientzialariak... ez daude jada.
+    Alerta: 0
+    Jarraitu: menua
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - m2_etxeberria_bizirik
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: gezurra
+    Hizlaria: 
+    Testua: ...Nondik atera duzu hori? Agindu bat da, agentea. Zuk ere agindu berberak dituzu, ezta?
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - m2_gezurra_agerian
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

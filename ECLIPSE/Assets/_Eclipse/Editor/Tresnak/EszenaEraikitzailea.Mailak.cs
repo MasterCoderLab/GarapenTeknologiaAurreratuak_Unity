@@ -29,6 +29,10 @@ namespace Eclipse.EditorTresnak
         private const float ZoruTile = 8f;
         private const float ZoruLodiera = 0.15f;
 
+        /// <summary>Beirazko barne-trenkaden altuera eta zokaloa (m).</summary>
+        private const float BeiraAltuera = 3f;
+        private const float BeiraZokaloa = 0.25f;
+
         // Profile1-ek 109.000 triangelu ditu eta 88.000 lau lauza hauenak dira: Floor1 biz ordezkatzen dira, itxura berarekin.
         private const string HodiZoruAstunak = "Floor2|Floor5 (1)|Floor4 (2)|Floor4 (3)";
 
@@ -37,6 +41,16 @@ namespace Eclipse.EditorTresnak
             ["1"] = Mision01,
             ["2"] = Mision02,
             ["3"] = Mision03,
+        };
+
+        /// <summary>
+        /// Prototipo isolatuak (A5): -eclipseMaila 1p. Ez daude Mailak hiztegian, misio behin betikoen tresnek (edukia, NavMesh-a,
+        /// arauen proba) ez ditzaten kontuan hartu. Eszena Eszenak/Proba/-n sortzen da; misioak ez dira ukitzen.
+        /// </summary>
+        private static readonly Dictionary<string, Func<MailaDef>> Prototipoak = new Dictionary<string, Func<MailaDef>>
+        {
+            ["1p"] = Mision01Prototipoa,
+            ["1b"] = Mision01Bilakaera,
         };
 
         [MenuItem(MailaMenua + "Mision01_Laborategia/Aurrebista")]
@@ -81,12 +95,23 @@ namespace Eclipse.EditorTresnak
         {
             string[] argumentuak = Environment.GetCommandLineArgs();
             int indizea = Array.IndexOf(argumentuak, "-eclipseMaila");
-            if (indizea < 0 || indizea + 1 >= argumentuak.Length || !Mailak.TryGetValue(argumentuak[indizea + 1], out Func<MailaDef> sortzailea))
+            Func<MailaDef> sortzailea = null;
+            if (indizea < 0 || indizea + 1 >= argumentuak.Length
+                || (!Mailak.TryGetValue(argumentuak[indizea + 1], out sortzailea) && !Prototipoak.TryGetValue(argumentuak[indizea + 1], out sortzailea)))
             {
-                throw new ArgumentException("Erabili: -eclipseMaila 1|2|3");
+                throw new ArgumentException("Erabili: -eclipseMaila 1|2|3 (edo prototipo bat: 1p)");
             }
 
-            return sortzailea();
+            MailaDef d = sortzailea();
+
+            // A10: proba-kopia batean exekutatzeko (adib. Eszenak/Proba/A10/): karpeta bakarrik aldatzen da; izena eta datuak berberak.
+            int karpeta = Array.IndexOf(argumentuak, "-eclipseKarpeta");
+            if (karpeta >= 0 && karpeta + 1 < argumentuak.Length)
+            {
+                d.Karpeta = argumentuak[karpeta + 1].TrimEnd('/') + "/";
+            }
+
+            return d;
         }
 
         /// <summary>Batchmode (Unity itxita): aktiboak, aurrebista, aplikatu eta gorde.</summary>
@@ -271,7 +296,10 @@ namespace Eclipse.EditorTresnak
         private static bool MailaInguruneaEzarri(MailaDef d)
         {
             var zerua = AssetDatabase.LoadAssetAtPath<Material>(ZeruBidea);
-            if (RenderSettings.skybox == zerua && RenderSettings.ambientMode == AmbientMode.Flat && RenderSettings.ambientLight == d.Giroa)
+            bool lainoOndo = d.LainoDentsitatea <= 0f
+                             || (RenderSettings.fog && RenderSettings.fogMode == FogMode.ExponentialSquared
+                                 && Mathf.Approximately(RenderSettings.fogDensity, d.LainoDentsitatea) && RenderSettings.fogColor == d.LainoKolorea);
+            if (RenderSettings.skybox == zerua && RenderSettings.ambientMode == AmbientMode.Flat && RenderSettings.ambientLight == d.Giroa && lainoOndo)
             {
                 return false;
             }
@@ -279,6 +307,15 @@ namespace Eclipse.EditorTresnak
             RenderSettings.skybox = zerua;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = d.Giroa;
+            if (d.LainoDentsitatea > 0f)
+            {
+                // Prototipoak bakarrik: misioen lainoa ez da ukitzen (dentsitatea 0).
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogDensity = d.LainoDentsitatea;
+                RenderSettings.fogColor = d.LainoKolorea;
+            }
+
             return true;
         }
 
@@ -328,9 +365,15 @@ namespace Eclipse.EditorTresnak
                 }
             }
 
+            Dictionary<(string, Aldea), Dictionary<int, float>> irekidurak = MailaIrekidurakPrestatu(d, gelak, n, plana);
+            if (plana.Erroreak.Count > 0)
+            {
+                return;
+            }
+
             foreach (MailaGela g in d.Gelak)
             {
-                MailaSala(sektorea, d, g, m, n, ateak, argiak, plana);
+                MailaSala(sektorea, d, g, m, n, ateak, irekidurak, argiak, plana);
             }
 
             foreach (MailaLotura l in d.Loturak)
@@ -403,7 +446,17 @@ namespace Eclipse.EditorTresnak
                 });
             }
 
-            MailaPropak(sektorea, d, gelak, m, n, ateak, plana);
+            // Propek ateak eta irekidurak libre utzi behar dituzte.
+            var pasabideak = ateak.ToDictionary(kv => kv.Key, kv => new Dictionary<int, string>(kv.Value));
+            foreach (KeyValuePair<(string, Aldea), Dictionary<int, float>> kv in irekidurak)
+            {
+                foreach (int gurutzea in kv.Value.Keys)
+                {
+                    pasabideak[kv.Key][gurutzea] = string.Empty;
+                }
+            }
+
+            MailaPropak(sektorea, d, gelak, m, n, pasabideak, plana);
             MisioaPlanifikatu(sektorea, d, m, n, misioa, plana);
 
             // Azkenean planifikatzen dira: lehendik dauden Kolisioa__NNN izenak ez dira aldatzen eta eszenan kolisioak gehitzea besterik ez da.
@@ -637,7 +690,8 @@ namespace Eclipse.EditorTresnak
         }
 
         private static void MailaSala(SektorePlana s, MailaDef d, MailaGela g, Dictionary<string, Modulua> m, Neurriak n,
-            Dictionary<(string, Aldea), Dictionary<int, string>> ateak, List<ProtoArgi> argiak, Plana plana)
+            Dictionary<(string, Aldea), Dictionary<int, string>> ateak, Dictionary<(string, Aldea), Dictionary<int, float>> irekidurak,
+            List<ProtoArgi> argiak, Plana plana)
         {
             float c = n.Panela;
             float xMin = g.X0 * c;
@@ -680,7 +734,7 @@ namespace Eclipse.EditorTresnak
 
             foreach (Aldea alde in Enum.GetValues(typeof(Aldea)))
             {
-                MailaHormaPlanifikatu(s, d, g, alde, m, n, ateak[(g.Izena, alde)], h, plana);
+                MailaHormaPlanifikatu(s, d, g, alde, m, n, ateak[(g.Izena, alde)], irekidurak[(g.Izena, alde)], h, plana);
             }
 
             KolisioGehitu(s, g.Izena, new Vector3(cx, -KolisioLodiera * 0.5f, cz), new Vector3(lx, KolisioLodiera, lz));
@@ -735,7 +789,8 @@ namespace Eclipse.EditorTresnak
             }
         }
 
-        private static void MailaHormaPlanifikatu(SektorePlana s, MailaDef d, MailaGela g, Aldea alde, Dictionary<string, Modulua> m, Neurriak n, Dictionary<int, string> ateak, float h, Plana plana)
+        private static void MailaHormaPlanifikatu(SektorePlana s, MailaDef d, MailaGela g, Aldea alde, Dictionary<string, Modulua> m, Neurriak n, Dictionary<int, string> ateak,
+            Dictionary<int, float> irekidurak, float h, Plana plana)
         {
             float c = n.Panela;
             bool xArdatza = XArdatza(alde);
@@ -759,6 +814,12 @@ namespace Eclipse.EditorTresnak
                     continue;
                 }
 
+                if (irekidurak.TryGetValue(i, out float irekiAltuera))
+                {
+                    MailaIrekiduraPlanifikatu(s, g, normala, ertza, a0, a1, !irekidurak.ContainsKey(i - 1), !irekidurak.ContainsKey(i + 1), irekiAltuera, m, n, h, ilara, plana);
+                    continue;
+                }
+
                 // E/M hormak I/H hormen artean: izkinetan gainjarri gabe.
                 float a = a0;
                 float b = a1;
@@ -779,6 +840,108 @@ namespace Eclipse.EditorTresnak
                 {
                     HormaPieza(s, g.Izena, horma, n, normala, ertza, a, b, k * ilara, (k + 1) * ilara, plana);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Irekidurak gela/alde bakoitzeko (gelaxka → altuera), ondoko gelaren ispiluarekin. Erroreak: gela ezezaguna, gelaxka hormatik kanpo,
+        /// ondoko gelarik ez, edo gelaxka berean atea.
+        /// </summary>
+        private static Dictionary<(string, Aldea), Dictionary<int, float>> MailaIrekidurakPrestatu(MailaDef d, Dictionary<string, MailaGela> gelak, Neurriak n, Plana plana)
+        {
+            var emaitza = new Dictionary<(string, Aldea), Dictionary<int, float>>();
+            foreach (MailaGela g in d.Gelak)
+            {
+                foreach (Aldea a in Enum.GetValues(typeof(Aldea)))
+                {
+                    emaitza[(g.Izena, a)] = new Dictionary<int, float>();
+                }
+            }
+
+            foreach (MailaIrekidura o in d.Irekidurak)
+            {
+                if (!gelak.TryGetValue(o.Sala, out MailaGela a))
+                {
+                    plana.Erroreak.Add($"Irekidura: '{o.Sala}' sala ez dago.");
+                    continue;
+                }
+
+                if (!GurutzeaBarruan(a, o.Alde, o.Gurutzea))
+                {
+                    plana.Erroreak.Add($"Irekidura {o.Sala} {o.Alde} {o.Gurutzea}: gelaxka ez dago salaren horman.");
+                    continue;
+                }
+
+                Aldea kontrakoa = Kontrakoa(o.Alde);
+                int ertza = Ertza(a, o.Alde);
+                MailaGela b = d.Gelak.FirstOrDefault(x => x != a && Ertza(x, kontrakoa) == ertza && GurutzeaBarruan(x, kontrakoa, o.Gurutzea));
+                if (b == null)
+                {
+                    plana.Erroreak.Add($"Irekidura {o.Sala} {o.Alde} {o.Gurutzea}: ez dago ondoko gelarik horma horren beste aldean.");
+                    continue;
+                }
+
+                if (d.Loturak.Any(l => (l.A == a.Izena && l.AldeA == o.Alde && l.Gurutzea == o.Gurutzea) || (l.B == a.Izena && Kontrakoa(l.AldeA) == o.Alde && l.Gurutzea == o.Gurutzea)))
+                {
+                    plana.Erroreak.Add($"Irekidura {o.Sala} {o.Alde} {o.Gurutzea}: gelaxka berean atea dago.");
+                    continue;
+                }
+
+                float gehienez = Mathf.Min(SalaAltuera(a, n), SalaAltuera(b, n));
+                float altuera = o.Altuera > 0f ? Mathf.Min(o.Altuera, gehienez) : gehienez;
+                emaitza[(a.Izena, o.Alde)][o.Gurutzea] = altuera;
+                emaitza[(b.Izena, kontrakoa)][o.Gurutzea] = altuera;
+            }
+
+            return emaitza;
+        }
+
+        /// <summary>
+        /// Hormako irekidura: beheko zatia irekita (panelik eta kolisiorik gabe), gainetik panelak eta kolisioa. Markoa PF_Barra-rekin:
+        /// ateburua (irekidura horma baino baxuagoa bada) eta zutoinak irekidura-multzoaren muturretan. Gela bakoitzak bere horma-lodieran.
+        /// </summary>
+        private static void MailaIrekiduraPlanifikatu(SektorePlana s, MailaGela g, Vector3 normala, float ertza, float a0, float a1, bool hasieraMuturra, bool amaieraMuturra,
+            float altuera, Dictionary<string, Modulua> m, Neurriak n, float h, float ilara, Plana plana)
+        {
+            const float MarkoZabalera = 0.22f;
+            Modulua horma = m[Horma];
+            float zentroNormalean = ertza + n.HormaLodiera * 0.5f * Zeinua(normala);
+            if (altuera < h - 0.01f)
+            {
+                float y = altuera;
+                for (int k = Mathf.FloorToInt(altuera / ilara + 0.001f) + 1; y < h - 0.01f; k++)
+                {
+                    float hurrengoa = Mathf.Min(k * ilara, h);
+                    HormaPieza(s, g.Izena, horma, n, normala, ertza, a0, a1, y, hurrengoa, plana);
+                    y = hurrengoa;
+                }
+
+                HormaKolisioa(s, g.Izena, n, normala, zentroNormalean, a0, a1, altuera, h);
+            }
+
+            bool xNormala = Mathf.Abs(normala.x) > 0.5f;
+            Vector3 Tamaina(float lodiera, float garaiera, float luze) => xNormala ? new Vector3(lodiera, garaiera, luze) : new Vector3(luze, garaiera, lodiera);
+            Modulua barra = m[Barra];
+            float lodiera = n.HormaLodiera + 0.04f;
+            if (altuera < h - 0.01f)
+            {
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, Tamaina(lodiera, MarkoZabalera, a1 - a0),
+                    HormaZentroa(normala, zentroNormalean, (a0 + a1) * 0.5f, altuera - MarkoZabalera * 0.5f), plana);
+            }
+
+            float zutoinAltuera = altuera < h - 0.01f ? altuera - MarkoZabalera : altuera;
+            if (hasieraMuturra)
+            {
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, Tamaina(lodiera, zutoinAltuera, MarkoZabalera),
+                    HormaZentroa(normala, zentroNormalean, a0 + MarkoZabalera * 0.5f, zutoinAltuera * 0.5f), plana);
+                HormaKolisioa(s, g.Izena, n, normala, zentroNormalean, a0, a0 + MarkoZabalera, 0f, altuera);
+            }
+
+            if (amaieraMuturra)
+            {
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, Tamaina(lodiera, zutoinAltuera, MarkoZabalera),
+                    HormaZentroa(normala, zentroNormalean, a1 - MarkoZabalera * 0.5f, zutoinAltuera * 0.5f), plana);
+                HormaKolisioa(s, g.Izena, n, normala, zentroNormalean, a1 - MarkoZabalera, a1, 0f, altuera);
             }
         }
 
@@ -858,6 +1021,23 @@ namespace Eclipse.EditorTresnak
             float lerroa = (w.Vertikala ? w.X : w.Z) * c;
             float a = (w.Vertikala ? w.Z : w.X) * c;
             float b = a + c;
+            if (w.Beira)
+            {
+                // Beirazko trenkada: zokalo baxua, beira eta markoa. Gainetik irekita (edo plataforma batek estaltzen du).
+                float goia = Mathf.Min(w.Altuera > 0f ? w.Altuera : BeiraAltuera, h);
+                Vector3 T(float lodiera, float garaiera, float luze) => w.Vertikala ? new Vector3(lodiera, garaiera, luze) : new Vector3(luze, garaiera, lodiera);
+                Vector3 Z(float luzetara, float y) => w.Vertikala ? new Vector3(lerroa, y, luzetara) : new Vector3(luzetara, y, lerroa);
+                float erdia = (a + b) * 0.5f;
+                Modulua barra = m[Barra];
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, T(0.12f, BeiraZokaloa, c), Z(erdia, BeiraZokaloa * 0.5f), plana);
+                PiezaGehitu(s, g.Izena, Hormak, m["PF_Beira"], Quaternion.identity, T(0.04f, goia - BeiraZokaloa, c), Z(erdia, (BeiraZokaloa + goia) * 0.5f), plana);
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, T(0.1f, 0.1f, c), Z(erdia, goia - 0.05f), plana);
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, T(0.1f, goia, 0.1f), Z(a, goia * 0.5f), plana);
+                PiezaGehitu(s, g.Izena, Hormak, barra, Quaternion.identity, T(0.1f, goia, 0.1f), Z(b, goia * 0.5f), plana);
+                KolisioGehitu(s, g.Izena, Z(erdia, goia * 0.5f), T(KolisioLodiera, goia, c));
+                return;
+            }
+
             for (int k = 0; k < ilarak; k++)
             {
                 HormaPieza(s, g.Izena, m[Horma], n, normala, lerroa, a, b, k * ilara, (k + 1) * ilara, plana);
@@ -1484,12 +1664,14 @@ namespace Eclipse.EditorTresnak
             public string Erroa;
             public string Aurrizkia;
             public Color Giroa = new Color(0.07f, 0.08f, 0.1f);
+
             public float KoloreArintzea = 0.3f;
             public MailaGela[] Gelak = Array.Empty<MailaGela>();
             public MailaLotura[] Loturak = Array.Empty<MailaLotura>();
             public ProtoProp[] Propak = Array.Empty<ProtoProp>();
             public MailaHorma[] BarneHormak = Array.Empty<MailaHorma>();
             public MailaLeihoa[] Leihoak = Array.Empty<MailaLeihoa>();
+            public MailaIrekidura[] Irekidurak = Array.Empty<MailaIrekidura>();
             public MailaPlataforma[] Plataformak = Array.Empty<MailaPlataforma>();
             public MailaBaranda[] Barandak = Array.Empty<MailaBaranda>();
             public MailaEskailera[] Eskailerak = Array.Empty<MailaEskailera>();
@@ -1500,7 +1682,14 @@ namespace Eclipse.EditorTresnak
             public MailaKamera[] Kamerak = Array.Empty<MailaKamera>();
             public MisioDef Misioa = new MisioDef();
 
-            public string Bidea => $"{EszenaKarpeta}{Izena}.unity";
+            /// <summary>Eszenaren karpeta (misioak: Eszenak/; prototipoak: Eszenak/Proba/).</summary>
+            public string Karpeta = EszenaKarpeta;
+
+            /// <summary>Laino esponentzial karratua (A5): 0 = ez da ukitzen (misioek ez dute). Dentsitatea eta kolorea.</summary>
+            public float LainoDentsitatea;
+            public Color LainoKolorea = new Color(0.05f, 0.07f, 0.1f);
+
+            public string Bidea => $"{Karpeta}{Izena}.unity";
         }
 
         private sealed class MailaGela
@@ -1544,6 +1733,26 @@ namespace Eclipse.EditorTresnak
             public bool Vertikala;
             public int X;
             public int Z;
+
+            /// <summary>Beirazko trenkada (markoarekin), BeiraAltuera-raino; gainetik irekita. Kolisioa beiraren altuerakoa.</summary>
+            public bool Beira;
+
+            /// <summary>Beiraren altuera (m); 0 = BeiraAltuera (3 m). Salaren altuerak mugatzen du.</summary>
+            public float Altuera;
+        }
+
+        /// <summary>
+        /// Irekidura (A5): elkarren ondoko bi gelen arteko pasabide zabala, hodirik gabe. Gelaxka bateko zabalera (3,75 m);
+        /// ondoz ondoko gelaxkek irekidura zabalagoa osatzen dute. Bi gelen hormetan aplikatzen da (ispilua automatikoa).
+        /// </summary>
+        private sealed class MailaIrekidura
+        {
+            public string Sala;
+            public Aldea Alde;
+            public int Gurutzea;
+
+            /// <summary>Irekiduraren altuera (m). 0: bi gelen altuera txikiena (horma osoa irekita).</summary>
+            public float Altuera;
         }
 
         private sealed class MailaLeihoa

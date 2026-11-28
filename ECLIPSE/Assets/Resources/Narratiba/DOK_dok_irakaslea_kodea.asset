@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_irakaslea_kodea
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_irakaslea_kodea
+  Izenburua: Iruzkieta irakaslearen oharra
+  Egilea: A. Iruzkieta
+  Data: 27/11
+  Mota: 4
+  Testua: "Zerbitzari-gelako sarbidea:\n\n        2AG3-4471\n\nEta mesedez: DOKUMENTATU zure kodea."
+  Pista: 'Zerbitzari-gelako sarbide-kodea: 2AG3-4471.'
+  Ekintza:
+    Banderak:
+    - kodea_ezagutzen
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-2AG3-017
+  Saila: "2AG3 \xB7 Irakaslegoa"
+  Gaia: Zerbitzari-gelako sarbidea
+  Maila: 3
+  Ahotsa: 

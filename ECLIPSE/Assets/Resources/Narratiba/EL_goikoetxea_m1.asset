@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_goikoetxea_m1
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: goikoetxea_m1
+  Hizlaria: Sarjentua Goikoetxea
+  Rola: "ECLIPSE \xB7 Segurtasuna"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: Gelditu! ...Agintaritzaren agentea? Ez digute zure etorreraren berri eman.
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Zein da zuen agindua?
+      Hurrengoa: agindua
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bizirik daudenak atera behar ditut.
+      Hurrengoa: atera
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bukatu.
+      Hurrengoa: 
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: agindua
+    Hizlaria: 
+    Testua: 'Argia da: instalazioa zigilatuta, eta inor ez da ateratzen Protocol Zero amaitu arte. Agintaritzaren hitzak dira, ez nireak.'
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - goikoetxea_agindua
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: atera
+    Hizlaria: 
+    Testua: Atera? Esan hori Agintaritzari. Ateak beraiek blokeatu zituzten urrunetik, ez guk.
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - goikoetxea_agindua
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

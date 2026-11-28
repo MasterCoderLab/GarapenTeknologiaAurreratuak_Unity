@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1c8e164accf5de36bef589223abdc49, type: 3}
-  m_Name: ME_Mision01_Laborategia
+  m_Name: 
   m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Misioak.MisioEdukia
   _eszena: Mision01_Laborategia
   _atrezzoAktibo: 1
-  _borrokaAktibo: 0
-  _etsaiKopurua: -1
-  _etsaiAurrefab: Borroka/PF_Etsaia_Proba
+  _borrokaAktibo: 1
+  _etsaiKopurua: 2
+  _etsaiAurrefab: Borroka/PF_Munstroa_Creep
   _npcak:
   - Rola: 0
     Lekua: {x: 62.48639, y: 0.049999997, z: 2.5005922}
@@ -33,11 +33,11 @@ MonoBehaviour:
     LanYaw: 0
     Patruila: []
   - Rola: 0
-    Lekua: {x: 55, y: 0.049999997, z: 40.4135}
-    Yaw: 232.4339
+    Lekua: {x: 56.5, y: 0.049999997, z: 102.65297}
+    Yaw: 294.57135
     LanLekuaDu: 1
-    LanLekua: {x: 55, y: 0.049999997, z: 40.4135}
-    LanYaw: 232.4339
+    LanLekua: {x: 56.5, y: 0.049999997, z: 102.65297}
+    LanYaw: 294.57135
     Patruila: []
   - Rola: 1
     Lekua: {x: 41.249996, y: 0.049999997, z: 5.6}
@@ -49,12 +49,12 @@ MonoBehaviour:
     - {x: 41.249996, y: 0.049999997, z: 5.6}
     - {x: 66.85, y: 0.049999997, z: 6.8500013}
   - Rola: 1
-    Lekua: {x: 61.874992, y: 0.049999997, z: 73.12499}
-    Yaw: 187.7029
+    Lekua: {x: 64.72499, y: 0.049999997, z: 7}
+    Yaw: 264.66785
     LanLekuaDu: 0
     LanLekua: {x: 0, y: 0, z: 0}
     LanYaw: 0
     Patruila:
-    - {x: 61.874992, y: 0.049999997, z: 73.12499}
-    - {x: 58.124996, y: 0.049999997, z: 45.4}
+    - {x: 64.72499, y: 0.049999997, z: 7}
+    - {x: 40.349995, y: 0.049999997, z: 4.724999}
   _amaieraEszena: 

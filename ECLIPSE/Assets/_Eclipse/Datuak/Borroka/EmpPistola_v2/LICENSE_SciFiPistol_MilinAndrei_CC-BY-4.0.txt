@@ -1,0 +1,11 @@
+Model Information:
+* title:	Sci-Fi Pistol
+* source:	https://sketchfab.com/3d-models/sci-fi-pistol-fab28aeb14894752b49149ef00926aff
+* author:	Milin Andrei (https://sketchfab.com/milinam2002)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Sci-Fi Pistol" (https://sketchfab.com/3d-models/sci-fi-pistol-fab28aeb14894752b49149ef00926aff) by Milin Andrei (https://sketchfab.com/milinam2002) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

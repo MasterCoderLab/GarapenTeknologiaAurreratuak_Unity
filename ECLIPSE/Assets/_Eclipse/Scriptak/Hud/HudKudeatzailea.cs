@@ -5,6 +5,7 @@ using Eclipse.Nabigazioa;
 using Eclipse.Proba;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Eclipse.Hud
@@ -24,6 +25,7 @@ namespace Eclipse.Hud
     public sealed class HudKudeatzailea : MonoBehaviour
     {
         private const float TestuTartea = 0.1f;
+        private const float SarreraIraupena = 6.6f;
 
         private LevelManager _kudeatzailea;
         private EsploratzaileKontrola _kontrola;
@@ -32,7 +34,10 @@ namespace Eclipse.Hud
         private MapaPanela _mapa;
         private InbentarioPanela _inbentarioa;
         private RectTransform _jokoGeruza;
-        private Text _misioa;
+        private CanvasGroup _helburuTaldea;
+        private CanvasGroup _sarrera;
+        private RectTransform _sarreraRect;
+        private float _sarreraDenbora;
         private Text _helburua;
         private Text _fasea;
         private Image _aurrerapena;
@@ -66,9 +71,22 @@ namespace Eclipse.Hud
 
         public string NukleoTestua => _nukleoak.text;
 
+        /// <summary>A9: inbentarioaren laburpena (armak, objektuak, nukleoak) eta arma-ranuren kopurua: probetarako.</summary>
+        public string InbentarioLaburpena => _inbentarioa != null ? _inbentarioa.Laburpena : string.Empty;
+
+        public int InbentarioRanurak => _inbentarioa != null ? _inbentarioa.ArmaRanurak : 0;
+
         public string IrteeraTestua => _irteera.text;
 
         public string OharTestua => _oharKaxa.gameObject.activeSelf ? _oharTestua.text : null;
+
+        /// <summary>A8: misioaren sarrera-txartela ikusgai dago (lehen segundoetan bakarrik).</summary>
+        public bool SarreraIkusgai => _sarrera != null && _sarrera.gameObject.activeSelf && _sarrera.alpha > 0.01f;
+
+        public string SarreraTestua { get; private set; } = string.Empty;
+
+        /// <summary>A8: helburu-blokearen gardentasuna (sarreran ezkutatuta, gero agertzen da).</summary>
+        public float HelburuAlfa => _helburuTaldea != null ? _helburuTaldea.alpha : 1f;
 
         /// <summary>Jokalaria sortu ondoren deitu behar da. Salbuespena LevelManager-ek harrapatzen du: OnGUI zaharra geratzen da.</summary>
         public static HudKudeatzailea Sortu(LevelManager kudeatzailea)
@@ -130,7 +148,13 @@ namespace Eclipse.Hud
 
         private void Update()
         {
-            Teklak();
+            // A11: panel narratibo bat irekita: HUD-aren teklak (Tab, M, Esc) ez dira prozesatzen.
+            if (!Narratiba.NarratibaKudeatzailea.Irekita)
+            {
+                Teklak();
+            }
+
+            SarreraEguneratu();
             Helburuak.Eguneratu(_ibilbideaZikina);
             _ibilbideaZikina = false;
 
@@ -156,6 +180,25 @@ namespace Eclipse.Hud
         private void Teklak()
         {
             Keyboard teklatua = Keyboard.current;
+            Gamepad mandoa = Gamepad.current;
+            if (JokoMenua.PausanDago)
+            {
+                return;
+            }
+
+            // A7: mandoko View/Select botoiak mapa irekitzen/ixten du. A9: gurutzea ↓, inbentarioa.
+            if (mandoa != null && mandoa.selectButton.wasPressedThisFrame)
+            {
+                ModuaEzarri(Modua == HudModua.Mapa ? HudModua.Jokoa : HudModua.Mapa);
+                return;
+            }
+
+            if (mandoa != null && mandoa.dpad.down.wasPressedThisFrame)
+            {
+                ModuaEzarri(Modua == HudModua.Inbentarioa ? HudModua.Jokoa : HudModua.Inbentarioa);
+                return;
+            }
+
             if (teklatua == null)
             {
                 return;
@@ -169,28 +212,12 @@ namespace Eclipse.Hud
             {
                 ModuaEzarri(Modua == HudModua.Inbentarioa ? HudModua.Jokoa : HudModua.Inbentarioa);
             }
-            else if (teklatua.escapeKey.wasPressedThisFrame && Modua != HudModua.Jokoa)
+            else if (teklatua.escapeKey.wasPressedThisFrame && Modua != HudModua.Jokoa && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
             {
                 ModuaEzarri(HudModua.Jokoa);
             }
 
-            Inbentarioa inbentarioa = GameManager.Saioa.Inbentarioa;
-            if (teklatua.digit1Key.wasPressedThisFrame)
-            {
-                inbentarioa.BizkorraHautatu(0);
-            }
-            else if (teklatua.digit2Key.wasPressedThisFrame)
-            {
-                inbentarioa.BizkorraHautatu(1);
-            }
-            else if (teklatua.digit3Key.wasPressedThisFrame)
-            {
-                inbentarioa.BizkorraHautatu(2);
-            }
-            else if (teklatua.digit4Key.wasPressedThisFrame)
-            {
-                inbentarioa.BizkorraHautatu(3);
-            }
+            // A9: 1 / 2 teklak (armak) JokalariArma-k irakurtzen ditu: inbentarioko hautapena hark eguneratzen du.
         }
 
         private void TerminalAbisua()
@@ -217,7 +244,6 @@ namespace Eclipse.Hud
         private void TestuakEguneratu()
         {
             MisioLogika logika = _kudeatzailea.Logika;
-            _misioa.text = _kudeatzailea.MisioIzena;
             _helburua.text = logika.Amaituta ? "Misioa beteta: joan irteerara" : logika.UnekoDeskribapena;
             if (logika.Amaituta)
             {
@@ -226,7 +252,7 @@ namespace Eclipse.Hud
             }
             else
             {
-                _fasea.text = $"{logika.UnekoFasea + 1}. fasea / {logika.FaseKopurua}   |   Helburuak: {logika.FasekoBeteak} / {logika.FasekoGuztiak}";
+                _fasea.text = $"{logika.UnekoFasea + 1}. fasea / {logika.FaseKopurua}   ·   helburuak {logika.FasekoBeteak} / {logika.FasekoGuztiak}";
                 _aurrerapena.rectTransform.anchorMax = new Vector2(logika.FasekoGuztiak > 0 ? (float)logika.FasekoBeteak / logika.FasekoGuztiak : 0f, 1f);
             }
 
@@ -247,7 +273,7 @@ namespace Eclipse.Hud
 
             _nukleoak.text = _kudeatzailea.BildumakGuztira > 0 ? $"Datu-nukleoak: {_kudeatzailea.Bildumak} / {_kudeatzailea.BildumakGuztira}" : string.Empty;
             _irteera.text = logika.Amaituta ? "IRTEERA IREKITA" : "IRTEERA ITXITA";
-            _irteera.color = logika.Amaituta ? HudKoloreak.Ziana : HudKoloreak.Gorria;
+            _irteera.color = logika.Amaituta ? HudKoloreak.Ziana : new Color(1f, 0.45f, 0.4f);
 
             string oharra = _kudeatzailea.UnekoOharra;
             _oharKaxa.gameObject.SetActive(oharra != null && Modua == HudModua.Jokoa);
@@ -279,8 +305,8 @@ namespace Eclipse.Hud
             HudFabrika.Bete(_jokoGeruza);
             _markatzaileak = new HudMarkatzaileak(_fabrika, _jokoGeruza);
             HelburuPanelaSortu();
-            KontrolakSortu();
             AbisuakSortu();
+            SarreraSortu();
 
             _inbentarioa = new InbentarioPanela(_fabrika, transform, _jokoGeruza, GameManager.Saioa, kudeatzailea);
             _mapa = new MapaPanela(_fabrika, transform, Helburuak, kudeatzailea);
@@ -294,23 +320,31 @@ namespace Eclipse.Hud
             TestuakEguneratu();
         }
 
+        /// <summary>
+        /// A8: helburu-bloke txiki eta diskretua goian ezkerrean (belo arina, ezkerreko marra ziana, testu itzaldunak). Misioaren izena ez da
+        /// hemen etengabe erakusten: sarrera-txartelak aurkezten du. Kontrolen zerrenda ez dago HUD-ean (menuko KONTROLAK pantailan dago).
+        /// </summary>
         private void HelburuPanelaSortu()
         {
-            RectTransform panela = HudFabrika.Kokatu(_fabrika.Panela("Helburua", _jokoGeruza, HudKoloreak.Ziana), Vector2.up, Vector2.up, new Vector2(24f, -24f), new Vector2(640f, 250f));
+            RectTransform panela = HudFabrika.Kokatu(_fabrika.Panela("Helburua", _jokoGeruza, HudKoloreak.Ziana, HudKoloreak.Beloa), Vector2.up, Vector2.up, new Vector2(28f, -28f), new Vector2(560f, 146f));
+            _helburuTaldea = panela.gameObject.AddComponent<CanvasGroup>();
+            _helburuTaldea.alpha = 0f;
+            _helburuTaldea.blocksRaycasts = false;
 
-            Text Lerroa(string izena, int tamaina, Color kolorea, float y, float altuera, FontStyle estiloa = FontStyle.Normal)
+            Text Lerroa(string izena, int tamaina, Color kolorea, float y, float altuera, FontStyle estiloa = FontStyle.Normal, TextAnchor lerrokatzea = TextAnchor.UpperLeft)
             {
-                Text testua = _fabrika.Testua(izena, panela, tamaina, kolorea, TextAnchor.UpperLeft, estiloa);
-                HudFabrika.Kokatu(testua.rectTransform, Vector2.up, Vector2.up, new Vector2(22f, y), new Vector2(600f, altuera));
+                Text testua = _fabrika.Testua(izena, panela, tamaina, kolorea, lerrokatzea, estiloa, true);
+                HudFabrika.Kokatu(testua.rectTransform, Vector2.up, Vector2.up, new Vector2(20f, y), new Vector2(522f, altuera));
                 return testua;
             }
 
-            _misioa = Lerroa("Misioa", 26, HudKoloreak.Ziana, -12f, 32f, FontStyle.Bold);
-            _helburua = Lerroa("Deskribapena", 28, HudKoloreak.Zuria, -46f, 72f);
-            _fasea = Lerroa("Fasea", 22, HudKoloreak.Grisa, -118f, 28f);
+            Lerroa("Etiketa", 15, HudKoloreak.Ziana, -10f, 20f, FontStyle.Bold).text = "H E L B U R U A";
+            _irteera = Lerroa("Irteera", 15, HudKoloreak.Gorria, -10f, 20f, FontStyle.Bold, TextAnchor.UpperRight);
+            _helburua = Lerroa("Deskribapena", 22, HudKoloreak.Zuria, -32f, 52f, FontStyle.Bold);
+            _fasea = Lerroa("Fasea", 16, HudKoloreak.Grisa, -86f, 22f);
 
-            Image barra = _fabrika.Irudia("Barra", panela, _fabrika.Karratua, HudKoloreak.ZianIluna);
-            HudFabrika.Kokatu(barra.rectTransform, Vector2.up, Vector2.up, new Vector2(22f, -150f), new Vector2(596f, 8f));
+            Image barra = _fabrika.Irudia("Barra", panela, _fabrika.Karratua, new Color(0.12f, 0.35f, 0.45f, 0.6f));
+            HudFabrika.Kokatu(barra.rectTransform, Vector2.up, Vector2.up, new Vector2(20f, -110f), new Vector2(522f, 3f));
             _aurrerapena = _fabrika.Irudia("Aurrerapena", barra.transform, _fabrika.Karratua, HudKoloreak.Ziana);
             RectTransform aurrerapena = _aurrerapena.rectTransform;
             aurrerapena.anchorMin = Vector2.zero;
@@ -318,32 +352,120 @@ namespace Eclipse.Hud
             aurrerapena.offsetMin = Vector2.zero;
             aurrerapena.offsetMax = Vector2.zero;
 
-            _ibilbidea = Lerroa("Ibilbidea", 22, HudKoloreak.Anbarra, -168f, 28f, FontStyle.Bold);
-            _nukleoak = Lerroa("DatuNukleoak", 22, HudKoloreak.Zuria, -204f, 28f);
-            _irteera = _fabrika.Testua("Irteera", panela, 22, HudKoloreak.Gorria, TextAnchor.UpperRight, FontStyle.Bold);
-            HudFabrika.Kokatu(_irteera.rectTransform, Vector2.one, Vector2.one, new Vector2(-22f, -204f), new Vector2(300f, 28f));
+            _ibilbidea = Lerroa("Ibilbidea", 17, HudKoloreak.Anbarra, -118f, 22f, FontStyle.Bold);
+            _nukleoak = Lerroa("DatuNukleoak", 16, HudKoloreak.Zuria, -118f, 22f, FontStyle.Normal, TextAnchor.UpperRight);
         }
 
-        private void KontrolakSortu()
+        /// <summary>
+        /// A8: misioaren sarrera-txartela (goian erdian, HypJo eta borroka estali gabe): zenbakia, izena eta deskribapen laburra.
+        /// Leunki agertu, segundo batzuk iraun eta desagertzen da; ondoren helburu-blokea agertzen da.
+        /// </summary>
+        private void SarreraSortu()
         {
-            RectTransform panela = HudFabrika.Kokatu(_fabrika.Panela("Kontrolak", _jokoGeruza, HudKoloreak.ZianIluna), Vector2.zero, Vector2.zero, new Vector2(24f, 24f), new Vector2(720f, 92f));
-            Text testua = _fabrika.Testua("Testua", panela, 20, HudKoloreak.Grisa, TextAnchor.MiddleLeft);
-            testua.text = "[M] Mapa     [Tab] Inbentarioa     [Esc] Itxi / kurtsorea\n[E] Erabili     [V] Lehen / hirugarren pertsona\n[Shift] Korrika     [Ctrl] Makurtu     [Zuriunea] Jauzi";
-            RectTransform rect = testua.rectTransform;
-            HudFabrika.Bete(rect);
-            rect.offsetMin = new Vector2(18f, 4f);
-            rect.offsetMax = new Vector2(-8f, -4f);
+            _sarreraRect = HudFabrika.Kokatu(_fabrika.Elementua("Sarrera", _jokoGeruza), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(1300f, 230f));
+            _sarrera = _sarreraRect.gameObject.AddComponent<CanvasGroup>();
+            _sarrera.alpha = 0f;
+            _sarrera.blocksRaycasts = false;
+            _sarrera.interactable = false;
+            // Banda ilun difuminatua testuen atzean: hondo argietan ere irakurgarri (ertz gogorrik gabe).
+            Image banda = _fabrika.Irudia("Banda", _sarreraRect, BandaSprite(), new Color(0.01f, 0.03f, 0.05f, 0.62f));
+            HudFabrika.Kokatu(banda.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 16f), new Vector2(1450f, 250f));
+            string izena = _kudeatzailea.MisioIzena ?? string.Empty;
+            int bi = izena.IndexOf(':');
+            string zenbakia = bi > 0 ? izena.Substring(0, bi).Trim().ToUpperInvariant() : string.Empty;
+            string izenburua = (bi > 0 ? izena.Substring(bi + 1) : izena).Trim().ToUpperInvariant();
+
+            Text Lerroa(string n, string testua, int tamaina, Color kolorea, float y, float altuera, FontStyle estiloa)
+            {
+                Text t = _fabrika.Testua(n, _sarreraRect, tamaina, kolorea, TextAnchor.MiddleCenter, estiloa, true);
+                t.text = testua;
+                HudFabrika.Kokatu(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(1300f, altuera));
+                return t;
+            }
+
+            Lerroa("Zenbakia", Tartekatu(zenbakia), 24, HudKoloreak.Ziana, 0f, 34f, FontStyle.Bold);
+            Lerroa("Izena", Tartekatu(izenburua), 64, HudKoloreak.Zuria, -32f, 86f, FontStyle.Bold);
+            Image marra = _fabrika.Irudia("Marra", _sarreraRect, _fabrika.Karratua, new Color(0.25f, 0.85f, 1f, 0.7f));
+            HudFabrika.Kokatu(marra.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(520f, 2f));
+            Lerroa("Deskribapena", SarreraDeskribapena(SceneManager.GetActiveScene().name), 24, HudKoloreak.Zuria, -136f, 70f, FontStyle.Normal);
+            SarreraTestua = $"{zenbakia} {izenburua}".Trim();
+            _sarreraDenbora = 0f;
+            Debug.Log($"ECL_HUD_SARRERA {SarreraTestua}");
         }
+
+        private void SarreraEguneratu()
+        {
+            if (_sarrera == null)
+            {
+                return;
+            }
+
+            _sarreraDenbora += Time.deltaTime;
+            float t = _sarreraDenbora;
+            float alfa = t < 0.3f ? 0f : t < 1.3f ? t - 0.3f : t < 5f ? 1f : Mathf.Clamp01(1f - (t - 5f) / 1.4f);
+            _sarrera.alpha = alfa;
+            _sarreraRect.anchoredPosition = new Vector2(0f, -70f - 12f * (1f - alfa));
+            _helburuTaldea.alpha = Mathf.Clamp01((t - 5f) / 1.2f);
+            if (t > SarreraIraupena && _sarrera.gameObject.activeSelf)
+            {
+                _sarrera.gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>Ertzetan gardena den banda (sinu-profila bi ardatzetan).</summary>
+        private Sprite BandaSprite()
+        {
+            const int w = 64, h = 16;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "ECL_SarreraBanda" };
+            var p = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float ax = Mathf.Sin((x + 0.5f) / w * Mathf.PI);
+                    float ay = Mathf.Sin((y + 0.5f) / h * Mathf.PI);
+                    p[y * w + x] = new Color32(255, 255, 255, (byte)(Mathf.Pow(ax, 0.6f) * Mathf.Pow(ay, 0.8f) * 255f));
+                }
+            }
+
+            t.SetPixels32(p);
+            t.Apply(false, true);
+            _fabrika.Erregistratu(t);
+            return _fabrika.Erregistratu(Sprite.Create(t, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f)));
+        }
+
+        /// <summary>Hitzak letraz letra banatuta (zinema-izenburuak): zenbakiak dauden bezala.</summary>
+        private static string Tartekatu(string testua)
+        {
+            var hitzak = testua.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < hitzak.Length; i++)
+            {
+                if (!System.Linq.Enumerable.Any(hitzak[i], char.IsDigit))
+                {
+                    hitzak[i] = string.Join(" ", hitzak[i].ToCharArray());
+                }
+            }
+
+            return string.Join("   ", hitzak);
+        }
+
+        private static string SarreraDeskribapena(string eszena) => eszena switch
+        {
+            "Mision01_Laborategia" => "Laborategiak isilik daude eta zerbait esnatu da espezimen-tankeetan.\nLortu segurtasun-kodea eta desblokeatu energiarako sarbidea.",
+            "Mision02_Energia" => "Energia-sektorea itzalita dago eta sarea moztuta.\nBerrezarri energia-puntuak eta aktibatu sarea erreaktorera iristeko.",
+            "Mision03_Erreaktorea" => "Erreaktorea ezegonkor dago eta larrialdi-protokoloa martxan da.\nEgonkortu erreaktorea eta desaktibatu protokoloa estaziotik ihes egiteko.",
+            _ => string.Empty,
+        };
 
         private void AbisuakSortu()
         {
-            _eKaxa = HudFabrika.Kokatu(_fabrika.Panela("EAbisua", _jokoGeruza, HudKoloreak.Anbarra), new Vector2(0.5f, 0.27f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 60f));
-            _eTestua = _fabrika.Testua("Testua", _eKaxa, 28, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold);
+            _eKaxa = HudFabrika.Kokatu(_fabrika.Panela("EAbisua", _jokoGeruza, HudKoloreak.Anbarra, HudKoloreak.Beloa), new Vector2(0.5f, 0.27f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 54f));
+            _eTestua = _fabrika.Testua("Testua", _eKaxa, 26, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold, true);
             HudFabrika.Bete(_eTestua.rectTransform);
             _eKaxa.gameObject.SetActive(false);
 
-            _oharKaxa = HudFabrika.Kokatu(_fabrika.Panela("Oharra", _jokoGeruza, HudKoloreak.Zuria), new Vector2(0.5f, 0.7f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860f, 60f));
-            _oharTestua = _fabrika.Testua("Testua", _oharKaxa, 26, HudKoloreak.Zuria, TextAnchor.MiddleCenter);
+            _oharKaxa = HudFabrika.Kokatu(_fabrika.Panela("Oharra", _jokoGeruza, HudKoloreak.Zuria, HudKoloreak.Beloa), new Vector2(0.5f, 0.66f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 54f));
+            _oharTestua = _fabrika.Testua("Testua", _oharKaxa, 24, HudKoloreak.Zuria, TextAnchor.MiddleCenter, FontStyle.Normal, true);
             HudFabrika.Bete(_oharTestua.rectTransform);
             _oharKaxa.gameObject.SetActive(false);
         }

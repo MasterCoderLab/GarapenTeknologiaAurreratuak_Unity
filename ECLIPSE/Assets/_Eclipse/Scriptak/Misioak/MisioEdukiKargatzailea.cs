@@ -37,6 +37,9 @@ namespace Eclipse.Misioak
 
         public int Npcak { get; private set; }
 
+        /// <summary>Terminaletan jarritako EMP zelulak (borroka-misioetan).</summary>
+        public int Zelulak { get; private set; }
+
         public static bool Desgaituta => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-eclipseEdukirikGabe") >= 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -113,10 +116,93 @@ namespace Eclipse.Misioak
             if (_edukia.BorrokaAktibo)
             {
                 Etsaiak = BorrokaDemoa.Aplikatu(gameObject, kontrola, _edukia.EtsaiKopurua < 0 ? (int?)null : _edukia.EtsaiKopurua, _edukia.EtsaiAurrefab);
+                Zelulak = ZelulakJarri();
             }
 
             Npcak = NpcakSortu();
-            Debug.Log($"{Marka}_OK {eszena.name}: atrezzoa {_edukia.AtrezzoAktibo}, borroka {_edukia.BorrokaAktibo} ({Etsaiak} etsai), {Npcak} NPC, NavMesh {navMesh}, amaiera '{_edukia.AmaieraEszena}'");
+            bool fusila = FusilaJarri(kontrola, eszena);
+            Debug.Log($"{Marka}_OK {eszena.name}: atrezzoa {_edukia.AtrezzoAktibo}, borroka {_edukia.BorrokaAktibo} ({Etsaiak} etsai, {Zelulak} zelula), {Npcak} NPC, NavMesh {navMesh}, fusila {fusila}, amaiera '{_edukia.AmaieraEszena}'");
+        }
+
+        /// <summary>A9: fusila Energia-sektoreko armategian lortzen da (M2-ren hasieran); M3-n ere bai, oraindik ez badu (gordeketa zaharrak).</summary>
+        public static readonly string[] FusilEszenak = { "Mision02_Energia", "Mision03_Erreaktorea" };
+
+        /// <summary>
+        /// A9: fusilaren bilketa jokalariaren aurrean (3 m), oinez iristeko moduko lurrean (NavMesh edo, bestela, zorua) eta ikusmen-lerro librearekin.
+        /// Ez da sortzen fusila saioan badago. Itzultzen du: sortu den.
+        /// </summary>
+        private static bool FusilaJarri(EsploratzaileKontrola kontrola, Scene eszena)
+        {
+            if (System.Array.IndexOf(FusilEszenak, eszena.name) < 0 || Inbentarioak.GameManager.Saioa.Inbentarioa.Badago(Inbentarioak.ElementuDatuak.FusilaId))
+            {
+                return false;
+            }
+
+            Transform k = kontrola.transform;
+            Vector3 begiak = k.position + Vector3.up * 1.2f;
+            foreach (float angelua in new[] { 0f, 25f, -25f, 50f, -50f, 80f, -80f, 120f, -120f, 180f })
+            {
+                Vector3 nahia = k.position + Quaternion.Euler(0f, angelua, 0f) * k.forward * 3f;
+                Vector3 lekua;
+                if (NavMesh.SamplePosition(nahia, out NavMeshHit nav, 1f, NavMesh.AllAreas))
+                {
+                    lekua = nav.position;
+                }
+                else if (Physics.Raycast(nahia + Vector3.up * 1.5f, Vector3.down, out RaycastHit zorua, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    lekua = zorua.point;
+                }
+                else
+                {
+                    continue;
+                }
+
+                Vector3 bidea = lekua + Vector3.up * 1f - begiak;
+                if (Mathf.Abs(lekua.y - k.position.y) > 0.6f || bidea.magnitude < 1.5f
+                    || Physics.Raycast(begiak, bidea.normalized, bidea.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    continue;
+                }
+
+                FusilBilketa.Sortu(lekua);
+                return true;
+            }
+
+            Debug.LogWarning($"{Marka}_OHARRA fusilaren bilketarako lekurik ez {eszena.name}-n (jokalariaren inguruan)");
+            return false;
+        }
+
+        /// <summary>
+        /// EMP zelula bat misio-terminal bakoitzean (jokalaria nahitaez pasatzen den lekua): munstroen borrokan munizioa ez agortzeko.
+        /// Materiala eta soinua munstroaren MunstroHarrapakina-tik (aktibo bikoizturik ez).
+        /// </summary>
+        private int ZelulakJarri()
+        {
+            string lehena = _edukia.EtsaiAurrefab.Split(';')[0].Trim();
+            GameObject munstroa = Resources.Load<GameObject>(lehena);
+            MunstroHarrapakina h = munstroa != null ? munstroa.GetComponent<MunstroHarrapakina>() : null;
+            if (h == null)
+            {
+                return 0;
+            }
+
+            int jarriak = 0;
+            foreach (MisioTerminala terminala in FindObjectsByType<MisioTerminala>(FindObjectsInactive.Exclude))
+            {
+                // Terminalaren trigger-kaxaren erdian (jokalaria terminala erabiltzeko han egon behar da).
+                BoxCollider kaxa = terminala.GetComponent<BoxCollider>();
+                Vector3 lekua = kaxa != null ? kaxa.bounds.center : terminala.transform.position;
+                if (NavMesh.SamplePosition(lekua, out NavMeshHit jo, 1.5f, NavMesh.AllAreas))
+                {
+                    lekua = jo.position;
+                }
+
+                MunizioZelula zelula = MunizioZelula.Sortu(lekua, h.Materiala, h.Soinua, h.Kopurua);
+                zelula.transform.SetParent(transform, true);
+                jarriak++;
+            }
+
+            return jarriak;
         }
 
         private int NpcakSortu()

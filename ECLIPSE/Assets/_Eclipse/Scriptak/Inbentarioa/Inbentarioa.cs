@@ -22,8 +22,20 @@ namespace Eclipse.Inbentarioak
     /// <summary>Elementu baten datu aldaezinak. Etorkizunean ScriptableObject batetik bete daitezke.</summary>
     public sealed class ElementuDatuak
     {
-        /// <summary>EMP pistolarako gordetako id-a. Oraindik ez da inon ematen: arma ez dago inplementatuta.</summary>
+        /// <summary>EMP pistola (A9: 1. bizkor-sarbidea, JokalariArma-k misio bakoitzaren hasieran ematen du).</summary>
         public const string EmpPistolaId = "emp_pistola";
+
+        /// <summary>A9: fusila (2. bizkor-sarbidea; Energia-sektoreko armategian lortzen da).</summary>
+        public const string FusilaId = "fusila";
+
+        public static readonly ElementuDatuak EmpPistola = new ElementuDatuak(EmpPistolaId, "EMP pistola", ElementuMota.Arma);
+
+        public static readonly ElementuDatuak Fusila = new ElementuDatuak(FusilaId, "Fusila", ElementuMota.Arma);
+
+        /// <summary>A11: HypJo-ren katana (gorputzez gorputzeko arma).</summary>
+        public const string KatanaId = "katana";
+
+        public static readonly ElementuDatuak Katana = new ElementuDatuak(KatanaId, "Katana", ElementuMota.Arma);
 
         public ElementuDatuak(string id, string izena, ElementuMota mota, int pilaGehienez = 1)
         {
@@ -165,6 +177,18 @@ namespace Eclipse.Inbentarioak
 
             Bertsioa++;
             return true;
+        }
+
+        /// <summary>A9: dena hustu (partida berria edo partida gordetik berreskuratzea).</summary>
+        public void Garbitu()
+        {
+            foreach (InbentarioRanura ranura in _bizkorrak.Concat(_motxila))
+            {
+                ranura.Hustu();
+            }
+
+            Hautatua = -1;
+            Bertsioa++;
         }
 
         /// <summary>Bizkor-sarbide bat hautatu. Hutsik badago, ez da ezer aldatzen eta false itzultzen du.</summary>

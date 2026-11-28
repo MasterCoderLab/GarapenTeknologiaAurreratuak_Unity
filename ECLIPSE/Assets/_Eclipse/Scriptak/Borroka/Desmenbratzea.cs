@@ -155,7 +155,7 @@ namespace Eclipse.Borroka
             ZatiaBereizita?.Invoke(zona, zatia);
         }
 
-        /// <summary>Ereduaren kopia: SkinnedMeshRenderer-ak eta hezurrak bakarrik; gorputza ebakidura-puntuan bilduta.</summary>
+        /// <summary>Ereduaren kopia: SkinnedMeshRenderer-ak, hezurrak eta hezurrei lotutako mallak (munstroaren atzaparrak…) bakarrik; gorputza ebakidura-puntuan bilduta.</summary>
         private GameObject ZatiaSortu(Animator an, Transform hezurra, Transform aldaka, KalteZona zona)
         {
             string hezurBidea = Bidea(an.transform, hezurra);
@@ -168,7 +168,7 @@ namespace Eclipse.Borroka
             }
 
             foreach (Component c in kopia.GetComponentsInChildren<Component>(true)
-                         .Where(c => !(c is Transform) && !(c is SkinnedMeshRenderer)).OrderBy(c => c is Behaviour ? 0 : 1).ToList())
+                         .Where(c => !(c is Transform) && !(c is SkinnedMeshRenderer) && !(c is MeshRenderer) && !(c is MeshFilter)).OrderBy(c => c is Behaviour ? 0 : 1).ToList())
             {
                 DestroyImmediate(c);
             }

@@ -10,6 +10,8 @@ namespace Eclipse.Hud
     internal static class HudKoloreak
     {
         public static readonly Color Fondoa = new Color(0.03f, 0.06f, 0.09f, 0.82f);
+        /// <summary>A8: jokoko HUD-aren belo arina (etiketa beltz handirik ez).</summary>
+        public static readonly Color Beloa = new Color(0.01f, 0.03f, 0.05f, 0.36f);
         public static readonly Color FondoIluna = new Color(0.01f, 0.03f, 0.05f, 0.93f);
         public static readonly Color FondoOsoa = new Color(0.01f, 0.03f, 0.05f, 1f);
         public static readonly Color Ranura = new Color(0.08f, 0.15f, 0.2f, 0.9f);
@@ -146,9 +148,9 @@ namespace Eclipse.Hud
         }
 
         /// <summary>Atzealde iluna eta ezkerreko marra argia, HUD osoan berdin.</summary>
-        public RectTransform Panela(string izena, Transform gurasoa, Color marra)
+        public RectTransform Panela(string izena, Transform gurasoa, Color marra, Color? atzealdea = null)
         {
-            Image fondoa = Irudia(izena, gurasoa, Karratua, HudKoloreak.Fondoa);
+            Image fondoa = Irudia(izena, gurasoa, Karratua, atzealdea ?? HudKoloreak.Fondoa);
             Image marraIrudia = Irudia("Marra", fondoa.transform, Karratua, marra);
             RectTransform marraRect = marraIrudia.rectTransform;
             marraRect.anchorMin = Vector2.zero;

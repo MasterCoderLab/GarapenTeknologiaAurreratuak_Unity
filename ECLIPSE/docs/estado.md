@@ -4,8 +4,20 @@
 
 ## Ahora
 
-- **Fase:** A2 "Protagonista HypJo" **aprobada por Ion** y publicada (`09d2c73a`). En curso: A3, primer bloque (núcleo de combate en escena aislada). Entrega 25/11.
-- **Rama:** `feature/eclipse-hud`; `HEAD = origin = 09d2c73a` (A2), sobre `80d18f06` (estrategia v3.2), `716365f9` (A0) y `7992940e` (A1)
+- **Fase (28/11/2026, noche):** A11.12 terminado: voces en euskera con Piper (HiTZ/Aholab) en narración y diálogos, opción AHOTSAK (A/B) y cierre completo tras M3. Con QA aislado y **sin commit**. Detalle en la sección A11.12, al final.
+- **Fase anterior:** A11.11 terminado (aula 2AG3, documentos, carteles físicos, profesor, marcha A/B, partida completa M1→M3) con QA aislado y **sin commit**. Detalle en la sección A11.11, al final; ruta de revisión en `docs/qa/A11_11_berrikuspena.md`.
+- **Fase anterior:** A11.10 terminado en bancos y misiones con QA aislado y **sin commit**. El detalle está en la sección A11.10.
+  - Grabaciones reales (audio v3, A/B/C).
+  - Katana con UAL2.
+  - Intro en la lista de compilación.
+  - Patinaje de pies corregido.
+  - PNJ con gestos y transformación del profesor.
+- **Rama:** `feature/eclipse-a5-redesign` (`HEAD 0a2db5ee`). Los cambios de A6–A11 siguen sin commit: **Ion prueba y hace el commit**. El de `ProjectSettings` (intro en la lista) va aparte.
+- **Siguiente:**
+  - escucha y revisión visual de Ion (A/B/C de audio y A/B de katana en Opciones);
+  - partida completa M1→M3 con la narrativa activa;
+  - aula y documentos.
+- **Historial (A2–A3):** A2 «Protagonista HypJo» aprobada y publicada (`09d2c73a`); antes, `feature/eclipse-hud` sobre `80d18f06` (estrategia v3.2), `716365f9` (A0) y `7992940e` (A1).
 - **Kits:** `Sci Fi Modular Pack` (MagixBox) y `Sci-Fi Old rusty props PBR` (KMProd), en `Assets/ThirdParty/`, convertidos a URP. Protagonista: `Assets/ThirdParty/{HypJo_Cyborg,Quaternius_UAL}` (fuera de Git; respaldo privado `~/ECLIPSE_babeskopia/A2_ThirdParty_09d2c73a/`)
 - **Visión fijada por Ion (14/11):** survival horror sci-fi inspirado en la atmósfera de Dead Space 3, sin copiar sus recursos.
   - **M1:** científicos y soldados; atmósfera y presentación.
@@ -274,3 +286,807 @@ Documento: `docs/plan/A5_Auditoria_PlanMaestro_2026-11-17.md`. Espera la aprobac
 **No hecho por regla vigente:** paquetes de la Asset Store (Creep, zombis, PolygonR, Blood VFX) sin abrir; Ion debe elegir A/B/C (plan, sección 0).
 
 **Propuesta:** salas emblemáticas con salas adosadas (nueva conexión `Irekidura` en el generador), menos pasillos y cruces, laberinto solo en M3; piloto en M1.
+
+## A5 producción (17–20/11/2026) — prototipo M1 y pistola EMP v2 (Claude; sin commit; **misiones sin tocar**)
+
+Rama `feature/eclipse-a5-redesign` (base `0a2db5ee`). Detalle: `docs/plan/A5_Prototipo_M1_2026-11-17.md`.
+
+**Hecho y comprobado (batch):**
+- **Generador (aditivo):**
+  - `Irekidura` (abertura directa entre salas contiguas);
+  - tabiques de cristal (`HVb`/`HHb`, con altura);
+  - niebla opcional por nivel (las misiones no la usan);
+  - prototipos en `Eszenak/Proba/` (`-eclipseMaila 1p`) con su propio `ECLIPSE_Prototipoak.lighting`.
+- **Prototipo `08_M1_Prototipoa` v2:**
+  - 10 salas, 4 pasillos, 0 cruces; ruta de misión 149 m (M1: 216 m);
+  - atrio de 30 × 22,5 × 7,5 m con entreplanta, vigas y pilares;
+  - contención de vidrio de 5 m con tanque de espécimen; luces de acento y niebla;
+  - `BatchMailaProbatu`: 0 fallos;
+  - bake: 3 lightmaps en 428 s.
+- **Maqueta de volúmenes:** `BatchMaketaEsportatu` + `a2_blender/scripts/a5_maketa.py`, solo geometría propia, revisable sin abrir assets de la Asset Store. Comparativa: `docs/plan/irudiak/A5_M1_maketa_konparazioa.png`.
+- **Pistola EMP v2** (Sketchfab "Sci-Fi Pistol", Milin Andrei, CC BY 4.0; atribución en `LICENSES/ThirdParty.md`):
+  - adaptada en Blender a la paleta de HypJo e importada como `Datuak/Borroka/EmpPistola_v2/PF_EmpPistola_v2.prefab`;
+  - **no sustituye todavía** a `PF_EmpPistola`;
+  - `BatchPistolaV2Proba`: 14/14, rayo exacto desde el cañón;
+  - comparativas: `docs/plan/irudiak/A5_pistola_EMP_konparazioa.png` (Blender) y `A5_pistola_EMP_Unity_konparazioa.png` (Unity).
+- **Cambios de código:**
+  - `JokalariArma.PistolaEreduaJarri` (público; `Konfiguratu` lo usa: mismo comportamiento);
+  - `BorrokaTresna.PistolaEfektuak` (helper extraído).
+- **Regresión:** BorrokaTresna 0 cambios, BorrokaProba 47/47, MisioEdukiProba M2 13/13, EditMode 89/89, 373 protegidos sin cambios.
+
+**Para Ion:**
+- **`ECLIPSE_Mailak.lighting` modificado por mí** el 17/11 (`m_BakeBackend` 2 → 3) al preparar el prototipo. No afecta a los lightmaps actuales; afectaría a futuros bakes de misiones. Decide si lo restauras con Git. Ya no se repite.
+- **Revisión visual:** capturas iluminadas del prototipo en `Recordings/qa/20261120_004434_26526/M1P_*.png`. Contienen el kit de la Asset Store: no las he visto; las revisas tú, o abre la escena `08_M1_Prototipoa` en Unity.
+- **Decisiones pendientes:**
+  - aprobar el prototipo para trasladarlo a M1;
+  - sustituir la pistola por la v2;
+  - activar el postprocesado URP en la cámara del jugador (tonemapping, bloom, viñeta): afecta a las tres misiones, así que necesita aprobación.
+
+### A5 evolución incremental de M1 (20/11/2026, Claude; sin commit; `Mision01_Laborategia` sin tocar)
+
+Ion pidió mejorar el M1 actual en vez de rehacerlo.
+- **Escena de prueba:** `Eszenak/Proba/09_M1_Bilakaera` (`-eclipseMaila 1b`).
+- **Datos:** `Mision01Bilakaera()`, escrita como diferencias sobre `Mision01()`.
+
+**Cambios respecto a M1:**
+- se eliminan J1–J3 y sus 9 tubos;
+- el laboratorio principal pasa a ser un atrio de 22,5 × 30 × 7,5 m, con entreplanta en L, escalera, contención de vidrio con tanque, vigas, pilares y luces de acento;
+- paso directo del atrio a los servidores;
+- el mantenimiento deja de ser una serpiente: queda como sala abierta con dos tabiques.
+
+**Resultado:**
+- pasillos 23 → 18 y cruces 6 → 3;
+- pruebas del generador: 0 fallos;
+- segunda construcción: 0 cambios;
+- bake: 3 lightmaps en 794 s;
+- 373 archivos protegidos y `ECLIPSE_Mailak.lighting` sin cambios.
+
+**Evidencias:**
+- comparativa: `docs/plan/irudiak/A5_M1_bilakaera_konparazioa.png`;
+- capturas iluminadas para Ion: `Recordings/qa/20261120_012223_43565/M1B_*.png`. Contienen el kit; no las he visto.
+
+**Estrategia y pasos siguientes:** `docs/plan/A5_Prototipo_M1_2026-11-17.md`, sección «Evolución incremental».
+
+## A6 (20/11/2026) — monstruos, soldados, EMP v2 e integración en misiones (Claude; sin commit)
+
+Encargo de Ion: monstruos funcionales → soldados → EMP v2 → misiones reales, de forma incremental y reversible. Copia previa: `~/ECLIPSE_babeskopia/a6_munstroak_20261120/` (tar + parche + SHA-256).
+
+**Monstruo v1 `Resources/Borroka/PF_Munstroa`** (`MunstroTresna`, menú `ECLIPSE/Borroka/Munstroa`, idempotente):
+- Variante de `PF_Etsaia_Desmenbragarria`: hereda zonas de daño, sangre, aturdimiento EMP y desmembramiento.
+- **Aspecto:** maniquí CC0 convertido en criatura con recursos propios:
+  - brazos y manos más largos, garras, púas, ojos y pústulas emisivos;
+  - piel con textura y normal map procedurales (copia de la malla con UV nuevas);
+  - postura encorvada (`MunstroJarrera`) y sacudida al recibir impactos.
+- **Comportamiento:**
+  - rugido al detectar, búsqueda al trote (2,8 m/s), persecución a sprint (5 m/s: más rápido que andando y más lento que corriendo) y zarpazo de 22;
+  - 150 de vida;
+  - entre aturdimientos pasa al menos 1,3 s, así que bajo fuego continuo sigue avanzando.
+- **Voz:** `MunstroSoinuak` con 7 sonidos SoX propios (rugido, ataque, dolor y muerte).
+- **Prueba en Play** (`BatchBorrokaProba -eclipseMunstroa`): **43/43**. Evidencia: `docs/plan/irudiak/A6_munstroa_v1.png`.
+- **Limitación:** sigue siendo la silueta del maniquí. La criatura definitiva (Creep, Asset Store) depende de la decisión A/B/C de Ion.
+
+**Soldados** (`NpcKontrola`, mismo sistema ampliado):
+- Daño a monstruos limitado al 35 % de su vida (`BizitzaLogika.KalteaMugarekin`, con test): **el golpe final siempre es del jugador**. Arregla el problema de M2: ahora los soldados causan 98 de daño, pero el monstruo llega vivo hasta el jugador (53/150).
+- Movimiento en combate: avanzan hacia la amenaza que han visto si la pierden de vista y retroceden si está a menos de 5 m.
+- Efectos: chispas de impacto en paredes y fogonazo en el cañón.
+- Prueba `06_NpcProba`: 38/38.
+
+**EMP v2 en el juego:**
+- `JokalariArma.PistolaBidea = Borroka/PF_EmpPistola_v2`; el prefab se movió a `Resources/Borroka/` manteniendo el GUID.
+- `PF_EmpPistola` queda como respaldo y se carga si falta la v2.
+- Pruebas: combate 47/47 con la v2 (agarre, alineación 0,0°, daño, munición/HUD) y `PistolaV2Proba` 15/15.
+
+**Misiones** (solo datos de `MisioEdukiTresna`; escenas sin tocar):
+- **M1:** combate introductorio con 2 monstruos en la arena `Borroka`; el jugador recibe la EMP; la patrulla del soldado 2 pasa a `LabNagusia`/`Zerbitzariak`.
+- **M2:** 2 monstruos + 2 soldados.
+- **M3:** 6 monstruos.
+- Pruebas: `MisioEdukiProba` M1 14/14, M2 13/13, M3 13/13; `BorrokaDemoProba` M1/M2/M3 10/10 (el monstruo llega vivo hasta el jugador y su golpe lo mata).
+
+**Ampliación A6 (misma sesión):**
+- **Variantes** (`MunstroTresna`, prefabs variantes de `PF_Munstroa`):
+  - `PF_Munstroa_Azkarra`: 90 de vida y 6,3 m/s, más rápido que el jugador corriendo.
+  - `PF_Munstroa_Bortitza`: 320 de vida, escala ×1,22 y golpes de 34; apenas se aturde.
+  - `EtsaiSortzailea` acepta varios prefabs separados por `;` y los reparte por turnos.
+  - **M3** usa los tres tipos (2 de cada).
+  - Prueba del monstruo: **54/54**.
+- **Munición:** el monstruo deja una **célula EMP** al morir (`MunstroHarrapakina` → `MunizioZelula`, +8). `MisioEdukiKargatzailea` pone otra en cada terminal de misión, en la ruta obligatoria.
+- **Recorrido con combate** (`BatchMailaRobota -eclipseBorrokatu`): el robot apunta a la cabeza y dispara. **Completa M1, M2 y M3 sin morir**:
+
+  | Misión | Monstruos abatidos | Tiros | Células | Munición final |
+  |---|---|---|---|---|
+  | M1 | 2 | 9 | 3 | 7/64 |
+  | M2 | 1 | 7 | 2 | 1/56 |
+  | M3 | 6 de 6 | 27 | 5 | 5/64 |
+
+  Sin esas células, M3 terminaba con 2/0 de munición.
+- **Fusil de los soldados:** "Sci-Fi AK Rifle gameready" (Egor Likhachev, CC BY 4.0).
+  - Adaptado en Blender con `a6_fusila.py`: escala, origen, marcas y acabado militar.
+  - Integrado en `NpcTresna`: modelo real, boca de fuego en la marca `Muturra` y mano izquierda en el guardamanos mediante IK (`NpcEskuIK`; pasada de IK en `AC_Npc`).
+  - Atribución en `LICENSES/ThirdParty.md`.
+- **Regresión completa (dos rondas):**
+  - EditMode 93/93; combate 47; monstruo 54; NPC 38;
+  - `MisioEdukiProba` 14/13/13; `BorrokaDemoProba` 10/10/10;
+  - HUD 66/91/69 (con `-eclipseEtsairikGabe`: sin esa opción, el robot de la prueba de HUD queda bloqueado por los monstruos);
+  - robot 211/395/311 m; interacción 25×3; jugador 54; cinemática 18; pistola v2 15;
+  - 373 archivos protegidos sin cambios. No hay tests PlayMode definidos (0).
+
+**Pendiente:**
+- **Partida manual de Ion** en las tres misiones: sensaciones, dificultad, sonido sintético y aspecto del monstruo y de los soldados.
+- **Criatura definitiva:** decisión A/B/C sobre la Asset Store (Creep, Ghoul).
+- **Segunda arma del jugador:** sin hacer. El fusil ya está adaptado y podría reutilizarse.
+- **Animación de fusil para los soldados:** usan la pose de pistola, así que la culata no apoya en el hombro.
+- **Sin hacer:** que los monstruos ataquen a los soldados.
+- `09_M1_Bilakaera`: candidata, sin integrar.
+- Siguen abiertos el postprocesado URP y restaurar `ECLIPSE_Mailak.lighting`.
+
+## A7 (20/11/2026) — fase final: integración real (Claude; sin commit)
+
+Decisión de Ion: **integración a ciegas (B)** de los paquetes de la Asset Store. Copia previa: `~/ECLIPSE_babeskopia/a7_amaiera_20261120/` (estado git, parche, SHA-256; copias de M1, M2 y M3 antes de reconstruirlas).
+
+**Hecho y comprobado (batch):**
+- **Creep** como monstruo de M1, M2 y M3 (`MunstroTresna.Creep`):
+  - rig genérico con sus propios clips; 3 variantes con sus 3 texturas (normal, rápida y bruta);
+  - 10 zonas de daño sobre sus huesos; sangre URP en impactos y al morir;
+  - prueba `BatchBorrokaProba -eclipseCreep`: 32/32;
+  - **sin desmembramiento**: su rig no tiene cadena humanoide.
+- **Soldados reales** (Sci Fi Space Soldier, `NpcTresna.Soldadua`):
+  - animaciones de fusil, el fusil del paquete sobre `Weapon_R` y disparo desde `ShootFX`;
+  - 160 de vida y caída con animación al morir.
+- **Interacción monstruos–soldados:**
+  - los monstruos alertados atacan a los soldados (al que les dispara, o al que ven si no ven al jugador);
+  - los soldados ignoran a los monstruos dormidos;
+  - sin fuego amigo;
+  - prueba de NPC: 40/40.
+- **M1 = evolución 09:**
+  - `Mision01()` es ahora la bilakaera (atrio, paso directo a servidores, mantenimiento abierto); el original queda como `Mision01Jatorrizkoa()`;
+  - el generador borra los volúmenes de sala huérfanos;
+  - rebake, NavMesh, atrezo y contenido regenerados.
+- **M2:** la sala de generadores se amplía hasta la sala de control, que se abre a ella con un paso doble y cristaleras; un generador más; rebake.
+- **Atmósfera:** niebla por nivel en M1, M2 y M3.
+- **Postprocesado** solo en la cámara del jugador:
+  - perfil `Resources/Argiztapena/VP_Eclipse` (ACES, bloom, viñeta, ajuste de color, grano);
+  - `PostProzesuTresna` lo genera; `-eclipsePostProzesuGabe` lo desactiva para comparar;
+  - URP global sin tocar;
+  - comparativa A/B revisada (escena neutra).
+- **Flujo del juego** (`JokoMenua`, `JokoFluxuaTresna`):
+  - escena `00_Hasiera` con HASI / IRTEN y controles;
+  - pausa con Esc; pantalla de victoria al acabar `07`;
+  - `BatchFluxuaProba`: 9/9.
+
+**Pendiente de aprobación de Ion (ProjectSettings):** lista de escenas de compilación `[00_Hasiera, M1, M2, M3, 07]`. Se aplica con `BatchJokoFluxua -eclipseAplikatu -eclipseBuildZerrenda`, en un commit aparte. La compilación Windows usa ya esa lista de forma explícita.
+
+**Para Ion:**
+- **Revisión visual** de Creep, soldados y sangre:
+  - capturas `Recordings/qa/<ejecución>/A7_Creep_ION/` y `sekuentziak/ION_creep_erasoa`;
+  - escena `06_NpcProba`;
+  - las tres misiones en Play.
+- **Partida manual completa:** 00 → M1 → M2 → M3 → 07.
+
+### A7 cierre (20/11/2026, orden maestra de finalización) — sin commit
+
+**Implementado y probado (batch):**
+- **Menú principal `00_Hasiera` (ECLIPSE — PROTOCOL ZERO):**
+  - fondo cinematográfico con recursos propios (tanque de espécimen, niebla, luces cian, ámbar y roja, HypJo, cámara en movimiento lento) y postprocesado;
+  - JARRAITU (desactivado si no hay partida; muestra misión y fecha), PARTIDA BERRIA (pide confirmación si hay partida), AUKERAK, KONTROLAK, IRTEN;
+  - navegación con ratón, teclado y mando.
+- **Pausa** (Esc / Start): JARRAITU, PARTIDA GORDE, AUKERAK, KONTROLAK, MISIOA BERRABIARAZI, MENU NAGUSIRA.
+  - Congela el tiempo y el audio.
+  - Bloquea arma, cámara, terminales y HUD mientras dura.
+  - Esc cierra antes el mapa o el inventario si están abiertos.
+- **Guardado** (`JokoGordeketa` + `JokoGordetzailea`):
+  - JSON en `persistentDataPath`, con suma de control y escritura atómica; un archivo corrupto se aparta como `.hondatua`;
+  - punto de control al empezar cada misión, al cumplir cada objetivo y al terminarla (se guarda la misión siguiente);
+  - al continuar se reaplican los objetivos y se restauran vida y EMP;
+  - 4 tests EditMode.
+- **Opciones** (`JokoAukerak`, PlayerPrefs): volumen general, música, efectos, sensibilidad, pantalla completa o ventana, resolución y calidad.
+- **Mando** (Input System, el mismo sistema que ya usaba el juego):
+  - controles: sticks, LB/L3, A, B, LT, RT, X, Y, Start y View;
+  - **no probado con un mando físico.**
+- **HUD de combate** (`BorrokaHud`, misma API):
+  - cifras grandes y barra de vida segmentada con estela de daño;
+  - aviso KRITIKOA con latido rojo de los bordes;
+  - muescas del cargador, reserva ámbar y aviso de recarga;
+  - retícula fina, mensajes breves y pantalla «HIL ZARA»;
+  - sin rectángulos negros opacos.
+- **Combate:** retroceso de cámara que se recupera solo; disparo EMP v2 más contundente (SoX).
+- **Ambiente:** sonido por escena (menú, M1, M2, M3), escalado con el volumen de música.
+
+**Pruebas:**
+- EditMode 97/97; `BatchFluxuaProba` (menú, opciones, partida nueva, guardar y continuar, cambio de misión, final y vuelta al menú): todo ONDO;
+- combate 47; Creep 32; NPC 40; HUD 66/91/69; robot luchando M1 y M3;
+- primera compilación Windows correcta (1920 MB, 0 errores; `AutoProbaQA` 0).
+
+**Pendiente de Ion:**
+- **Lista de escenas** (`ProjectSettings`), bloqueada por el clasificador. Menú `ECLIPSE/Jokoa/Build-eko eszenak ezarri (00_Hasiera lehena)`, en un commit aparte. Mi compilación pasa la lista de forma explícita.
+- **El perfil Windows tiene `m_Development: 1`:** desactivarlo antes de compilar desde el perfil.
+- **Pruebas en Windows real**, mando físico y revisión visual de Creep y soldados.
+
+**Compilación candidata (20/11/2026):**
+- Paquete: `~/ECLIPSE_babeskopia/entrega_20261120/ECLIPSE_ProtocolZero_Windows64_20261120.zip`:
+  - 804 MB, 212 archivos, `testzip` correcto; SHA-256 en el `.sha256`;
+  - contiene `.exe`, `ECLIPSE_Data` con 5 escenas, DLL, `MonoBleedingEdge` e `IRAKURRI_ECLIPSE.txt`; sin la carpeta `BackUpThisFolder`.
+- Compilación de origen: `~/ECLIPSE_babeskopia/build_windows_20261120_v3/` (Release, 0 errores; `AutoProbaQA` 0). Las v1 y v2 son intermedias.
+- **Prueba de humo bajo Wine** (modo batch y dispositivo gráfico nulo): arranca, carga `00_Hasiera` y crea el menú (`ECL_MENUA_HASIERA 5 botoi`), sin excepciones. **Sin probar en Windows real**: render D3D, entrada y rendimiento siguen pendientes.
+
+**Cambios en archivos protegidos (a propósito, con copia en `a7_amaiera_20261120/`):**
+- escenas y lightmaps de M1 y M2;
+- escena de M3 (niebla);
+- `UniversalRenderPipelineGlobalSettings.asset`: URP añadió 1 línea `rid` al compilar (no editado a mano).
+
+`ProjectSettings` y `Packages` no han cambiado.
+
+## A8 — Cierre tras la partida grabada (20/11/2026; entrega real HOY a las 14:15) — sin commit
+
+**Orden de Ion:** corregir los defectos del vídeo y añadir las mecánicas pedidas. **No generar build Windows ni ZIP hasta su aprobación.** La build A7 (`~/ECLIPSE_babeskopia/build_windows_20261120_v3/` y su ZIP) queda intacta como respaldo.
+
+**Hecho (código; comprobado en batch salvo que se indique):**
+- **HUD** (`HudKudeatzailea`, `BorrokaHud`, `HudFabrika`):
+  - fuera la lista de controles permanente (solapaba la vida): ahora solo está en KONTROLAK, en el menú y en la pausa;
+  - objetivo pequeño arriba a la izquierda, con velo ligero y sin nombre de misión;
+  - presentación temporal de misión (número, nombre y descripción; entra suave y desaparece a los ~6 s; después aparece el objetivo);
+  - puntos arriba a la derecha («+N» y «KONBOA xN»);
+  - mensajes abajo a la derecha;
+  - avisos E y notas con velo ligero.
+- **Daño:** el destello rojo ya solo afecta a los bordes (viñeta), es más corto y se limpia al reaparecer.
+- **Victoria:**
+  - se apagan los lienzos de la cinemática, así que no hay textos duplicados ni superpuestos;
+  - aparece un panel de estadísticas: puntos, enemigos, combo máximo, misiones, objetivos, tiempo y muertes.
+- **Pantalla completa:** `PlayerSettings` ya era FullScreenWindow a resolución nativa. Además, `JokoAukerak` aplica la resolución nativa en pantalla completa y un 80 % en ventana; en el Editor no toca nada. **Pendiente de probar en el `.exe`.**
+- **Puntuación** (`PuntuazioLogika` con 4 tests y `JokoEstatistikak`):
+  - **monstruos:** 100 / 150 (rápido) / 250 (bruto) × combo (x5 como máximo, dentro de 4 s);
+  - **objetivos:** 250 cada uno, una sola vez;
+  - **misión:** 1000 más un bonus de tiempo;
+  - se guarda en la partida y se restaura al continuar.
+- **Soldados aliados que se vuelven hostiles** (`NpcKontrola` como `IKalteHartzailea` y zona de daño):
+  - un disparo de HypJo hiere al soldado y vuelve hostil a su escuadrón (soldados que empezaron a ≤ 20 m entre sí, en cadena);
+  - los hostiles buscan, apuntan y disparan a HypJo (7 de daño; acierto entre el 75 % y el 35 % según la distancia) y se les puede matar;
+  - la hostilidad acaba cuando HypJo muere; al reaparecer vuelven a ser aliados;
+  - apuntar no provoca nada, y los monstruos y los otros NPC no vuelven hostil a nadie.
+- **Científicos vulnerables:**
+  - 60 de vida;
+  - al recibir un disparo, sangre y retroceso, y huyen;
+  - al morir, animación Death01 (UAL CC0, `AC_Npc`), IA y colisiones apagadas y charco de sangre;
+  - no vuelven hostiles a los soldados ni bloquean objetivos.
+- **Científico blanco:** `M_Npc_Zientzialaria` pasa de 0,85 a gris azulado 0,5/0,56/0,6 (con `NpcTresna`). **Revisión visual de Ion.**
+- **Visibilidad sin tocar la iluminación global ni hacer rebake:**
+  - foco de casco en HypJo (con sombras; tecla F o la cruceta hacia arriba);
+  - luz de relleno suave en la cámara.
+  - **Revisión visual de Ion.**
+- **Vidas:** botiquín (+30) que dejan algunos monstruos (35 %; los brutos, siempre).
+- **Cinemática final** (`ZinematikaTresna`, escena regenerada por la herramienta):
+  - noche fría con eclipse (disco oscuro y corona luminosa);
+  - roca basáltica y arena gris en lugar del desierto rojo;
+  - nave de metal oscuro, luna fría y postprocesado del juego.
+- **Robot de pruebas:** no dispara si hay un NPC en la línea de tiro (como haría un jugador cuidadoso).
+
+**Para Ion (antes del build final):**
+- **Ventana del juego:** `productName` es «ECLIPSE_KitProba» (aparece como título de la ventana y en la ruta de guardado). Si queréis cambiarlo, se hace en Player Settings y va en un commit aparte (está en `ProjectSettings`).
+- **Build desde el perfil:** si compiláis desde el perfil Windows, aplicad la lista de escenas con `ECLIPSE/Jokoa/Build-eko eszenak ezarri (00_Hasiera lehena)` y quitad Development. Mi script ya pasa la lista y compila en Release.
+- **Probar en el Editor:** en la barra de la Game View elegid «Play Maximized», o pulsad Shift+Espacio.
+
+## A9 — Inventario, fusil, núcleos y últimos defectos (20/11/2026) — sin commit, **sin build nueva**
+
+**Hecho y comprobado** (batch y capturas revisadas; Asset Store sin abrir: integración a ciegas):
+
+- **Inventario (Tab)** reducido a una pantalla de EKIPAMENDUA ETA DATUAK de 900×620 (antes 1120×800 con 4 + 12 casillas vacías):
+  - dos armas reales con icono del propio modelo (`ArmaIkonoTresna`): EMP (1) y fusil (2; bloqueado hasta cogerlo, con el sitio donde está);
+  - objetos reales: vida y botiquines (+30, se usan al instante), energía EMP y balas de fusil;
+  - datos: núcleos por misión y su utilidad (+150 cada uno, +500 por colección completa).
+  - El modelo `Inbentarioa` ahora guarda las armas reales en las casillas 1 y 2; la barra 1–4 del HUD ha desaparecido.
+- **Fusil** (Sci-Fi AK, CC BY; `FusilaTresna` → `Resources/Borroka/PF_Fusila_Jokalaria`):
+  - automático, 30/60 (máx. 180), 13 de daño, retroceso y dispersión, recarga automática al vaciarse;
+  - sonidos propios con SoX; efectos con `PistolaEfektuak` en tono cálido;
+  - mismo camino de daño que la EMP (`KalteaJaso`): hiere a soldados (los vuelve hostiles), científicos y monstruos.
+  - **Sujeción a dos manos con IK propio** (`JokalariFusilIK`, IK pass en la capa Arma con `JokalariBisualTresna`): las muñecas quedan a 0,0 cm del objetivo al estar preparado y al apuntar.
+  - Se lleva a la espalda con la EMP en la mano.
+  - Se coge al empezar M2 (y en M3 si aún no se tiene); los monstruos dejan cajas de balas.
+  - Cambio de arma: 1/2/Q/rueda, y en el mando RB o la cruceta →.
+  - Se conserva en el guardado y entre misiones.
+- **Núcleos:** +150 puntos, +500 por colección completa y sonido propio, con un único mensaje (sin nota duplicada).
+  - Se guardan y se restauran (desactivados y contados, sin volver a puntuar).
+  - Aparecen en la victoria: Datu-nukleoak y Bilduma osatuak.
+- **Munición:** la EMP recarga sola si está a 0/0 (1 carga cada 6 s, hasta 2) y cada misión empieza con al menos 16.
+  - HUD: el estado (BIRKARGATZEN / LARRIALDIKO KARGA…) ya no se solapa con el número.
+  - Lista de armas encima del panel; mensajes subidos para no tocarla.
+- **Continuar tras ganar:** al terminar M3 la partida queda «Amaituta».
+  - JARRAITU queda desactivado y se ve desactivado (texto gris), con «Partida osatuta · N puntu».
+  - PARTIDA BERRIA ya no pide confirmación.
+- **Pulido de interfaz:** la retícula se oculta con inventario, mapa o pausa; los textos de los marcadores quedan dentro de la pantalla; la tabla de controles tiene panel oscuro y la fila de arma.
+- **AUKERAK → DISTIRA:** esposición de −0,6 a +1,2 EV mediante un volumen aparte; `VP_Eclipse` y URP sin tocar.
+  - Medido en escena neutra: +0,9 EV → luminancia 0,330 → 0,457.
+  - **Para M2 y M3 se deja en manos del jugador** (yo no veo esas misiones).
+- **Científico:** dos tonos en los dos slots de UAL (cuerpo gris claro y articulaciones azul oscuro) más tableta de datos en la mano. Retratos revisados.
+- **Nave de la cinemática:** diseño propio en Blender (`a2_blender/scripts/a9_ontzia.py`, 10 632 triángulos) que sustituye el kitbash.
+  - Puerta y rampa en +X (comprobado por la herramienta) y la misma coreografía; escena 07 regenerada por `ZinematikaTresna`.
+
+**Pruebas:**
+- EditMode 108/108 (7 nuevas).
+- Fusil 29/0, NPC 56/0 (incluido el fusil contra un soldado: 150 → 137 y hostil).
+- HUD M1/M2/M3 70/97/75.
+- Flujo completo 27/0 (fusil 17/40 con JARRAITU, núcleo restaurado, M3 → «Amaituta», JARRAITU desactivado).
+- Robots M1/M2/M3 199/348/312 m.
+- Interacción, combate en misión y contenido ×3; combate 47, Creep 32, pistola 15, jugador 54 y cinemática 18; todo sin fallos.
+
+**Capturas para aprobar:** `~/ECLIPSE_babeskopia/a9_20261120/kapturak_behinbetikoak/index.html` (44).
+
+**Pendiente / para Ion:**
+- Revisión visual en las misiones (Asset Store): fusil y foco con el kit, DISTIRA en M2 y M3, soldados, sangre y Creep.
+- Mando físico sin probar.
+- Las partidas guardadas antes de A9 se descartan (cambian los campos del guardado): hay que empezar PARTIDA BERRIA.
+- El build Windows y el ZIP siguen pendientes de vuestra aprobación. La build A7 está intacta.
+
+**Commit propuesto (Ion):** `feat(eclipse): A9 inbentario trinkoa, fusila (IK, tiro automatikoa, gordeketa), datu-nukleoen sariak, partida osatua, distira-aukera, zientzialaria eta ontzi berria`
+
+## A9: publicación Windows (20/11/2026, autorizada por Ion). Sin commit
+
+- **Artefacto:** `~/ECLIPSE_babeskopia/entrega_a9_20261120/ECLIPSE_ProtocolZero_Final_SFX.exe`.
+  - Tamaño: 510 345 366 bytes.
+  - SHA-256: `ce1a11d7bf7f60a1ab94da6ee361fe3288da84a70b6088d857500ab1500f76b3`.
+  - Es un WinRAR SFX con el módulo `Default.SFX` y el script `Setup=ECLIPSE_ProtocolZero.exe`, `TempMode`, `Silent` y `Overwrite`.
+  - La build sin comprimir (216 archivos, 1,89 GiB) se conserva junto a él.
+- **Escenas:** `00_Hasiera`, Mision01, Mision02, Mision03 y `Proba/07_AmaieraZinematika`, aplicadas con `JokoFluxuaTresna -eclipseBuildZerrenda`. Las demás quedan excluidas (se conservan en el proyecto).
+- **ProjectSettings, por API (commit aparte):**
+  - `productName` pasa a «ECLIPSE - Protocol Zero»;
+  - `EditorBuildSettings` queda con las 5 escenas.
+  - El ejecutable es `ECLIPSE_ProtocolZero.exe`: `BatchWindowsBuild -eclipseExe`.
+- **Herramientas:**
+  - `JokoFluxuaTresna` gana `-eclipseExe`, `-eclipseQA` (`ECLIPSE_AUTOPROBA`, no se distribuye), la comprobación de `levelN` y DoNotShip, y `BatchProduktuIzena`.
+  - `AutoProbaQA` (solo QA) recorre menú → M1 → M2 → M3 → cinemática → victoria → menú completado.
+- **Verificación:**
+  - `file`: PE32+ x86-64;
+  - `unrar t`: All OK;
+  - `unrar lb`: 216 archivos, idénticos a la build;
+  - Wine: la Release llega al menú, la QA hace el recorrido completo en 27 s (código 0) y el SFX se extrae y se lanza solo.
+  - Pruebas Unity: EditMode 108/108, flujo 27/0, fusil 29/0, HUD M2 97/0 y NPC 56/0.
+  - Informe: `entrega_a9_20261120/PROBA_TXOSTENA.md`.
+- **Pendiente para Ion:**
+  - probar en Windows 10/11 real (pantalla completa nativa, mando físico y SmartScreen);
+  - subir el SFX y poner el enlace en `ECLIPSE_Entrega_Moodle.txt`.
+  - Opcional: borrar la extracción de la prueba en el prefijo de Wine (`Temp/RarSFX0`, 1,9 GB).
+
+**Commits propuestos (Ion):**
+1. `chore(eclipse): A9 argitalpena: productName «ECLIPSE - Protocol Zero» eta build-eko 5 eszenak` (solo `ProjectSettings/`).
+2. `build(eclipse): A9 Windows build-tresna (-eclipseExe, -eclipseQA, egiaztapena) eta AutoProbaQA ibilbide osoa`.
+
+## A10.0: auditoría de solo lectura de escenarios e iluminación (26/11/2026). Sin commit; **espera la aprobación de Ion**
+
+Nueva entrega: **02/12/2026**. Informe completo: `~/ECLIPSE_babeskopia/a10_20261126/AUDITORIA_A10.md`, con datos y logs en `auditoria/`.
+
+- **Solo lectura comprobada:** hashes antes y después de `Assets`, `ProjectSettings` y `Packages`. Los 2952 archivos previos están idénticos. Solo son nuevos `Editor/Tresnak/EszenaEraikitzailea.A10Auditoria.cs` y su `.meta`. Escenas sin guardar y A9 intacto.
+- **Herramienta nueva `BatchA10Auditoria`** (`-eclipseMaila N -eclipseIrteera <dir> [-eclipseA10IonKapturak]`), solo de Editor:
+  - huecos de cielo con y sin oclusión desde todos los niveles transitables;
+  - clasificación de cada rayo vacío;
+  - cámara con la regla real del juego;
+  - Light Probes, luces en tiempo real, Reflection Probes y lightmaps por sala.
+- **Comprobado:**
+  - **Cielo en M2:** la causa son los **datos de oclusión del 06/11**, que no se recalcularon tras A7.
+    - Sin oclusión: 0 de 5706 vistas con cielo. Con oclusión: 394, hasta el 96 %.
+    - Zonas: Sorgailuak (suelo, escalera y pasarela, en el antiguo muro z = 48,75), Kontrola y los pasillos cercanos.
+  - **M1:** el mismo problema; 789 de 5634 vistas (14 %): Mantentzea, LabNagusia y Harrera.
+  - **M3:** bien, 0 vistas.
+  - **Cámara en pasillos (tres misiones):** a unos 30° la cámara entra en el techo visual del tubo, porque el colisionador está por encima. Ocurre en el 45–51 % de las cámaras de pasillo con esa inclinación.
+  - **Iluminación:**
+    - los personajes solo reciben luz de probes, y en las salas altas no hay probes por encima de 1,7 m;
+    - los probes de los pasillos están en 0,007–0,016 y la mayoría de las lámparas de pasillo están apagadas por diseño;
+    - las salas rojas, AzkenBorroka (M3) y Mantentzea son muy oscuras;
+    - los emisivos del kit son RealtimeEmissive y no contribuyen al horneado.
+- **Propuesta:**
+  - A10.1: respaldo y referencia;
+  - A10.2: recalcular o retirar la oclusión y ajustar los colisionadores de techo de los pasillos, sin rehornear;
+  - A10.3: probes en los niveles superiores, luz de pasillo, equilibrio de luces y postprocesado, con una prueba previa y un único horneado;
+  - A10.4: validación.
+- **Para Ion:** las 7 decisiones de la sección 15 del informe, y revisar las capturas `auditoria/unity2/ION_M{1,2}_ez_ireki_agenteak/` (no las he abierto).
+
+**Commit propuesto (Ion):** `chore(eclipse): A10.0 irakurtzeko soilik den auditoria-tresna (BatchA10Auditoria) eta egoera`
+
+### A10.1 y A10.2 (26/11/2026): hechos y verificados. Sin commit
+
+Detalle: `~/ECLIPSE_babeskopia/a10_20261126/A10_1_A10_2_EMAITZAK.md`.
+
+- **A10.1:**
+  - respaldo completo verificado por SHA-256 (`A10_1_babeskopia/ECLIPSE_A9_osoa.tar`, 4189 archivos, `EGIAZTAPENA_OK`);
+  - restauración por bloque en `blokeak/`, que solo lanza Ion;
+  - batería de referencia de A9 y rendimiento por misión.
+- **A10.2 A: oclusión de M1 y M2 recalculada.** Vistas con cielo: 789 → 0 y 394 → 0. Referencias obsoletas: 780 → 0 y 57 → 0. M3 sin tocar.
+  - Solo cambian los `OcclusionCullingData.asset`.
+  - Residuo en M2: 2 vistas con ≤ 1 % de píxeles.
+- **A10.2 B: colisionadores solo para la cámara** en las piezas de pasillo a 2 m o más (252 / 366 / 284).
+  - `excludeLayers` en todas las capas: no afectan a la jugabilidad.
+  - Cámaras que atravesaban el techo en pasillos de M2: 395 → 0.
+  - Los dinteles se probaron y se retiraron, porque bloqueaban consultas de jugabilidad.
+- **Regresión** (comprobado):
+  - robots 199 / 348 / 312 m;
+  - interacción ×3;
+  - cámara en Play ×3, con criterio ≥ 99,5 %;
+  - EditMode 108/108.
+  - **HUD M3 intermitente**, como ya pasaba en A9: el registro nuevo muestra un monstruo Creep en la ruta del robot de la prueba. No es de A10.
+
+### A10.3 (26/11/2026): banco de iluminación terminado. **Parada antes del horneado definitivo**; sin commit
+
+Detalle: `~/ECLIPSE_babeskopia/a10_20261126/A10_3_EMAITZAK.md`. Capturas para Ion: `kapturak_ion/M2_A9_A10_proposamena/index.html` (no las he abierto).
+
+- **Escenas, lightmaps y ajustes oficiales sin cambios:** los hashes no cambian. Todo se ha probado en la copia `Eszenak/Proba/A10_Argiztapena/Mision02_Energia.unity`.
+- **Causas medidas:**
+  - **Luces horneadas atrapadas** dentro de tabiques o cajas: M2 ×4 (Mantentzea ×3, Biltegia), M1 ×1, M3 0. La rejilla de luces del generador no tiene en cuenta los tabiques interiores.
+  - **Pasillos sin lámparas** (todas apagadas): 7 / 9 / 6 pasillos, con una mediana de 0,007–0,009.
+  - **Salas rojas sin luz horneada:** su luz es un pulso en tiempo real.
+  - **Sin sondas** sobre pasarelas y plataformas: en M2 la más cercana estaba a 4,2 m.
+- **Técnicas validadas en el banco:**
+  - **liberar las luces atrapadas:** se divide la luz en dos o se mueve, sin cambiar color ni intensidad;
+  - **lámpara de emergencia** en tiempo real, 1 de cada 4 a 0,45: en pasillos oscuros, 0,007 → 0,029 y casi negros 31 → 10 de 46;
+  - **relleno neutro de 4200 K** al 30 % junto a cada luz roja: el rojo domina (G/R ≤ 0,32) y la superficie casi negra baja en Mantentzea del 72 % al 32 % y en Irteera del 34 % al 4 %;
+  - **luces de generador** con el color de la bobina;
+  - **sondas en niveles altos:** 4,2 → 1,5 m.
+  - **Rendimiento:** igual que A9, dentro del ruido de medida: 3,75 ms de mediana con oclusión, frente a 3,68–4,11 ms en cuatro mediciones de A9.
+- **Descartado por falta de efecto o por coste** (comprobado):
+  - lámparas *Mixed*: ≤ 0,003 de luz y +12 % de tiempo de fotograma;
+  - 3 rebotes: +1 %;
+  - bloom: 0 %;
+  - rejilla de rellenos independiente de la sala.
+- **Pruebas:** EditMode 108/108; herramientas idempotentes; hashes oficiales intactos.
+- **Escena neutra propia** (posprocesado, casco y luz de personaje): la luz de personaje en una capa de render propia triplica la luz de HypJo sin iluminar el entorno (comprobado píxel a píxel). Es la única técnica que resuelve el protagonista casi negro.
+- **Defecto previo encontrado:** sondas atípicas ya en A9 (33 / 19 / 24; la peor ×46, lejos de cualquier luz).
+  - Con multiplicador de sondas 16 y a 16 texel/m bajan los extremos: J1 y J2 de 0,68 y 0,77 a 0,24 y 0,29, y la peor de ×16,5 a ×10,8.
+  - No baja el número de atípicas lejos de luces: 29 frente a 18 en A9.
+  - **Pendiente:** una prueba de ruido en el banco antes del horneado definitivo (512 muestras indirectas, o paneles emisivos sin GI).
+- **Decisiones de Ion** (sección 7 del informe):
+  1. aprobar la fase definitiva (sección 8);
+  2. multiplicador de sondas 16 en `ECLIPSE_Mailak.lighting`;
+  3. posprocesado;
+  4. casco;
+  5. luz de personaje;
+  6. sala del minuto 01:22;
+  7. conservar o borrar las copias de prueba.
+
+**Commit propuesto (Ion):** `feat(eclipse): A10.1–A10.3 oklusioa berriz kalkulatuta (M1, M2), kameraren kolisioak pasilloetan eta argiztapen-bankua`
+
+- **Contenido:**
+  - A10.2 en escenas oficiales: `Mision01/02/03.unity` (colisionadores de cámara) y `Mision01/02_*/OcclusionCullingData.asset`;
+  - herramientas `Editor/Tresnak/EszenaEraikitzailea.A10*.cs`, `ProbeJartzailea.cs` y `MailaArgiak.cs`;
+  - informes `docs/qa/tresnak/*2026-11-26*` y `UV2_Mision02_Energia.md`;
+  - este `estado.md`.
+- **Opcional:** el banco `Eszenak/Proba/A10_Argiztapena/` pesa unos 68 MB entre lightmaps y probes. Puede quedarse fuera del commit, porque las herramientas lo regeneran.
+
+### Control en directo del Editor: Unity CLI 1.1.0 y Pipeline 1.0.1 (26/11/2026). Sin cambios en el proyecto; sin commit
+
+Detalle: `~/ECLIPSE_babeskopia/pipeline_20261126/PIPELINE_PROBA_TXOSTENA.md`.
+
+- **Comprobado en el Editor abierto** (PID 351776, sin batch):
+  - conexión, escena, jerarquía y consola;
+  - `script eval` y `script run` con archivos fuera del repositorio;
+  - Play Mode, con prueba de que los fotogramas avanzan (`job wait` sobre `frameCount`);
+  - menú principal, por botones, log y captura;
+  - partida de prueba en M1 sin guardar (`JokoGordetzailea` desactivado en Play; el hash de la partida no cambia);
+  - rendimiento en directo con `diagnostics get_performance` (draw calls 3338, SetPass 126).
+- **Limitaciones:**
+  - `runtime simulate_key` no mueve a HypJo en el Editor: la tecla llega al búfer del Editor y no al del juego.
+  - `editor focus` no consigue el foco en GNOME.
+  - Mover a HypJo exige un dispositivo virtual y los ajustes del Input System cambiados en memoria (+5 m en 1,7 s, comprobado).
+- **Riesgos:** «PARTIDA BERRIA» borra la partida guardada, y las pruebas en batch escriben en la misma partida; la actual, de las 18:43, es probablemente de ellas.
+- **Fase 2 (27/11), hecha:** herramienta aprobada e implementada; ver la sección siguiente.
+
+### Pipeline fase 2: herramienta QA de entradas virtuales (27/11/2026). Sin commit; **parada antes del horneado definitivo de A10**
+
+Detalle: `~/ECLIPSE_babeskopia/pipeline_20261126/PIPELINE_PROBA_TXOSTENA.md`, secciones 3.1–3.7.
+
+- **Herramienta** (`Assets/_Eclipse/Editor/Tresnak/QA/`, ensamblado de Editor, **fuera de la build**):
+  - `Qa.cs`, API para Pipeline.
+  - `QaSaioa.cs`, aislamiento, verificación y recuperación (menús `ECLIPSE/QA/Egoera` y `ECLIPSE/QA/Berreskuratu`).
+  - `QaSarrera.cs`, teclado, ratón y mando virtuales, con `QaKontrolak` (solo controles reales, con su archivo y línea).
+  - `QaGidaria.cs`, conductor por fotograma, objeto oculto solo en Play.
+  - `QaLanak.cs`, tareas de mantener, girar, recorrer y disparar.
+  - `QaEgoera.cs`, estado, eventos, luz de HypJo y cruce de cámara.
+- **Aislamiento de partidas:** `JokoGordeketa.Bidea()` lee una clave de `SessionState` solo en el Editor (`#if UNITY_EDITOR`). Con una sesión QA, las partidas van a `Temp/ECLIPSE_QA/`.
+  - Comprobado en la compilación Release de los scripts del jugador: no hay rastro de la clave ni de `SessionState`.
+  - Pruebas nuevas en `JokoGordeketaTests` (2): **EditMode 110/110**.
+- **Prueba en directo en M1, todo con entradas virtuales:**
+  - menú → PARTIDA BERRIA con Intro → M1, con el guardado en la carpeta QA;
+  - andar 4,48 m, girar 90,0°, cámara vertical;
+  - correr a 6 m/s, saltar 1,02 m, agacharse a 1,1 m;
+  - terminal a 89 m más E: objetivo `kodea` cumplido;
+  - EMP: error de apuntado 0,4°, munición 8 → 7, impacto válido en Creep_01 (vida 170 → 145);
+  - recargar, inventario, pausa y linterna;
+  - mando: sticks, South, RT, West, cruceta y Start;
+  - 0 errores de consola.
+  - Al salir de Play: 3 dispositivos quitados, ajustes restaurados, **partida intacta**, claves del juego sin cambios (`ECL_QA_OK`).
+- **Incidencias resueltas durante la prueba:**
+  - Unity no deja añadir un MonoBehaviour de la carpeta `Editor`: se usa el patrón anidado de `RobotKontrola`;
+  - el informe no incluía el detalle de la verificación;
+  - las claves `PT_*` del paquete de pruebas de rendimiento se marcaban como del juego.
+- **Pendiente / decisiones de Ion:**
+  1. ~~Aislar los robots en batch~~: hecho el 27/11 con la opción B (sección siguiente).
+  2. Las decisiones de A10.3 siguen pendientes (sección 7 de `A10_3_EMAITZAK.md`).
+
+**Commit propuesto (Ion):** `feat(eclipse): QA tresna (sarrera birtualak, Pipeline) eta proba-gordeketen isolamendua (Editorean bakarrik)`
+- Archivos: `Assets/_Eclipse/Editor/Tresnak/QA/` (6 `.cs` y sus `.meta`), `Scriptak/Jokoa/JokoGordeketa.cs`, `Tests/EditMode/JokoGordeketaTests.cs`, `docs/qa/tresnak/QaSaioa_2026-11-27.md` y este `estado.md`.
+
+### Bloque 07: aislamiento automático de los procesos batch, opción B (27/11/2026). Sin commit
+
+Respaldo: `~/ECLIPSE_babeskopia/a10_20261126/blokeak/07_batch_isolamendua/` (copias, SHA-256, manifiestos, `AURREBISTA.diff`, logs).
+
+- **Hecho y comprobado:**
+  - `QaSaioa`: cualquier proceso batch abre su propia sesión QA en `[InitializeOnLoad]`, antes de `-executeMethod` y `-runTests`.
+    - La sesión hace la copia y el SHA-256 de la partida y las preferencias, y una sola sesión cubre todo el proceso.
+    - Se verifica al salir (`quitting`) y desde fuera (`unity_batch.sh` + `qa_egiaztatu.py`).
+    - Se excluyen los `AssetImportWorker`.
+  - `JokoGordeketa` (solo Editor): en batch, sin aislamiento, el guardado se bloquea con una excepción. La ruta real no se devuelve nunca.
+  - `JokoAukerak` (solo Editor): en sesión QA o en batch, las opciones van a memoria, cada sesión con los valores por defecto. Tus `PlayerPrefs` no se leen ni se escriben.
+  - Pruebas: 2 nuevas en `JokoAukerakQaTests` y 3 en `JokoGordeketaTests`. Las pruebas que tocan la clave QA la restauran en lugar de borrarla.
+- **Resultados:**
+  - Editor abierto: EditMode 113 correctas y 2 *Inconclusive* (solo batch); partida y preferencias idénticas.
+  - Batch real con Unity cerrado:
+    - robot `FluxuaProba`: 27/27, con unas 10 escrituras y borrados de partida, todos en la carpeta QA;
+    - EditMode: 115/115;
+    - partida real `961c97c7…` intacta; en las preferencias solo cambian las claves de sesión de Unity.
+  - Release: la compilación de los scripts del jugador no contiene la clave QA, `SessionState`, `QaBiltegiaAktibo` ni `KarpetaAukeratu`.
+  - Postauditoría: solo 4 archivos modificados y 2 nuevos (prueba y `.meta`); escenas sin cambios.
+- **Fallo encontrado en la postauditoría y corregido:** los procesos de importación de Unity (`AssetImportWorker`, batch) abrían sesiones QA: `qa_saioak/20261127_015501_batch_batch_3678*`, que solo contienen copias. Ahora se excluyen. Esas dos carpetas se pueden borrar si quieres.
+- **Skill `herramientas-3d` consolidada** como guía de coordinación y metodología:
+  - ciclo de 10 pasos y skills oficiales en lugar de duplicarlas;
+  - referencias nuevas: QA interactivo, licencias y exportación;
+  - `unity_batch.sh` con `-runTests` y verificación QA externa;
+  - `qa_egiaztatu.py`.
+
+**Commit propuesto (Ion; aparte del de la fase 2):** `feat(eclipse): batch prozesuen QA isolamendu automatikoa (gordeketa blokeatuta hasieratu gabe, aukerak memorian)`
+- Archivos: `Editor/Tresnak/QA/QaSaioa.cs`, `Scriptak/Jokoa/JokoGordeketa.cs`, `Scriptak/Jokoa/JokoAukerak.cs`, `Tests/EditMode/JokoGordeketaTests.cs`, `Tests/EditMode/JokoAukerakQaTests.cs` (+`.meta`), `docs/estado.md` y `docs/qa/tresnak/QaSaioa_2026-11-27.md`.
+
+### QA interactivo A10 con Pipeline (27/11/2026, Editor abierto). Sin commit; sin horneado
+
+Informe: `~/ECLIPSE_babeskopia/a10_20261126/pipeline_a10/A10_PIPELINE_PROBAK.md`.
+
+- **A9 frente al banco A10, en directo y en las mismas posiciones:**
+  - A10 corrige las zonas oscuras: Mantentzea ×5,6, Irteera ×5,3, J1 ×2,7.
+  - Pero amplifica las sondas atípicas: centro de Kontrola 0,47 (mediana de la sala 0,19) y pasarela norte de Sorgailuak **1,16**, frente a 0,07 en A9.
+  - Cámara: 0 cruces en los barridos de 360° de los 8 puntos.
+  - Consola: 0 errores.
+  - Refuerza la decisión 2 de A10.3: prueba de ruido de sondas antes del horneado definitivo.
+- **Defectos encontrados (propuestas pendientes de Ion):**
+  - D1: faltan 2,4 m de barandilla en la pasarela de Sorgailuak, esquina noreste (M2, x 65,10–67,50, z 48,75, a 4,6 m); se puede caer.
+  - D2: las luces de los tubos del kit están a 1,16 m, a la altura del pecho, en el camino: 15/18/15 encendidas en M1/M2/M3. Posible destello sobre HypJo; necesita revisión visual.
+  - D3: cámara a 0,7 m en la pasarela este.
+  - D4: el NavMesh no cubre la pasarela (observación).
+- **Bloque 08, herramienta QA corregida:**
+  - Los ajustes del Input System se cambian en el mismo objeto. La versión de la fase 2 los destruía y dejaba 2 errores en cada Play posterior; 5 ciclos verificados.
+  - `Joan` comprueba la altura.
+  - El estimador de luz directa tiene límite.
+
+**Commit propuesto (Ion):** `fix(eclipse): QA tresna — Input System-en ezarpenak lekuan (ez ordezkatu), Joan altuera, argi-estimazioa mugatuta`
+- Archivos: `Editor/Tresnak/QA/QaSarrera.cs`, `QaLanak.cs`, `QaEgoera.cs` y `docs/estado.md`.
+
+### A10.4 (27/11/2026, sesión autónoma): correcciones aprobadas, QA e iluminación. Sin commit, sin build y sin horneado de misiones
+
+Informe: `~/ECLIPSE_babeskopia/a10_20261126/A10_4_EMAITZAK.md`. Ruta de revisión: `docs/qa/A10_4_ikuskapen_ibilbidea.md` (menú `ECLIPSE/QA/Ikuskapen-puntuak (A10.4)`). Galerías: `~/ECLIPSE_babeskopia/a10_20261126/a10_4/kapturak_ion/index.html`.
+
+- **Aplicado en escenas oficiales** (batch con Unity cerrado; respaldo en `blokeak/09_a10_4_barandak`; solo cambian los 3 `.unity`):
+  - Barandillas que faltaban:
+    - M2, esquina NE de Sorgailuak: se caía por la ventana a Kontrola; era además un atajo de 44 m frente a 87 m que usaba el robot;
+    - M1, mirador de LabNagusia: hueco de 1,05 m.
+  - Pasamanos en las escaleras de M1, M2 y M3: el bordillo de 0,35 m se subía al moverse de lado.
+  - Herramienta `EszenaEraikitzailea.A10Barandak.cs`; datos en `MailaDatuak.cs` y `MailaPrototipoak.cs`.
+  - Verificado con la auditoría de caídas (0/0/0) y en Play con teclado virtual en las tres oficiales.
+- **Código aplicado y verificado:**
+  - Cámara en dos pasos (`EsploratzaileProba.cs`, `KameraKokapena`), nunca peor que la anterior. Pasarela este: 0,7 → 2,2 m. Experimento con la cámara de A9: las muertes ocasionales del robot de M3 en el combate final no dependen de la cámara.
+  - Linterna que ya no atraviesa las paredes (`JokalariArgia.cs`, `FokuAurrerapena`): de 5 de 6 paredes a 0 de 8.
+  - Pruebas `KameraKokapenaTests` (4) y `FokuAurrerapenaTests` (3).
+- **QA:**
+  - `QaSaioa.BetiIsolatu`: aísla todos los Play de una sesión del Editor;
+  - ventana `QaIkuskapena`: 16 puntos de revisión con aislamiento.
+- **Experimental (solo copias `Eszenak/Proba/A10_4/`), decide Ion con la galería:**
+  - D2: luces de los tubos a 2,10 m ×1,4. Quita destellos de ×300 sobre HypJo, pero el suelo baja un 35 % y el techo sube ×3,4.
+  - D2b: luz de la base del núcleo de M3 metida dentro de la base (casco 52 → 13).
+- **Sondas (decisión 2 de A10.3):** banco `Proba/A10_4_Zarata512`, con 512 muestras indirectas.
+  - Atípicas 37 → 5; Kontrola 0,47 → 0,22; pasarela norte 1,15 → 0,37. Las dos «anomalías» eran ruido.
+  - Recomendado para el horneado definitivo: unos 2 minutos por misión.
+- **D4:** los enemigos no suben a la pasarela porque el NavMesh (agente de 1,8 m) se corta bajo el tubo de 1,425 m. Los Creep de M2 están en otras salas. **Decide Ion.**
+- **Regresión:**
+  - robots M1 y M2 correctos (M2 395 m);
+  - robot M3: muere en el combate final ~1 de cada 3 veces, con la cámara nueva y también con la de A9 (variabilidad del combate; la prueba no sabe continuar tras reaparecer);
+  - interacción ×3, HUD ×3 (70/0, 97/0, 75/0), cámara en Play ×3, auditorías ×3 y flujo correctos;
+  - HUD M3, 1 fallo de 62 en el punto intermitente conocido de A9;
+  - EditMode 123/123 en batch (122 en el Editor tras quitar código sin uso).
+- **Incidencia:** la partida real se reescribió el 27/11 a las 02:25 por Play sin QA de la sesión anterior (solo cambian fecha y suma de control). Hay copia; no se ha restaurado.
+
+**Commits propuestos (Ion):**
+1. `fix(eclipse): A10.4 erorketa-babesak — falta ziren barandak (M1, M2) eta eskaileretako eskubandak (A10Barandak)`
+   - Archivos: `Eszenak/Mision01/02/03.unity`, `Editor/Tresnak/EszenaEraikitzailea.A10Barandak.cs` (+`.meta`), `EszenaEraikitzailea.MailaDatuak.cs`, `EszenaEraikitzailea.MailaPrototipoak.cs` y `docs/qa/tresnak/*2026-11-27*`.
+2. `fix(eclipse): kamera bi urratsetan eta kasko-argia hormen aurrean (A10.4)`
+   - Archivos: `Scriptak/Proba/EsploratzaileProba.cs`, `Scriptak/Efektuak/JokalariArgia.cs`, `Editor/Tresnak/EszenaEraikitzailea.A10Auditoria.cs`, `Tests/EditMode/KameraKokapenaTests.cs` y `FokuAurrerapenaTests.cs` (+`.meta`).
+3. `feat(eclipse): QA — Play guztiak isolatuta (BetiIsolatu) eta ikuskapen-puntuen leihoa`
+   - Archivos: `Editor/Tresnak/QA/QaSaioa.cs`, `Qa.cs`, `QaIkuskapena.cs` (+`.meta`), `docs/qa/A10_4_ikuskapen_ibilbidea.md` y este `estado.md`.
+4. Cuando decidas D2 y D2b: `Editor/Tresnak/EszenaEraikitzailea.A10HodiArgiak.cs` y la aplicación en batch.
+5. **No incluir** las copias `Eszenak/Proba/A10_4*` (≈150 MB) salvo que quieras conservarlas en el repositorio.
+
+## A11 (27–28/11/2026): narrativa, katana, audio y protagonista (Claude; sin commit; **misiones oficiales sin tocar**)
+
+**Registro detallado:** `~/ECLIPSE_babeskopia/a11_20261127/A11_AURRERAPENA.md`. Todo se ha comprobado en Play en bancos aislados con QA; la partida real `c988dd88` sigue intacta.
+
+**Hecho:**
+- **Katana:**
+  - modelo, vaina y sonidos propios;
+  - `KatanaLogika` con 13 tests;
+  - combo bajada–subida–bajada y pesado con carga, sincronizados con el corte real del clip UAL1 `Sword_Attack`, que se ha muestreado;
+  - compensación del giro del cuerpo;
+  - el impacto se registra cuando la hoja pasa por el objetivo y la punta no atraviesa el suelo;
+  - sacudida de cámara y pausa de impacto.
+- **Capa y capucha:** retiradas por decisión de Ion. Los recursos se conservan en `Prefabak/A11/Baztertuak/`, en Blender y en `JokalariKapa`, que no se usa.
+- **Proporciones:** soldado a 1,80 m con `NpcTresna` (×0,865); HypJo visual ×1,05.
+- **Narrativa:**
+  - diálogos con opciones y decisiones guardadas aparte (`eclipse_narratiba.json`);
+  - documentos y archivo (J);
+  - aula 2AG3 en el banco `Eszenak/Proba/A11/A11_Ikasgela.unity`;
+  - profesor ficticio Dr. Ander Iruzkieta, con respuestas A/B/C; la C desencadena una transformación hostil (`IrakasleEtsaia`).
+- **Introducción:**
+  - banco `Eszenak/Proba/A11/A11_Sarrera.unity`, unos 50 s, saltable; carga M1;
+  - explica quién es HypJo, qué es ECLIPSE, qué es Protocol Zero, la misión y el peligro;
+  - el menú la usa solo si la escena está en la lista de build (decisión de Ion).
+- **Capa narrativa en M1–M3** (sin tocar las escenas; se desactiva en batch y en AutoProba):
+  - carteles con significado (J1 → ATARIA, LAB1 → 2AG3, puerta ciega → 1AG3…) y nombres en el mapa;
+  - fases narrativas;
+  - aula 2AG3 en Lab1 con el profesor;
+  - 7 personajes con diálogo y decisiones;
+  - 14 documentos;
+  - código condicionado en M1;
+  - objetivos `irakaslea`, `arana` y `egia`.
+  - Historia: `docs/narratiba/ProtocolZero.md`.
+- **Audio:**
+  - v1: 34 WAV propios (SoX y espeak-ng en euskera).
+  - **v2 (28/11):** 120 WAV propios sintetizados con numpy (`Resources/Audioa/A11v2`):
+    - pasos sincronizados con el contacto del pie, por superficie y por tipo (HypJo, científico, soldado, monstruo);
+    - katana, EMP y fusil con variaciones;
+    - ambiente 3D y reverberación por sala en las misiones;
+    - música por estados (menú, exploración con silencios, tensión, combate, reactor, huida) con *ducking*.
+  - A/B en Aukerak («SOINU-BERTSIOA») y en `~/ECLIPSE_babeskopia/a11_20261127/audio/AB_entzuteko/`.
+  - No hay Audio Mixer: categorías en código. Las grabaciones reales (Kenney, CC0) están pendientes de que Ion las descargue.
+
+**Pendiente:**
+- historia completa M1→M3 e integración en las misiones (primero en copias);
+- señalización (J1/J2 → nombres);
+- audio con grabaciones reales;
+- introducción en el flujo real.
+
+**Decisiones de Ion:**
+- Añadir la introducción a la lista de escenas de build (`ProjectSettings`), que requiere su autorización.
+- Revisión visual de la escala (agachado bajo el tubo `__005` de M2).
+- Revisión visual de la katana y del aula.
+- Descargas CC0: UAL2, para tener ataques de espada distintos.
+
+> **Actualización 28/11 (A11.10):** varios puntos anteriores ya están resueltos:
+> - grabaciones reales (audio v3);
+> - introducción en el flujo real (autorizado; en la lista de compilación);
+> - UAL2 integrado;
+> - tubo de M2 comprobado, con 0,18 m de margen.
+>
+> El estado vigente está en la sección siguiente.
+
+### A11.10 (28/11/2026): recursos reales, audio v3, katana UAL2, intro, patinaje, PNJ y profesor. Sin commit; sin build
+
+**Hecho y comprobado en Play** (QA aislado; partida `c988dd88` y escenas M1/M2/M3 con el mismo hash; EditMode: 154 pasan, 0 fallan, 2 inconclusos; consola con 0 errores):
+
+- **Acceso externo:**
+  - **Chrome:** funciona. El fallo inicial se debía a que el navegador no estaba abierto.
+  - **Descargas:** 25 paquetes CC0 y UAL2 desde Kenney, OpenGameArt e itch.io, auditados.
+  - **Dónde están:** `~/ECLIPSE_babeskopia/a11_20261127/candidatos/`, con original intacto, SHA-256, `ITURRIA.md` e índice `AURKIBIDEA.md`.
+  - **Freesound:** se puede buscar, pero descargar exige cuenta (Ion).
+- **Audio v3** (`Resources/Audioa/A11v3`, 145 clips):
+  - **Contenido:** grabaciones reales con procesado ligero (pasos, PNJ, katana, EMP, fusil AR-15, impactos, ambientes, interfaz y música).
+  - **Sonoridad:** igualada a v2; fusil y golpe metálico de katana, 2–4 dB por debajo para no saturar.
+  - **Eventos nuevos:** terminal aceptado/denegado, objetivo completado, barrera de energía y voz del monstruo.
+  - **Opciones:** «SOINU-BERTSIOA (A/B/C)» V1/V2/V3, guardada en `JokoAukerak` y respetando el aislamiento QA. **v3 por defecto.**
+  - **Escucha:** `~/ECLIPSE_babeskopia/a11_20261127/audio/AB_entzuteko_v3/`.
+  - **Licencias:** `LICENSES/ThirdParty.md` §3 octies.
+- **Katana con UAL2** (`Datuak/Animazioa/UAL2/`):
+  - **Ligeros:** B horizontal, A diagonal ascendente (cuerpo −40°) y Dash horizontal bajo.
+  - **Pesado:** el `Sword_Attack` de UAL1, sin cambios.
+  - **Impactos:** la hoja llega a 0,02–0,20 m de la zona golpeada.
+  - **Opciones:** A/B «KATANA-ERASOAK».
+  - **Tests:** `A11KatanaUal2Tests`, 3.
+- **Introducción en la lista de compilación** (autorizado; respaldo de `ProjectSettings` en `blokeak/09_sarrera_build_aurretik/`):
+  - PARTIDA BERRIA → intro → M1 en la esclusa, con los controles de vuelta.
+  - Esc la salta en unos 4 s.
+  - JARRAITU no la repite.
+  - Corregido: el cargador del menú en el Editor (ruta fija) y el cursor durante la intro.
+- **Patinaje:**
+  - **Umbrales del blend tree:** Trote 4,59 y Sprint 9,53, calculados con un modelo de normalización de ciclos.
+  - **Al andar:** de +0,40 a +0,06 m/s.
+  - **Al correr y agachado:** dentro del ruido.
+- **Casco ×1,05:**
+  - Bajo el tubo de Sorgailuak (M2), HypJo agachado deja 0,18 m de margen.
+  - Se mantiene la escala.
+- **PNJ:**
+  - **Trabajo:** terminal ↔ mirar.
+  - **Diálogo:** estado `Hitz`.
+  - **Científicos quietos:** gestos de reposo variados (UAL2).
+  - **Soldados:** sin gestos (fusil en la mano).
+- **Profesor:**
+  - **Transformación de 3,4 s:** dolor → negar → zarpazos de zombi, con luz roja pulsante, parpadeo de las luces cercanas, voz de humano a monstruo y temblor de cámara; después aparece el enemigo.
+  - **Comprobado** en el banco `A11_Ikasgela`, con capturas.
+
+**Pendiente:**
+- **Revisión de Ion:**
+  - escuchar A/B/C y elegir el audio por defecto;
+  - revisar en Play la katana, los gestos de los PNJ y la transformación;
+  - decidir si se sube UAL2 (24,8 MB) a Git.
+- **Partida completa:** M1→M3 con la narrativa activa, guardar/cargar, reaparición y persistencia de decisiones (la sesión anterior cubrió una parte).
+- **Aula 2AG3, documentos y su interfaz:** pendientes de esta orden (§12 y §14).
+- **Voces en euskera:** hay opciones de TTS investigadas (`aholab/AhoTTS`, `hitz-zentroa/aHoTTS`, `itzune/basque-piper-tts`), pero no se ha instalado nada. Las voces siguen siendo espeak-ng con efecto de radio.
+- **Herramientas:** tras reconstruir un controlador, el prefab cargado en memoria ve `null` hasta reimportarlo (en disco es correcto). Convendría que las herramientas reimportaran.
+
+**Decisiones de Ion:**
+- Audio por defecto: v3, v2 o v1.
+- Katana por defecto: UAL2 (ahora) o UAL1.
+- Zancada al andar: a 3 m/s es larga (~1,7 m); acortarla exigiría bajar la velocidad de andar.
+- Subir o no UAL2 (24,8 MB) a Git.
+
+### A11.11 (28/11/2026): aula 2AG3, documentos, carteles, profesor y marcha. Sin commit; sin build; sin horneado
+
+**Hecho y comprobado en Play** (QA aislado; partida real `c988dd88` intacta; escenas M1/M2/M3 con el mismo hash del inicio; EditMode 157 pasan, 0 fallan, 2 inconclusos solo de batch):
+
+- **Aula 2AG3** (banco `A11_Ikasgela` y versión compacta en M1 por la capa narrativa, sin tocar la escena):
+  - 19 modelos **Poly Haven CC0** (descargados con Chrome, decimados en Blender) y 11 modelos propios de Blender (mesa de laboratorio, pizarra, servidor, cartel…), con `A11AtrezzoTresna` (`ECLIPSE/A11/Atrezzoa`).
+  - Puestos completos, mesa del profesor, servidores, mesa de sensores, estantería, tablón, fluorescentes, conductos, cuadro eléctrico. Textos TMP: Java en los monitores, diagramas, errores, commits, avisos, fórmulas en la pizarra y referencias a 2AG3/1AG3.
+  - Recorrido de 13 puntos, combate y transformación del profesor comprobados. Silla con colisión solo en el asiento.
+- **Carteles físicos** (`SeinaleKartela`, `PF_A11_SeinaleKartela`): placa con código, nombre largo, ID interno antiguo y color de departamento; sustituyen en runtime a las texturas pixeladas (M1 30, M2 40, M3 31).
+  - **Corregido tras el bloqueo:** 2 carteles de M2 atravesaban columnas o paredes (el antiguo era plano). `NarratibaMisioKargatzailea.KartelaEgokitu` los desplaza (±0,6 m) o reduce (hasta 0,45) comprobando que siga habiendo pared detrás: M2 Bobinak −0,40 m; J4 TURBINAK +0,60 m y escala 0,80. Comprobado en las 3 misiones: 0 carteles con solapes.
+- **Identidad de salas (M1):** grupo de servidores (sala de servidores) y puesto de seguridad (control), con 0 solapes medidos en Play. En M2 (Kontrola, Mantentzea) no hay hueco libre (0 candidatos): no se ha forzado.
+- **Documentos (13, no 14):** nuevo `ArtxiboPanela` (TMP, marco industrial, fichas con ID, autor, fecha, departamento, asunto y nivel, marcas de nuevo/leído, pistas, desplazamiento). Teclado, mando y eventos de UI probados; ratón real pendiente de Ion. Resumen en el inventario (DOKUMENTUAK x/13). El estado «leído» es solo de memoria (el formato de guardado no cambia; test `A11ArtxiboTests`).
+- **Profesor:** `IrakasleJarrera` (escribe → te mira a 4,2 m → vuelve), estados `Begira` y `Hitz_Haserre`; nueva pregunta «Java ala Python?». Ramas amistosa (M1, objetivo completado) y hostil (banco) comprobadas.
+- **Narrativa:** Protocol Zero en dos fases (aislamiento activo; apagado bloqueado por el experimento), coherencia de documentos 004 y de emergencia, mensaje de huida de M3.
+- **Marcha A/B** (Aukerak → IBILERA): B = copia `Resources/Jokalaria/AC_Jokalaria_IbileraB` (`A11IbileraTresna`, idempotente) con pasos de 1,17 m a 154/min a la misma velocidad; el correr no cambia. A (actual) por defecto. La B no se regenera con `JokalariBisualTresna`: si cambia `AC_Jokalaria`, volver a ejecutar `ECLIPSE/Jokalaria/Ibilera B`.
+- **Katana:** desenvainar, combo de 3 (30/30/42), pesado, envainar al cambiar de arma y vuelta con RB.
+- **Regresión completa:** menú → intro → M1 (profesor amistoso, archivo) → M2 (banderas conservadas) → muerte y reaparición → M3 → cinemática final, sin duplicados ni errores. El `NullReference` de la sesión anterior era de la herramienta QA (Play ya se había detenido); ahora lo avisa.
+- **Bloqueo del 28/11 (19:59):** OOM global del kernel. El Editor llegó a ~18 GB (RAM + swap) y la swap de 8 GB se agotó tras muchas sesiones de Play. No fue la NVIDIA. Ahora se vigila con `scripts/mem.sh` (aviso a 12 GB). Log guardado en `informes/a11_11/Editor_oom_20261128.log`.
+
+**Pendiente:**
+- **Ion en Play:** ruta `docs/qa/A11_11_berrikuspena.md` (aula, carteles, archivo con ratón real, profesor, marcha A/B).
+- **Voces en euskera:** investigado; no se ha instalado nada. Recomendado Piper + voces HiTZ/Aholab Maider y Antton (CC BY 4.0). Necesito permiso para (1) descargar ~127 MB de modelos y (2) instalar Piper en un venv aislado (`~/ECLIPSE_babeskopia/a11_20261127/tts_venv`). Muestras actuales de espeak-ng en `audio/ahots_laginak_espeak/`. Informe: `informes/a11_11/ahotsak_ikerketa.md`.
+- **Audio v3:** sin cambios en esta fase (no se detectaron categorías deficientes nuevas).
+- **UAL2 en Git:** no subir hasta verificar la licencia de redistribución.
+
+**Decisiones de Ion:** marcha A o B; densidad del aula; aprobar o no la descarga de voces.
+
+### A11.12 (28/11/2026): voces en euskera y cierre de integración. Sin commit; sin build; sin horneado
+
+**Hecho y comprobado en Play** (QA aislado; partida real `c988dd88` intacta; EditMode 159 pasan, 0 fallan, 2 inconclusos de batch; consola con 0 errores):
+
+- **Voces (autorizado por Ion):**
+  - Piper 1.8.0 en `~/ECLIPSE_babeskopia/a11_20261127/tts_venv` (uv, aislado; el Python de Fedora no se ha tocado).
+  - Voces **Maider y Antton** (HiTZ/Aholab): modelo Apache-2.0, voz **CC BY 4.0** (atribución en `LICENSES/ThirdParty.md` §3 decies). Descargadas desde Chrome; hashes iguales a los oficiales. Procedencia: `candidatos/tts/ITURRIA.md`.
+  - **Muestras para vuestra revisión:** `audio/piper/laginak_v2/`, con 11 papeles: espeak actual, Piper sin procesar, Piper procesado y, para la radio, un procesado más suave. **No he podido escucharlas.**
+  - **Perfiles por personaje** (velocidad, variación, pausas, tono ±300 cents como máximo y entorno SoX):
+    - radio moderada para Agintaritza;
+    - megafonía para el sistema;
+    - laboratorio para Olano, Zabala y Lasa;
+    - aula para el profesor Iruzkieta;
+    - sala industrial para Arana y Etxeberria;
+    - pasillo para Goikoetxea.
+  - Con solo dos voces base, la diferencia entre personajes del mismo género es limitada. No he forzado el procesado para disimularlo.
+  - **Integradas como candidatas** (`Resources/Audioa/A11Piper`, 24 MB):
+    - 11 locuciones: intro, llegada, radios de Agintaritza, Protocol Zero, alarma y mensaje final nuevo;
+    - las **43 líneas de diálogo**.
+  - **Opción:** «AHOTSAK (A/B)», **B (Piper) por defecto**; A = espeak y murmullo como antes. Los originales de A11 no se han tocado.
+  - **Comprobado:**
+    - cada nodo reproduce su línea, el audio cambia al avanzar y se corta al cerrar la conversación;
+    - la radio de Agintaritza (M1, a los 16 s) espera a que termine la conversación y suena después;
+    - la intro completa (48,5 s) con las 4 voces y sus subtítulos, sin cortes;
+    - el profesor en su rama amistosa y en la hostil (voz → cierre → transformación, sin voz colgada).
+  - **Corregido en Play:** la voz de una misión seguía sonando en la escena siguiente (el canal de voz persiste entre escenas). Ahora se corta en cada carga de escena completa.
+  - **Coherencia de las locuciones:** la especificación de Protocol Zero dice «datuak bidali» (no «ezabatu»); la alarma dice «nukleoa ezin da itzali»; la intro dice «004», igual que su subtítulo.
+- **Cierre tras M3:** no había ningún fallo de temporización. La cinemática (28 s) ya terminaba en la pantalla de victoria, que espera a que el jugador pulse HASIERARA.
+  - **Añadido:**
+    - radio final de Agintaritza con subtítulo, sin respuesta de HypJo;
+    - texto de victoria coherente con la historia;
+    - **epílogo según las decisiones** (profesor, M2, verdad).
+  - **Comprobado:** HASIERARA → `00_Hasiera` con el cursor libre.
+- **Regresión:** menú → PARTIDA BERRIA → intro → M1 → M2. Después, Arana con voz (la decisión se guarda), muerte y reaparición, PARTIDA GORDE, MENU NAGUSIRA (BAI) y JARRAITU (vuelve a M2 con la decisión). Por último M3 → cinemática → epílogo con Arana → menú. Katana: combo de 3 y envainar.
+- **Errores de la herramienta QA (no del juego):**
+  - la intro se saltó una vez por una pulsación ajena; la segunda vez se reprodujo completa;
+  - una reaparición se quedó congelada porque la prueba mató al jugador con una conversación abierta, que detiene el tiempo del juego. En juego eso no puede ocurrir.
+- **Memoria:** Unity entre 3,6 y 5,6 GB durante toda la fase y la swap estable (2,4 GB). Con `scripts/mem.sh`.
+
+**Pendiente:**
+- **Ion:** escuchar las muestras y el juego (AHOTSAK B), elegir la versión por defecto y ajustar personajes si hace falta (los perfiles están en `scripts/a1112_piper_ahotsak.py`; regenerar tarda segundos).
+- **Aviso heredado** (no es de A11.12): `JokalariBisuala.LateUpdate` lee `Animator.bodyRotation` fuera de la pasada IK y genera cientos de avisos en la consola durante el combate con katana. Es inofensivo. Corregirlo exige tocar la compensación del cuerpo validada en A11.10, así que no lo he cambiado.
+- La marcha A/B sigue en A por defecto, a la espera de vuestra revisión.
+
+**Decisiones de Ion:** voces A o B por defecto; radio moderada o suave; cualquier ajuste de personaje.
+

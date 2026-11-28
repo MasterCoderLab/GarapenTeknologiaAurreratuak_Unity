@@ -1,0 +1,11 @@
+Model Information:
+* title:	Sci-Fi AK Rifle gameready (Free)
+* source:	https://sketchfab.com/3d-models/sci-fi-ak-rifle-gameready-free-2d0d3410970d49c6865d00be15048f72
+* author:	Egor Likhachev (https://sketchfab.com/lihachevegor)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Sci-Fi AK Rifle gameready (Free)" (https://sketchfab.com/3d-models/sci-fi-ak-rifle-gameready-free-2d0d3410970d49c6865d00be15048f72) by Egor Likhachev (https://sketchfab.com/lihachevegor) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_2ag3_arauak
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_2ag3_arauak
+  Izenburua: "2AG3 \xB7 Garapen Laborategiko arauak"
+  Egilea: A. Iruzkieta
+  Data: 2026/09/08
+  Mota: 4
+  Testua: "2AG3  \xB7  GARAPEN LABORATEGIA\n\n1. Iruzkinik gabeko koderik ez da onartzen.\n2. Metodo publiko guztiek Javadoc-a behar dute.\n3. Testak pasa commit-a egin aurretik.\n4. Erreaktorearen modulua: irakaslearen baimenarekin bakarrik.\n5. \xABkonpondu\xBB ez da commit-mezu bat.\n\nKode dokumentatu gabea = kode hila."
+  Pista: 'Iruzkieta irakasleak iruzkinik gabeko kodea gorroto du: pentsa ondo nola erantzun.'
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-2AG3-001
+  Saila: "2AG3 \xB7 Garapen Laborategia"
+  Gaia: Laborategiko arauak
+  Maila: 0
+  Ahotsa: 

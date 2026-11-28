@@ -38,22 +38,28 @@ namespace Eclipse.EditorTresnak
             public bool Borroka;
             public int EtsaiKopurua = -1;
             public string AmaieraEszena;
+
+            /// <summary>Munstro-motak (Resources bideak ';'-z), markatzaileetan txandaka.</summary>
+            public string Etsaiak = MunstroTresna.CreepBadago ? MunstroTresna.CreepAldaerak[0].ResBidea : MunstroTresna.ResBidea;
             public NpcPlana[] Npcak = Array.Empty<NpcPlana>();
         }
 
         /// <summary>Narratiba misioka. Gelen izenak MailaDatuak-ekoak dira (Gela_&lt;izena&gt; kolisionatzaileak); lehenengo baliozkoa hartzen da.</summary>
         private static MisioEdukiPlana EdukiPlana(string eszena) => eszena switch
         {
+            // A6: M1-en lehen munstroak (borroka-arenako bi markatzaileak, jokalaritik urrunenak): sarrera-borroka. Soldaduen patruila arenatik
+            // kanpo, munstroak jokalariaren zain egon daitezen (tiro-hotsak entzutean soldaduak laguntzera doaz).
             "Mision01_Laborategia" => new MisioEdukiPlana
             {
-                Borroka = false,
+                Borroka = true, EtsaiKopurua = 2,
                 Npcak = new[]
                 {
                     new NpcPlana { Rola = NpcRola.Zientzialaria, LanGelak = new[] { "Lab1", "Harrera" } },
                     new NpcPlana { Rola = NpcRola.Zientzialaria, LanGelak = new[] { "Biologia", "Zerbitzariak", "Kontrola", "Harrera", "Lab1" } },
-                    new NpcPlana { Rola = NpcRola.Zientzialaria, LanGelak = new[] { "LabNagusia", "Zerbitzariak" } },
+                    new NpcPlana { Rola = NpcRola.Zientzialaria, LanGelak = new[] { "LabNagusia", "Lab1", "Biologia", "Kontrola" } },
                     new NpcPlana { Rola = NpcRola.Soldadua, PatruilaGelak = new[] { new[] { "Harrera", "Lab1" }, new[] { "Harrera", "J1" } } },
-                    new NpcPlana { Rola = NpcRola.Soldadua, PatruilaGelak = new[] { new[] { "Borroka", "LabNagusia" }, new[] { "Borroka", "Kontrola" } } },
+                    // A7: atrioa (LabNagusia) eta 1. laborategia (zerbitzariak atrioari atxikita daude orain).
+                    new NpcPlana { Rola = NpcRola.Soldadua, PatruilaGelak = new[] { new[] { "LabNagusia" }, new[] { "Lab1", "Harrera", "Kontrola" } } },
                 },
             },
             "Mision02_Energia" => new MisioEdukiPlana
@@ -65,7 +71,15 @@ namespace Eclipse.EditorTresnak
                     new NpcPlana { Rola = NpcRola.Soldadua, PatruilaGelak = new[] { new[] { "Kontrola", "Osagaiak" }, new[] { "Kontrola", "J2" } } },
                 },
             },
-            _ => new MisioEdukiPlana { Borroka = true, EtsaiKopurua = -1, AmaieraEszena = AmaieraEszenaIzena },
+            // M3: inbasioa eta azken borroka: hiru munstro-motak (arrunta, azkarra, bortitza) txandaka.
+            _ => new MisioEdukiPlana
+            {
+                Borroka = true, EtsaiKopurua = -1, AmaieraEszena = AmaieraEszenaIzena,
+                // A7: Creep (Asset Store, integrazio itsua) eta bere bi aldaerak; ez badago, manikiko munstroak.
+                Etsaiak = MunstroTresna.CreepBadago
+                    ? string.Join(";", MunstroTresna.CreepAldaerak.Select(a => a.ResBidea))
+                    : string.Join(";", new[] { MunstroTresna.ResBidea }.Concat(MunstroTresna.Aldaerak.Select(a => a.ResBidea))),
+            },
         };
 
         [MenuItem("ECLIPSE/Misioak/Edukia: aurrebista")]
@@ -199,7 +213,7 @@ namespace Eclipse.EditorTresnak
 
             var edukia = ScriptableObject.CreateInstance<MisioEdukia>();
             edukia.hideFlags = HideFlags.DontSaveInEditor;
-            edukia.Ezarri(d.Izena, plana.Atrezzoa, plana.Borroka, plana.EtsaiKopurua, "Borroka/PF_Etsaia_Proba", npcak, plana.AmaieraEszena);
+            edukia.Ezarri(d.Izena, plana.Atrezzoa, plana.Borroka, plana.EtsaiKopurua, plana.Etsaiak, npcak, plana.AmaieraEszena);
             return edukia;
         }
 

@@ -101,6 +101,22 @@ namespace Eclipse.Tests
             bizitza.Berrezarri();
             Assert.That(bizitza.Bizirik && bizitza.Unekoa == 100f, Is.True);
         }
+
+        [Test]
+        public void KalteaMugarekin_EzDu_MugarenAzpitik_Jaisten()
+        {
+            var bizitza = new BizitzaLogika(150f);
+            Assert.That(bizitza.KalteaMugarekin(12f, 52.5f, 0f), Is.EqualTo(12f));
+            for (int i = 0; i < 20; i++)
+            {
+                bizitza.KalteaMugarekin(12f, 52.5f, i);
+            }
+
+            Assert.That(bizitza.Unekoa, Is.EqualTo(52.5f).Within(0.001f), "mugan gelditzen da");
+            Assert.That(bizitza.Bizirik, Is.True);
+            Assert.That(bizitza.KalteaMugarekin(12f, 52.5f, 30f), Is.EqualTo(0f));
+            Assert.That(bizitza.KalteaHartu(60f, 31f), Is.EqualTo(KalteEmaitza.Hilda), "jokalariaren kolpeak hiltzen du");
+        }
     }
 
     public sealed class GorputzKalteLogikaTests
@@ -194,6 +210,38 @@ namespace Eclipse.Tests
             m.KalteaJaso();
             Assert.That(m.Eguneratu(0.1f, false, 10f, false).Mugitu, Is.False);
             Assert.That(Iragan(m, 0.5f, true, 10f).Egoera, Is.EqualTo(EtsaiEgoera.Jarraitu));
+        }
+
+        [Test]
+        public void TxundiTartea_TiroJarraituek_EzDute_Geldirik_Uzten()
+        {
+            var m = new EtsaiEgoeraMakina(txundiDenbora: 0.5f, txundiTartea: 1.2f);
+            Assert.That(m.KalteaJaso(), Is.True, "lehen kolpeak txunditzen du");
+            Iragan(m, 0.6f, true, 10f);
+            Assert.That(m.Egoera, Is.EqualTo(EtsaiEgoera.Jarraitu));
+            Assert.That(m.KalteaJaso(), Is.False, "tartearen barruan ez da berriro txunditzen");
+            Assert.That(m.Egoera, Is.EqualTo(EtsaiEgoera.Jarraitu));
+            Iragan(m, 0.7f, true, 10f);
+            Assert.That(m.KalteaJaso(), Is.True, "tartea igarota, berriro txunditzen du");
+        }
+
+        [Test]
+        public void TxundiTartea_Zain_Badago_Jarraitzera()
+        {
+            var m = new EtsaiEgoeraMakina(txundiTartea: 1f);
+            m.KalteaJaso();
+            m.Galdu();
+            Iragan(m, 0.6f, false, 10f, helburuan: true);
+            Assert.That(m.KalteaJaso(), Is.False);
+            Assert.That(m.Egoera, Is.EqualTo(EtsaiEgoera.Jarraitu), "kolpeak jokalariaz jabetzen du");
+        }
+
+        [Test]
+        public void TxundiTartea_Zero_Kolpe_Guztiek_Txunditzen()
+        {
+            var m = new EtsaiEgoeraMakina();
+            Assert.That(m.KalteaJaso(), Is.True);
+            Assert.That(m.KalteaJaso(), Is.True);
         }
 
         [Test]

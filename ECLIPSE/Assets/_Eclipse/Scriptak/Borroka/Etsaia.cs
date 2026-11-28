@@ -29,11 +29,21 @@ namespace Eclipse.Borroka
         [SerializeField] private float _jarraituAbiadura = 4.2f;
         [SerializeField] private float _bilatuAbiadura = 2.2f;
 
+        [Tooltip("Txundidura baten ondoren beste bat onartu arte (s). 0: kolpe bakoitzak txunditzen du.")]
+        [SerializeField] private float _txundiTartea;
+
         private NavMeshAgent _agentea;
         private EtsaiEgoeraMakina _makina;
         private BizitzaLogika _bizitzaLogika;
         private GorputzKalteLogika _gorputza;
         private JokalariBizitza _jokalaria;
+        private Npc.NpcKontrola _npcHelburua;
+        private float _hurrengoNpcBilaketa;
+
+        /// <summary>A7: jokalaria ikusten ez duenean, soldadu bat eraso dezake (ikusten duen hurbilena).</summary>
+        public Npc.NpcKontrola NpcHelburua => _npcHelburua;
+
+        public int NpcKolpeak { get; private set; }
         private Vector3 _azkenLekua;
         private float _hurrengoBidea;
         private float _geldirikDenbora;
@@ -77,6 +87,24 @@ namespace Eclipse.Borroka
 
         public event Action<Etsaia> Hildakoa;
 
+        /// <summary>A8: edozein munstro hiltzean (puntuazioa). Munstroak jokalariaren kalteak bakarrik hiltzen ditu (NPC-en kalteak muga du).</summary>
+        public static event Action<Etsaia> EdozeinHil;
+
+        /// <summary>Egoera aldatu da (soinuak, jarrera): aurrekoa eta berria.</summary>
+        public event Action<Etsaia, EtsaiEgoera, EtsaiEgoera> EgoeraAldatua;
+
+        /// <summary>Kaltea jaso du eta bizirik dago; bool: txunditu den.</summary>
+        public event Action<Etsaia, KalteInfo, bool> KalteaJasoa;
+
+        private EtsaiEgoera _aurrekoEgoera = EtsaiEgoera.Zain;
+
+        /// <summary>A11: bizitza gehienezkoa ezarri (adib. irakasle eraldatua: buruzagi txikia). Sortu ondoren, kalterik jaso aurretik.</summary>
+        public void BizitzaEzarri(float gehienez)
+        {
+            _bizitza = Mathf.Max(1f, gehienez);
+            _bizitzaLogika = new BizitzaLogika(_bizitza);
+        }
+
         public void Konfiguratu(Animator animatzailea, ParticleSystem odola, ParticleSystem txundidura)
         {
             _animator = animatzailea;
@@ -87,7 +115,7 @@ namespace Eclipse.Borroka
         private void Awake()
         {
             _agentea = GetComponent<NavMeshAgent>();
-            _makina = new EtsaiEgoeraMakina();
+            _makina = new EtsaiEgoeraMakina(txundiTartea: _txundiTartea);
             _bizitzaLogika = new BizitzaLogika(_bizitza);
             _gorputza = new GorputzKalteLogika();
             _azkenLekua = transform.position;
@@ -121,6 +149,38 @@ namespace Eclipse.Borroka
             bektorea.y = 0f;
             float distantzia = bektorea.magnitude;
             bool ikusten = _jokalaria.Bizirik && Ikusten(jokalaria, bektorea, distantzia);
+            Npc.NpcKontrola npcErasotua = null;
+            if (ikusten)
+            {
+                _npcHelburua = null;
+            }
+            else if (_makina.Egoera != EtsaiEgoera.Zain)
+            {
+                // Alertatuta eta jokalaria ikusten ez duela: soldadu bat (ikusten duen hurbilena) eraso dezake. Jokalariak lehentasuna du;
+                // zain dauden munstroek ez dituzte soldaduak ehizatzen (borrokak jokalariaren inguruan gertatzen dira).
+                if (Time.time >= _hurrengoNpcBilaketa)
+                {
+                    _hurrengoNpcBilaketa = Time.time + 0.5f;
+                    Npc.NpcKontrola hurbilena = SoldaduHurbilena();
+                    _npcHelburua = hurbilena != null ? hurbilena : _npcHelburua != null && _npcHelburua.Helburua ? _npcHelburua : null;
+                }
+
+                if (_npcHelburua != null && _npcHelburua.Helburua)
+                {
+                    Vector3 n = _npcHelburua.transform.position;
+                    Vector3 nb = n - transform.position;
+                    nb.y = 0f;
+                    // Erasotzen ari den soldadua ikusmen-angelurik gabe ere hautematen du (tiroa nondik datorren badaki).
+                    if (!Physics.Linecast(transform.position + Vector3.up * 1.6f, n + Vector3.up * 1.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && nb.magnitude <= _ikusDistantzia)
+                    {
+                        jokalaria = n;
+                        bektorea = nb;
+                        distantzia = nb.magnitude;
+                        ikusten = true;
+                        npcErasotua = _npcHelburua;
+                    }
+                }
+            }
             if (ikusten)
             {
                 _azkenLekua = jokalaria;
@@ -131,6 +191,7 @@ namespace Eclipse.Borroka
             azkenera.y = 0f;
             bool helburuan = azkenera.magnitude <= _agentea.stoppingDistance + 0.5f;
             EtsaiErabakia erabakia = _makina.Eguneratu(Time.deltaTime, ikusten, distantzia, helburuan);
+            EgoeraJakinarazi();
             if (erabakia.Mugitu)
             {
                 _agentea.isStopped = false;
@@ -172,8 +233,17 @@ namespace Eclipse.Borroka
                 bool librea = !Physics.Linecast(transform.position + Vector3.up * 1.3f, jokalaria + Vector3.up * 1.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 if (altuera && librea)
                 {
-                    Kolpeak++;
-                    _jokalaria.KalteaJaso(new KalteInfo(KalteZona.Enborra, _erasoKaltea * ErasoFaktorea, jokalaria + Vector3.up, bektorea.normalized));
+                    var kolpea = new KalteInfo(KalteZona.Enborra, _erasoKaltea * ErasoFaktorea, jokalaria + Vector3.up, bektorea.normalized);
+                    if (npcErasotua == null)
+                    {
+                        Kolpeak++;
+                        _jokalaria.KalteaJaso(kolpea);
+                    }
+                    else
+                    {
+                        NpcKolpeak++;
+                        npcErasotua.MunstroarenKolpea(kolpea);
+                    }
                 }
                 else
                 {
@@ -200,6 +270,39 @@ namespace Eclipse.Borroka
                 _geldirikDenbora = 0f;
                 _agentea.ResetPath();
                 _makina.Galdu();
+            }
+        }
+
+        private Npc.NpcKontrola SoldaduHurbilena()
+        {
+            Npc.NpcKontrola onena = null;
+            float d = _ikusDistantzia;
+            foreach (Npc.NpcKontrola n in FindObjectsByType<Npc.NpcKontrola>(FindObjectsInactive.Exclude))
+            {
+                if (!n.Helburua)
+                {
+                    continue;
+                }
+
+                float x = Vector3.Distance(n.transform.position, transform.position);
+                if (x < d)
+                {
+                    d = x;
+                    onena = n;
+                }
+            }
+
+            return onena;
+        }
+
+        private void EgoeraJakinarazi()
+        {
+            EtsaiEgoera egoera = _makina.Egoera;
+            if (egoera != _aurrekoEgoera)
+            {
+                EtsaiEgoera aurrekoa = _aurrekoEgoera;
+                _aurrekoEgoera = egoera;
+                EgoeraAldatua?.Invoke(this, aurrekoa, egoera);
             }
         }
 
@@ -237,6 +340,7 @@ namespace Eclipse.Borroka
 
             _azkenLekua = lekua;
             _makina.Entzun();
+            EgoeraJakinarazi();
         }
 
         public void KalteaJaso(in KalteInfo kaltea)
@@ -272,11 +376,14 @@ namespace Eclipse.Borroka
                 return;
             }
 
-            _makina.KalteaJaso();
-            if (_animator != null)
+            bool txundituta = _makina.KalteaJaso();
+            EgoeraJakinarazi();
+            if (txundituta && _animator != null)
             {
                 _animator.SetTrigger(KalteaId);
             }
+
+            KalteaJasoa?.Invoke(this, kaltea, txundituta);
 
             // Atzera-bultzada txikia (NavMesh-ean, hormarik zeharkatu gabe).
             if (_agentea.isOnNavMesh)
@@ -285,6 +392,40 @@ namespace Eclipse.Borroka
                 bultzada.y = 0f;
                 _agentea.Move(bultzada.normalized * 0.12f);
             }
+        }
+
+        /// <summary>NPC-ek emandako kalte osoa (probetarako eta orekarako).</summary>
+        public float NpcKaltea { get; private set; }
+
+        /// <summary>
+        /// Soldadu baten tiroa: kaltea <paramref name="gutxienekoEhunekoa"/>-raino bakarrik (jokalariak eman behar du azken kolpea), txundidurarik
+        /// gabe eta jokalariaren atzetik jarraituz. Odola eta inpaktu-astindua bai.
+        /// </summary>
+        public void NpcKalteaJaso(in KalteInfo kaltea, float gutxienekoEhunekoa, Npc.NpcKontrola tiratzailea = null)
+        {
+            if (!Bizirik)
+            {
+                return;
+            }
+
+            // Tiratzaileaz jabetzen da: haren alderantz doa eta, jokalaria ikusten ez badu, hari erasoko dio.
+            if (tiratzailea != null && tiratzailea.Helburua && !AdimenaGelditu)
+            {
+                _npcHelburua = tiratzailea;
+                _hurrengoNpcBilaketa = Time.time + 2f;
+                _azkenLekua = tiratzailea.transform.position;
+                _makina.Entzun();
+                EgoeraJakinarazi();
+            }
+
+            NpcKaltea += _bizitzaLogika.KalteaMugarekin(kaltea.Kopurua, _bizitzaLogika.Gehienez * gutxienekoEhunekoa, Time.time);
+            if (_odola != null)
+            {
+                _odola.transform.SetPositionAndRotation(kaltea.Puntua, Quaternion.LookRotation(-kaltea.Norabidea));
+                _odola.Emit(12);
+            }
+
+            KalteaJasoa?.Invoke(this, kaltea, false);
         }
 
         private void Hil()
@@ -306,8 +447,10 @@ namespace Eclipse.Borroka
                 _animator.SetBool(HildaId, true);
             }
 
+            EgoeraJakinarazi();
             Debug.Log($"{Marka}_ETSAIA_HIL {name} {transform.position}");
             Hildakoa?.Invoke(this);
+            EdozeinHil?.Invoke(this);
         }
     }
 }

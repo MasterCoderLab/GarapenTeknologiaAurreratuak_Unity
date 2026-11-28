@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_larrialdia
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_larrialdia
+  Izenburua: Larrialdi-transmisioa (berreskuratua)
+  Egilea: ECLIPSE Kontrola (automatikoa)
+  Data: "27/11 \xB7 03:05"
+  Mota: 1
+  Testua: "LARRIALDIA  \xB7  1. SEKTOREA\n\nKomunikazioak galduta.\nErreaktorearen tenperatura: %112 eta gora.\n\nPROTOKOLO ZEROA: NUKLEOA EZIN DA ITZALI\n(baldintza: esperimentuaMartxan = true)\n\nLaguntza-eskaera automatikoa bidalita."
+  Pista: Protokolo Zeroak ezin du nukleoa itzali esperimentua martxan dagoen bitartean.
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-SYS-0305
+  Saila: "ECLIPSE \xB7 Kontrol zentrala"
+  Gaia: Larrialdi-transmisioa
+  Maila: 5
+  Ahotsa: Audioa/A11/Ahotsak/Ahotsa_Sistema_Larrialdia

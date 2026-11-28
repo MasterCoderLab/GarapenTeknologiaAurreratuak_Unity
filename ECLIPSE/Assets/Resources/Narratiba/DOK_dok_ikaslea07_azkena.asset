@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_ikaslea07_azkena
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_ikaslea07_azkena
+  Izenburua: "Azken erregistroa \xB7 ikaslea07"
+  Egilea: ikaslea07@2ag3
+  Data: "27/11 \xB7 02:58"
+  Mota: 0
+  Testua: "Commit-a nik egin nuen. Ziurtagiri bat eman zidaten, eta agindu bat: \xABbabestu esperimentua, edozein preziotan\xBB.\n\nEz nuen iruzkinik idatzi. Ez nekien zer idatzi.\n\nBarkatu, Iruzkieta irakaslea. Zuk arrazoi zenuen."
+  Pista: Agintaritzak agindu zuen 02:43ko commit-a.
+  Ekintza:
+    Banderak:
+    - ikaslea07_egia
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-2AG3-007
+  Saila: "2AG3 \xB7 ikaslea07"
+  Gaia: Azken erregistroa
+  Maila: 2
+  Ahotsa: 

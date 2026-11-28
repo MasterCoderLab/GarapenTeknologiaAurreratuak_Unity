@@ -24,7 +24,7 @@ namespace Eclipse.EditorTresnak
     /// - 06_NpcProba: laborategia (atrezzo propioa) eta biltegia, NPC-ak lanean eta patruilan, munstro bat eta jomuga geldi bat.
     /// Misioetako eszenak eta PF_Etsaia_Proba ez dira ukitzen (misio-demoak desmenbratzerik gabe jarraitzen du).
     /// </summary>
-    public static class NpcTresna
+    public static partial class NpcTresna
     {
         private const string Tresna = "NpcTresna";
         private const string Marka = "ECL_NPCTRESNA";
@@ -40,7 +40,15 @@ namespace Eclipse.EditorTresnak
         private const string TiroSoinua = "Assets/_Eclipse/Audioa/Borroka/SFX_Emp_Tiroa.wav";
 
         /// <summary>Bertsio-markak: geometria edo konfigurazioa aldatzean igo, tresnak berreraiki dezan.</summary>
-        private const string NpcBertsioa = "NpcBertsioa_2";
+        private const string NpcBertsioa = "NpcBertsioa_3";
+
+        /// <summary>A9: zientzialariaren itxura (bi tonu, datu-tableta): zientzialariaren aurrefabrikatua bakarrik berreraikitzen da (soldadua ez).</summary>
+        private const string ZientzialariBertsioa = "ZientzialariBertsioa_1";
+
+        /// <summary>A6: soldaduen fusila ("Sci-Fi AK Rifle gameready", Egor Likhachev, CC BY 4.0), a2_blender/scripts/a6_fusila.py-k egokitua.</summary>
+        private const string FusilKarpeta = DatuKarpeta + "/Fusila";
+        private const string FusilFbx = FusilKarpeta + "/SM_Fusila_Soldadua.fbx";
+        private const string FusilMateriala = FusilKarpeta + "/M_Fusila_Soldadua.mat";
         private const string DesmenBertsioa = "DesmenBertsioa_1";
         internal const float DesmenBizitza = 150f;
 
@@ -48,47 +56,78 @@ namespace Eclipse.EditorTresnak
 
         private static (string, AnimatorConditionMode, float)[] B(string param, bool balioa) => BorrokaTresna.B(param, balioa);
 
-        private static AnimKontrolDef NpcDefinizioa() => new AnimKontrolDef
+        /// <summary>A11.10: egoera geldiaren aldaerak (NpcKontrola-k "Aldaera" parametroan aukeratzen ditu, zientzialarietan): UAL2, CC0.</summary>
+        internal static readonly (int Zenbakia, string Egoera, string Klipa)[] EgonAldaerak =
         {
-            Parametroak = new[]
-            {
-                ("Abiadura", AnimatorControllerParameterType.Float),
-                ("Lanean", AnimatorControllerParameterType.Bool),
-                ("Zaindu", AnimatorControllerParameterType.Bool),
-            },
-            Geruzak = new[]
-            {
-                new AnimGeruzaDef
-                {
-                    Izena = "Oinarria", Lehenetsia = "Mugimendua",
-                    Egoerak = new[]
-                    {
-                        new AnimEgoeraDef
-                        {
-                            Izena = "Mugimendua", Parametroa = "Abiadura", OinIK = true, Kokapena = new Vector3(300f, 0f),
-                            Umeak = new[]
-                            {
-                                new AnimUmeDef { Klipa = "Idle_Loop", Atalasea = 0f },
-                                new AnimUmeDef { Klipa = "Walk_Loop", Atalasea = 0.975f },
-                                new AnimUmeDef { Klipa = "Jog_Fwd_Loop", Atalasea = 5.357f },
-                            },
-                        },
-                        new AnimEgoeraDef { Izena = "Lanean", Klipa = "Idle_Talking_Loop", Kokapena = new Vector3(560f, 0f) },
-                        new AnimEgoeraDef { Izena = "Zaindu", Klipa = "Pistol_Aim_Neutral", Kokapena = new Vector3(560f, 120f) },
-                    },
-                    Trantsizioak = new[]
-                    {
-                        new AnimTrantsizioDef { Nondik = "Mugimendua", Nora = "Lanean", Baldintzak = B("Lanean", true), Iraupena = 0.3f },
-                        new AnimTrantsizioDef { Nondik = "Lanean", Nora = "Mugimendua", Baldintzak = B("Lanean", false), Iraupena = 0.3f },
-                        new AnimTrantsizioDef { Nondik = "Mugimendua", Nora = "Zaindu", Baldintzak = B("Zaindu", true), Iraupena = 0.2f },
-                        new AnimTrantsizioDef { Nondik = "Zaindu", Nora = "Mugimendua", Baldintzak = B("Zaindu", false), Iraupena = 0.3f },
-                    },
-                },
-            },
+            (1, "Egon_Besoak", "Idle_FoldArms_Loop"),
+            (2, "Egon_Irratia", "Idle_TalkingPhone_Loop"),
+            (3, "Egon_Ezetz", "Idle_No_Loop"),
         };
 
+        private static AnimKontrolDef NpcDefinizioa()
+        {
+            var egoerak = new List<AnimEgoeraDef>
+            {
+                new AnimEgoeraDef
+                {
+                    Izena = "Mugimendua", Parametroa = "Abiadura", OinIK = true, Kokapena = new Vector3(300f, 0f),
+                    Umeak = new[]
+                    {
+                        new AnimUmeDef { Klipa = "Idle_Loop", Atalasea = 0f },
+                        new AnimUmeDef { Klipa = "Walk_Loop", Atalasea = 0.975f },
+                        new AnimUmeDef { Klipa = "Jog_Fwd_Loop", Atalasea = 5.357f },
+                    },
+                },
+                // A11.10: lanean = terminala erabili (Interact) eta begiratu txandaka (lehen: hitz egitearen begizta bakarra).
+                new AnimEgoeraDef { Izena = "Lanean", Klipa = "Interact", Abiadura = 0.8f, Kokapena = new Vector3(560f, 0f) },
+                new AnimEgoeraDef { Izena = "Lanean_Begiratu", Klipa = "Idle_Loop", Kokapena = new Vector3(820f, 0f) },
+                // A11.10: elkarrizketan (NpcElkarrizketa-k "HitzEgiten" jartzen du).
+                new AnimEgoeraDef { Izena = "Hitz", Klipa = "Idle_Talking_Loop", Kokapena = new Vector3(560f, -120f) },
+                new AnimEgoeraDef { Izena = "Zaindu", Klipa = "Pistol_Aim_Neutral", Kokapena = new Vector3(560f, 120f) },
+                // A8: zientzialariak hil daitezke (UAL-eko Death01, CC0).
+                new AnimEgoeraDef { Izena = "Hil", Klipa = "Death01", Kokapena = new Vector3(300f, 240f) },
+            };
+            var trantsizioak = new List<AnimTrantsizioDef>
+            {
+                new AnimTrantsizioDef { Nondik = "Mugimendua", Nora = "Lanean", Baldintzak = B("Lanean", true), Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = "Lanean", Nora = "Mugimendua", Baldintzak = B("Lanean", false), Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = "Lanean", Nora = "Lanean_Begiratu", Irteera = 0.95f, Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = "Lanean_Begiratu", Nora = "Lanean", Irteera = 1.4f, Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = "Lanean_Begiratu", Nora = "Mugimendua", Baldintzak = B("Lanean", false), Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = "Mugimendua", Nora = "Zaindu", Baldintzak = B("Zaindu", true), Iraupena = 0.2f },
+                new AnimTrantsizioDef { Nondik = "Zaindu", Nora = "Mugimendua", Baldintzak = B("Zaindu", false), Iraupena = 0.3f },
+                new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Hil", Baldintzak = B("Hilda", true), Iraupena = 0.15f },
+                new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Hitz", Baldintzak = B("HitzEgiten", true), Iraupena = 0.25f },
+                new AnimTrantsizioDef { Nondik = "Hitz", Nora = "Mugimendua", Baldintzak = B("HitzEgiten", false), Iraupena = 0.3f },
+            };
+            for (int i = 0; i < EgonAldaerak.Length; i++)
+            {
+                (int k, string egoera, string klipa) = EgonAldaerak[i];
+                egoerak.Add(new AnimEgoeraDef { Izena = egoera, Klipa = klipa, Kokapena = new Vector3(40f, -120f + i * 120f) });
+                trantsizioak.Add(new AnimTrantsizioDef { Nondik = "Mugimendua", Nora = egoera, Baldintzak = new[] { ("Aldaera", AnimatorConditionMode.Equals, (float)k) }, Iraupena = 0.4f });
+                trantsizioak.Add(new AnimTrantsizioDef { Nondik = egoera, Nora = "Mugimendua", Baldintzak = new[] { ("Aldaera", AnimatorConditionMode.NotEqual, (float)k) }, Iraupena = 0.35f });
+            }
+
+            return new AnimKontrolDef
+            {
+                Parametroak = new[]
+                {
+                    ("Abiadura", AnimatorControllerParameterType.Float),
+                    ("Lanean", AnimatorControllerParameterType.Bool),
+                    ("Zaindu", AnimatorControllerParameterType.Bool),
+                    ("Hilda", AnimatorControllerParameterType.Bool),
+                    ("HitzEgiten", AnimatorControllerParameterType.Bool),
+                    ("Aldaera", AnimatorControllerParameterType.Int),
+                },
+                Geruzak = new[]
+                {
+                    new AnimGeruzaDef { Izena = "Oinarria", Lehenetsia = "Mugimendua", IkPasa = true, Egoerak = egoerak.ToArray(), Trantsizioak = trantsizioak.ToArray() },
+                },
+            };
+        }
+
         /// <summary>Etsaiaren definizioa + "Narrastaka" (bi hankak galduta: makurtuta aurrera).</summary>
-        private static AnimKontrolDef DesmenDefinizioa()
+        internal static AnimKontrolDef DesmenDefinizioa()
         {
             AnimKontrolDef d = BorrokaTresna.EtsaiDefinizioa();
             d.Parametroak = d.Parametroak.Append(("Narrastaka", AnimatorControllerParameterType.Bool)).ToArray();
@@ -122,6 +161,9 @@ namespace Eclipse.EditorTresnak
             }
         }
 
+        /// <summary>Editorea irekita (Pipeline): aurrebista edo aplikatu, proba-eszena berreraiki gabe.</summary>
+        public static string Editorean(bool aplikatu) => Exekutatu(aplikatu, false) ? "ECL_NPCTRESNA_OK" : "ECL_NPCTRESNA_ERROR";
+
         /// <summary>Batchmode: aurrebista; -eclipseAplikatu-rekin, aplikatu; -eclipseEszenaBerria-rekin, 06 proba-eszena berreraiki.</summary>
         public static void BatchNpcTresna()
         {
@@ -150,7 +192,10 @@ namespace Eclipse.EditorTresnak
 
                 var materialak = new Dictionary<string, Material>
                 {
-                    ["zientzialaria"] = BorrokaTresna.LitMateriala("M_Npc_Zientzialaria", new Color(0.85f, 0.87f, 0.9f), 0f, 0.35f, null, aplikatu, aldaketak, DatuKarpeta),
+                    // A8: ia zuria zen (0,85) eta postprozesuarekin erre egiten zen: laborategiko gris urdinxka, distira gutxiagorekin.
+                    // A9: laborategiko jantzia bi tonutan: gorputza gris argia (ez zuri erretua), artikulazioak urdin iluna (siluetak irakurgarri).
+                    ["zientzialaria"] = BorrokaTresna.LitMateriala("M_Npc_Zientzialaria", new Color(0.66f, 0.7f, 0.74f), 0f, 0.35f, null, aplikatu, aldaketak, DatuKarpeta),
+                    ["zientzialaria_juntak"] = BorrokaTresna.LitMateriala("M_Npc_Zientzialaria_Juntak", new Color(0.07f, 0.09f, 0.12f), 0.25f, 0.45f, null, aplikatu, aldaketak, DatuKarpeta),
                     ["soldadua"] = BorrokaTresna.LitMateriala("M_Npc_Soldadua", new Color(0.17f, 0.2f, 0.17f), 0.1f, 0.3f, null, aplikatu, aldaketak, DatuKarpeta),
                     ["plaka"] = BorrokaTresna.LitMateriala("M_Npc_Plaka", new Color(0.09f, 0.1f, 0.11f), 0.75f, 0.5f, null, aplikatu, aldaketak, DatuKarpeta),
                     ["bisera"] = BorrokaTresna.LitMateriala("M_Npc_Bisera", new Color(0.05f, 0.03f, 0.02f), 0f, 0.8f, new Color(1.6f, 0.65f, 0.15f), aplikatu, aldaketak, DatuKarpeta),
@@ -163,7 +208,7 @@ namespace Eclipse.EditorTresnak
                 AnimationClip Klipa(string k) => klipak.TryGetValue(k, out AnimationClip c) ? c : null;
                 if (AnimatorEraikitzailea.Egiaztatu(NpcKontrolagailua, NpcDefinizioa(), Klipa, aplikatu, out AnimatorController npcAc))
                 {
-                    aldaketak.Add($"Animator Controller: {NpcKontrolagailua} (Mugimendua, Lanean, Zaindu)");
+                    aldaketak.Add($"Animator Controller: {NpcKontrolagailua} (Mugimendua, Lanean, Zaindu, Hil)");
                 }
 
                 if (AnimatorEraikitzailea.Egiaztatu(DesmenKontrolagailua, DesmenDefinizioa(), Klipa, aplikatu, out AnimatorController desmenAc))
@@ -171,9 +216,11 @@ namespace Eclipse.EditorTresnak
                     aldaketak.Add($"Animator Controller: {DesmenKontrolagailua} (etsaia + Narrastaka)");
                 }
 
+                GameObject fusila = FusilaPrestatu(aplikatu, aldaketak);
+                SoldaduErrealaPrestatu(aplikatu, aldaketak);
                 foreach (NpcRola rola in new[] { NpcRola.Zientzialaria, NpcRola.Soldadua })
                 {
-                    NpcAurrefabrikatua(rola, npcAc, materialak, soinua, aplikatu, aldaketak, egiaztapenak);
+                    NpcAurrefabrikatua(rola, npcAc, materialak, soinua, fusila, aplikatu, aldaketak, egiaztapenak);
                 }
 
                 DesmenAurrefabrikatua(desmenAc, aplikatu, aldaketak, egiaztapenak);
@@ -200,7 +247,7 @@ namespace Eclipse.EditorTresnak
 
         // ---------- NPC-ak ----------
 
-        private static List<string> NpcEzberdintasunak(GameObject p, NpcRola rola, AnimatorController ac)
+        internal static List<string> NpcEzberdintasunak(GameObject p, NpcRola rola, AnimatorController ac)
         {
             var l = new List<string>();
             if (p == null)
@@ -214,11 +261,12 @@ namespace Eclipse.EditorTresnak
             Animator an = p.GetComponentInChildren<Animator>();
             if (an == null || an.runtimeAnimatorController != ac) l.Add("Animator");
             if (p.transform.Find(NpcBertsioa) == null) l.Add(NpcBertsioa);
+            if (rola == NpcRola.Zientzialaria && p.transform.Find(ZientzialariBertsioa) == null) l.Add(ZientzialariBertsioa);
             return l;
         }
 
         /// <summary>Primitibo bat (kolisiorik gabe) mundu-koordenatuetan kokatuta eta hezur bati lotuta.</summary>
-        private static Transform Pieza(string izena, PrimitiveType mota, Transform gurasoa, Vector3 lekua, Vector3 tamaina, Material m, bool lokala = false)
+        internal static Transform Pieza(string izena, PrimitiveType mota, Transform gurasoa, Vector3 lekua, Vector3 tamaina, Material m, bool lokala = false)
         {
             GameObject o = GameObject.CreatePrimitive(mota);
             o.name = izena;
@@ -241,9 +289,66 @@ namespace Eclipse.EditorTresnak
             return o.transform;
         }
 
-        private static void NpcAurrefabrikatua(NpcRola rola, AnimatorController ac, Dictionary<string, Material> mat, AudioClip soinua, bool aplikatu,
+        /// <summary>Fusilaren testurak, URP materiala eta FBX-aren inportazioa (EmpPistolaV2Tresna-ren laguntzaileekin). Null: ez dago (primitiboak).</summary>
+        private static GameObject FusilaPrestatu(bool aplikatu, List<string> aldaketak)
+        {
+            if (!File.Exists(FusilFbx))
+            {
+                return null;
+            }
+
+            string T(string mota) => $"{FusilKarpeta}/T_Fusila_{mota}.png";
+            EmpPistolaV2Tresna.TesturaInportatu(T("BaseColor"), false, true, aplikatu, aldaketak);
+            EmpPistolaV2Tresna.TesturaInportatu(T("Normal"), true, false, aplikatu, aldaketak);
+            EmpPistolaV2Tresna.TesturaInportatu(T("MetallicSmoothness"), false, false, aplikatu, aldaketak);
+            Texture2D Tx(string mota) => AssetDatabase.LoadAssetAtPath<Texture2D>(T(mota));
+            Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(FusilMateriala);
+            bool zuzena = m != null && m.shader == lit && m.GetTexture("_BaseMap") == Tx("BaseColor") && m.GetTexture("_BumpMap") == Tx("Normal")
+                          && m.GetTexture("_MetallicGlossMap") == Tx("MetallicSmoothness");
+            if (!zuzena)
+            {
+                aldaketak.Add($"Materiala {(m == null ? "berria" : "eguneratua")}: {FusilMateriala}");
+                if (aplikatu)
+                {
+                    bool berria = m == null;
+                    m ??= new Material(lit) { name = "M_Fusila_Soldadua" };
+                    m.shader = lit;
+                    m.SetColor("_BaseColor", Color.white);
+                    m.SetTexture("_BaseMap", Tx("BaseColor"));
+                    m.SetTexture("_BumpMap", Tx("Normal"));
+                    m.EnableKeyword("_NORMALMAP");
+                    m.SetTexture("_MetallicGlossMap", Tx("MetallicSmoothness"));
+                    m.SetFloat("_Smoothness", 1f);
+                    m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                    if (berria)
+                    {
+                        AssetDatabase.CreateAsset(m, FusilMateriala);
+                    }
+                    else
+                    {
+                        EditorUtility.SetDirty(m);
+                    }
+                }
+            }
+
+            if (m != null)
+            {
+                EmpPistolaV2Tresna.ModeloaKonfiguratu(FusilFbx, new Dictionary<string, Material> { ["material"] = m }, aplikatu, aldaketak);
+            }
+
+            return AssetDatabase.LoadAssetAtPath<GameObject>(FusilFbx);
+        }
+
+        private static void NpcAurrefabrikatua(NpcRola rola, AnimatorController ac, Dictionary<string, Material> mat, AudioClip soinua, GameObject fusilEredua, bool aplikatu,
             List<string> aldaketak, List<string> egiaztapenak)
         {
+            if (rola == NpcRola.Soldadua && _soldaduAc != null)
+            {
+                SoldaduErrealaAurrefabrikatua(mat, soinua, aplikatu, aldaketak, egiaztapenak);
+                return;
+            }
+
             string bidea = Aurrefab(rola);
             var dagoena = AssetDatabase.LoadAssetAtPath<GameObject>(bidea);
             List<string> ezberdinak = NpcEzberdintasunak(dagoena, rola, ac);
@@ -296,7 +401,10 @@ namespace Eclipse.EditorTresnak
                 Material gorputza = rola == NpcRola.Zientzialaria ? mat["zientzialaria"] : mat["soldadua"];
                 foreach (SkinnedMeshRenderer r in eredua.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
-                    r.sharedMaterials = Enumerable.Repeat(gorputza, r.sharedMaterials.Length).ToArray();
+                    // A9: zientzialaria: UAL-en bi azpimallak (M_Main gorputza, M_Joints artikulazioak) bi tonutan.
+                    r.sharedMaterials = rola == NpcRola.Zientzialaria && r.sharedMaterials.Length == 2
+                        ? new[] { gorputza, mat["zientzialaria_juntak"] }
+                        : Enumerable.Repeat(gorputza, r.sharedMaterials.Length).ToArray();
                 }
 
                 Transform Hezurra(HumanBodyBones h) => an.GetBoneTransform(h) ?? throw new InvalidOperationException($"Hezurra falta da: {h}");
@@ -312,6 +420,12 @@ namespace Eclipse.EditorTresnak
                     // Datu-betaurrekoak (zian distiratsuak) eta identifikazio-txartela: siluetaz soldaduetatik bereizteko.
                     Pieza("Betaurrekoak", PrimitiveType.Cube, burua, burua.position + Vector3.up * 0.075f + aurrera * 0.115f, new Vector3(0.17f, 0.04f, 0.025f), mat["pantaila"]);
                     Pieza("Txartela", PrimitiveType.Cube, bularra, bularra.position + aurrera * 0.13f + Vector3.right * 0.08f, new Vector3(0.06f, 0.08f, 0.01f), mat["pantaila"]);
+                    // A9: datu-tableta ezkerreko eskuan (gorputz iluna eta pantaila ziana): ikertzaile gisa irakurtzeko.
+                    Transform ezkerEskua = Hezurra(HumanBodyBones.LeftHand);
+                    Vector3 eskuBehera = ezkerEskua.position + Vector3.down * 0.04f;
+                    Pieza("Tableta", PrimitiveType.Cube, ezkerEskua, eskuBehera, new Vector3(0.2f, 0.015f, 0.15f), mat["plaka"]);
+                    Pieza("Tableta_Pantaila", PrimitiveType.Cube, ezkerEskua, eskuBehera + Vector3.down * 0.009f, new Vector3(0.17f, 0.004f, 0.12f), mat["pantaila"]);
+                    new GameObject(ZientzialariBertsioa).transform.SetParent(erroa.transform, false);
                 }
                 else
                 {
@@ -326,14 +440,38 @@ namespace Eclipse.EditorTresnak
                     fusila.transform.SetPositionAndRotation(eskua.position, Quaternion.LookRotation(aurrera));
                     fusila.transform.SetParent(eskua, true);
                     arma = fusila.transform;
-                    Pieza("Gorputza", PrimitiveType.Cube, arma, new Vector3(0f, 0.02f, 0.14f), new Vector3(0.06f, 0.1f, 0.56f), mat["plaka"], lokala: true);
-                    Pieza("Kargadorea", PrimitiveType.Cube, arma, new Vector3(0f, -0.08f, 0.12f), new Vector3(0.04f, 0.13f, 0.07f), mat["plaka"], lokala: true);
-                    Transform kanoiHodia = Pieza("KanoiHodia", PrimitiveType.Cylinder, arma, new Vector3(0f, 0.03f, 0.5f), new Vector3(0.025f, 0.09f, 0.025f), mat["plaka"], lokala: true);
-                    kanoiHodia.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    Pieza("Argia", PrimitiveType.Cube, arma, new Vector3(0f, 0.075f, 0.1f), new Vector3(0.02f, 0.012f, 0.18f), mat["bisera"], lokala: true);
                     kanoia = new GameObject("Kanoia").transform;
                     kanoia.SetParent(arma, false);
-                    kanoia.localPosition = new Vector3(0f, 0.03f, 0.6f);
+                    if (fusilEredua != null)
+                    {
+                        // A6: fusil erreala (CC BY), jatorria heldulekuan; muturra eta ezkerreko eskuaren euskarria FBX-ko hutsuneetatik.
+                        var eredu = (GameObject)PrefabUtility.InstantiatePrefab(fusilEredua, aurrebista);
+                        eredu.name = "Fusil_Eredua";
+                        eredu.transform.SetParent(arma, false);
+                        eredu.transform.localPosition = Vector3.zero;
+                        eredu.transform.localRotation = Quaternion.identity;
+                        foreach (Transform tt in eredu.GetComponentsInChildren<Transform>(true))
+                        {
+                            tt.gameObject.layer = 2;
+                        }
+
+                        Transform muturra = eredu.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "Muturra");
+                        Transform euskarria = eredu.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "EskuEzkerra");
+                        kanoia.position = muturra != null ? muturra.position : arma.TransformPoint(new Vector3(0f, 0.1f, 0.6f));
+                        if (euskarria != null)
+                        {
+                            an.gameObject.AddComponent<NpcEskuIK>().Konfiguratu(euskarria, 1f);
+                        }
+                    }
+                    else
+                    {
+                        Pieza("Gorputza", PrimitiveType.Cube, arma, new Vector3(0f, 0.02f, 0.14f), new Vector3(0.06f, 0.1f, 0.56f), mat["plaka"], lokala: true);
+                        Pieza("Kargadorea", PrimitiveType.Cube, arma, new Vector3(0f, -0.08f, 0.12f), new Vector3(0.04f, 0.13f, 0.07f), mat["plaka"], lokala: true);
+                        Transform kanoiHodia = Pieza("KanoiHodia", PrimitiveType.Cylinder, arma, new Vector3(0f, 0.03f, 0.5f), new Vector3(0.025f, 0.09f, 0.025f), mat["plaka"], lokala: true);
+                        kanoiHodia.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        Pieza("Argia", PrimitiveType.Cube, arma, new Vector3(0f, 0.075f, 0.1f), new Vector3(0.02f, 0.012f, 0.18f), mat["bisera"], lokala: true);
+                        kanoia.localPosition = new Vector3(0f, 0.03f, 0.6f);
+                    }
 
                     var izpiObj = new GameObject("TiroIzpia") { layer = 2 };
                     izpiObj.transform.SetParent(erroa.transform, false);
