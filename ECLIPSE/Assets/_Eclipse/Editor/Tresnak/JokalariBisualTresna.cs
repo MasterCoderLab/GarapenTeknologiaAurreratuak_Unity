@@ -90,6 +90,8 @@ namespace Eclipse.EditorTresnak
                 ("Tiro", AnimatorControllerParameterType.Trigger),
                 ("Birkarga", AnimatorControllerParameterType.Trigger),
                 ("Kaltea", AnimatorControllerParameterType.Trigger),
+                // A12: jokalariaren heriotza (JokalariBizitza): UAL1 Death01, berpiztean Zutik-era.
+                ("Hilda", AnimatorControllerParameterType.Bool),
             },
             Geruzak = new[]
             {
@@ -120,6 +122,7 @@ namespace Eclipse.EditorTresnak
                             },
                         },
                         new AnimEgoeraDef { Izena = "Airean", Klipa = "Jump_Loop", Kokapena = new Vector3(560f, 60f) },
+                        new AnimEgoeraDef { Izena = "Hilda", Klipa = "Death01", Kokapena = new Vector3(560f, 200f) },
                     },
                     Trantsizioak = new[]
                     {
@@ -129,6 +132,8 @@ namespace Eclipse.EditorTresnak
                         new AnimTrantsizioDef { Nondik = "Makurtuta", Nora = "Airean", Baldintzak = B("Airean", true) },
                         new AnimTrantsizioDef { Nondik = "Airean", Nora = "Zutik", Baldintzak = B("Airean", false, "Makurtuta", false) },
                         new AnimTrantsizioDef { Nondik = "Airean", Nora = "Makurtuta", Baldintzak = B("Airean", false, "Makurtuta", true) },
+                        new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Hilda", Baldintzak = B("Hilda", true), Iraupena = 0.12f },
+                        new AnimTrantsizioDef { Nondik = "Hilda", Nora = "Zutik", Baldintzak = B("Hilda", false), Iraupena = 0.2f },
                     },
                 },
                 new AnimGeruzaDef

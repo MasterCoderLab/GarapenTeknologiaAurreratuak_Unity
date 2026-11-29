@@ -34,6 +34,8 @@ namespace Eclipse.Borroka
         private Image _bizitzaBarra;
         private Image _bizitzaArrastoa;
         private Image _distira;
+        private Image _paradaDistira;
+        private float _paradaAlfa;
         private Text _mezua;
         private Text _heriotza;
         private Text _puntuak;
@@ -55,6 +57,9 @@ namespace Eclipse.Borroka
         private Color _markaKolorea = Color.white;
         private float _zabalera = 10f;
         private static BorrokaHud _azkena;
+
+        /// <summary>A12.9: azken HUD-a (nagusiaren barrarako).</summary>
+        public static BorrokaHud Azkena => _azkena;
 
         public Canvas Oihala => _oihala;
 
@@ -111,6 +116,14 @@ namespace Eclipse.Borroka
             _heriotzaAlfa = erakutsi ? 1f : 0f;
             if (!erakutsi)
             {
+                // A12: berpiztean mezua berehala kendu (desagertze motelak bizirik zegoela "HIL ZARA" erakusten zuen).
+                if (_heriotza != null)
+                {
+                    Color h0 = _heriotza.color;
+                    h0.a = 0f;
+                    _heriotza.color = h0;
+                }
+
                 // Berpiztean ez da kalte-geruzarik geratzen.
                 _distiraAlfa = 0f;
                 _kritikoaDa = false;
@@ -153,6 +166,10 @@ namespace Eclipse.Borroka
 
             // A8: kalte-distira ertzetan bakarrik (bineta): erdigunea garden, etsaiak eta erretikula beti ikusgai.
             _distira = Irudia("Distira", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.75f, 0.02f, 0.02f, 0f));
+            // A12.1: parada zehatzaren distira (ziana, oso laburra), kalte-distiraren bineta beraz.
+            _paradaDistira = Irudia("ParadaDistira", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.55f, 0.95f, 1f, 0f));
+            _paradaDistira.sprite = _distira.sprite;
+            _paradaDistira.raycastTarget = false;
             _distira.sprite = BinetaSprite();
 
             // Erretikula: marra meheak eta puntua, ertz ilunarekin (hondo argian eta ilunean ikusten da).
@@ -480,6 +497,94 @@ namespace Eclipse.Borroka
             _markaKolorea = hilda ? new Color(1f, 0.25f, 0.2f) : Color.white;
         }
 
+        // ---------- A12.9: nagusiaren barra (goian erdian, nagusia borrokan dagoenean bakarrik) ----------
+        private GameObject _nagusia;
+        private Image _nagusiBetea;
+        private Image _nagusiArrastoa;
+        private Text _nagusiIzena;
+        private float _nagusiArrastoBalioa = 1f;
+
+        /// <summary>A12.9: nagusiaren barra (izena, bizitza 0..1, fasea 1..3). Lehen deian eraikitzen da.</summary>
+        public void NagusiBarra(string izena, float ehunekoa, int fasea, bool ikusgai)
+        {
+            if (_nagusia == null)
+            {
+                if (!ikusgai)
+                {
+                    return;
+                }
+
+                _nagusia = new GameObject("NagusiBarra", typeof(RectTransform));
+                _nagusia.transform.SetParent(transform, false);
+                var r = (RectTransform)_nagusia.transform;
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 1f);
+                r.pivot = new Vector2(0.5f, 1f);
+                r.anchoredPosition = new Vector2(0f, -54f);
+                r.sizeDelta = new Vector2(760f, 64f);
+                Vector2 e = new Vector2(0.5f, 0.5f);
+                Irudia("Beloa", _nagusia.transform, e, e, new Vector2(0f, -6f), new Vector2(760f, 58f), Belo, e);
+                Irudia("Atzea", _nagusia.transform, e, e, new Vector2(0f, -16f), new Vector2(700f, 12f), new Color(0.08f, 0.02f, 0.03f, 0.85f), e);
+                _nagusiArrastoa = Irudia("Arrastoa", _nagusia.transform, e, e, new Vector2(0f, -16f), new Vector2(700f, 12f), new Color(1f, 0.85f, 0.8f, 0.7f), e);
+                Betegarria(_nagusiArrastoa);
+                _nagusiBetea = Irudia("Betea", _nagusia.transform, e, e, new Vector2(0f, -16f), new Vector2(700f, 12f), new Color(0.82f, 0.12f, 0.16f, 1f), e);
+                Betegarria(_nagusiBetea);
+                foreach (float f in new[] { 1f / 3f, 2f / 3f })
+                {
+                    Irudia("Fasea", _nagusia.transform, e, e, new Vector2(-350f + 700f * f, -16f), new Vector2(2f, 16f), new Color(0.02f, 0.02f, 0.03f, 0.95f), e);
+                }
+
+                var t = new GameObject("Izena", typeof(RectTransform));
+                t.transform.SetParent(_nagusia.transform, false);
+                var tr = (RectTransform)t.transform;
+                tr.anchorMin = tr.anchorMax = e;
+                tr.pivot = e;
+                tr.anchoredPosition = new Vector2(0f, 8f);
+                tr.sizeDelta = new Vector2(700f, 26f);
+                _nagusiIzena = t.AddComponent<Text>();
+                _nagusiIzena.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                _nagusiIzena.fontSize = 20;
+                _nagusiIzena.fontStyle = FontStyle.Bold;
+                _nagusiIzena.alignment = TextAnchor.MiddleCenter;
+                _nagusiIzena.color = new Color(1f, 0.55f, 0.5f, 0.95f);
+                _nagusiIzena.raycastTarget = false;
+                Itzala(_nagusiIzena);
+            }
+
+            _nagusia.SetActive(ikusgai);
+            if (!ikusgai)
+            {
+                return;
+            }
+
+            _nagusiBetea.fillAmount = Mathf.Clamp01(ehunekoa);
+            _nagusiArrastoBalioa = Mathf.Max(Mathf.Clamp01(ehunekoa), Mathf.MoveTowards(_nagusiArrastoBalioa, ehunekoa, Time.deltaTime * 0.25f));
+            _nagusiArrastoa.fillAmount = _nagusiArrastoBalioa;
+            _nagusiIzena.text = $"{izena}  ·  {new string('I', Mathf.Clamp(fasea, 1, 3))}";
+        }
+
+        /// <summary>Nagusiaren barra ikusgai dagoen (probetarako).</summary>
+        public bool NagusiBarraIkusgai => _nagusia != null && _nagusia.activeSelf;
+
+        public float NagusiBetetzea => _nagusiBetea != null ? _nagusiBetea.fillAmount : 0f;
+
+        /// <summary>A12.1: parada zehatza: distira zian laburra (kalte-distiratik bereizia).</summary>
+        public void ParadaDistira() => _paradaAlfa = 1f;
+
+        /// <summary>A12.1: katanaren goarda (eraso-panelean): egonkortasun-barra eta egoeraren testua.</summary>
+        public void KatanaDefentsa(KatanaDefentsaLogika d, bool kontra)
+        {
+            if (d == null || _erreserbaBarra == null)
+            {
+                return;
+            }
+
+            bool apurtuta = d.Egoera == DefentsaEgoera.Apurtuta;
+            _erreserbaBarra.fillAmount = d.EgonkortasunEhunekoa;
+            _erreserbaBarra.color = apurtuta ? Gorria : d.EgonkortasunEhunekoa < 0.35f ? Anbarra : Ziana;
+            _birkarga.text = kontra ? "KONTRAERASOA!" : apurtuta ? "GOARDA HAUTSITA" : d.Blokeatzen ? "BLOKEATZEN" : "EZK: ERASO · ESK: BLOKEATU";
+            _birkarga.color = kontra ? Color.white : apurtuta ? Gorria : Anbarra;
+        }
+
         /// <summary>Kaltea jasotzean: pantaila gorri distira laburra.</summary>
         public void Distira(float indarra)
         {
@@ -494,6 +599,13 @@ namespace Eclipse.Borroka
             float taupada = _kritikoaDa ? 0.22f + 0.12f * Mathf.Sin(Time.time * 5f) : 0f;
             k.a = Mathf.Max(_distiraAlfa * 0.6f, taupada);
             _distira.color = k;
+            if (_paradaDistira != null)
+            {
+                _paradaAlfa = Mathf.MoveTowards(_paradaAlfa, 0f, Time.unscaledDeltaTime * 4f);
+                Color p0 = _paradaDistira.color;
+                p0.a = _paradaAlfa * 0.55f;
+                _paradaDistira.color = p0;
+            }
             _arrastoItxaron -= Time.deltaTime;
             _arrastoa = _arrastoItxaron > 0f ? Mathf.Max(_arrastoa, _azkenBizitza) : Mathf.MoveTowards(_arrastoa, _azkenBizitza, Time.deltaTime * 0.6f);
             if (_bizitzaArrastoa != null)

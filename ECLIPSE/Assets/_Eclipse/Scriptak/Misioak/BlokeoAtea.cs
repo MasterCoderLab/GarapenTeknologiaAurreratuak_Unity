@@ -11,6 +11,12 @@ namespace Eclipse.Misioak
 
         public int Fasea => _fasea;
 
+        /// <summary>A12.9: baldintza gehigarria (adib. Esperimentua 004 bizirik): true den bitartean ez da irekitzen, fasea iritsi arren.</summary>
+        public bool Eutsi { get; set; }
+
+        /// <summary>A12.9: baldintza gehigarria kendu ondoren (nagusia garaituta): fasea berriz egiaztatu.</summary>
+        public void Berrebaluatu() => HelburuaAldatuta(null);
+
         private void OnEnable()
         {
             GameEvents.HelburuaBeteta += HelburuaAldatuta;
@@ -23,7 +29,7 @@ namespace Eclipse.Misioak
 
         private void HelburuaAldatuta(string id)
         {
-            if (_kudeatzailea != null && _kudeatzailea.Logika != null && _kudeatzailea.Logika.UnekoFasea >= _fasea)
+            if (!Eutsi && _kudeatzailea != null && _kudeatzailea.Logika != null && _kudeatzailea.Logika.UnekoFasea >= _fasea)
             {
                 Debug.Log($"ECL_MISIOA_ATEA_IREKITA {name}");
                 ItzaltzeSoinua();

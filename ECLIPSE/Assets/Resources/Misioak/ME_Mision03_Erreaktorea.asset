@@ -16,6 +16,6 @@ MonoBehaviour:
   _atrezzoAktibo: 1
   _borrokaAktibo: 1
   _etsaiKopurua: -1
-  _etsaiAurrefab: Borroka/PF_Munstroa_Creep;Borroka/PF_Munstroa_Creep_Azkarra;Borroka/PF_Munstroa_Creep_Bortitza
+  _etsaiAurrefab: Borroka/PF_Munstroa_Creep;Borroka/PF_Etsaia_Azkarra_Aurreratua;Borroka/PF_Munstroa_Creep_Azkarra;Borroka/PF_Etsaia_SoldaduUstela;Borroka/PF_Munstroa_Creep_Bortitza
   _npcak: []
   _amaieraEszena: 07_AmaieraZinematika

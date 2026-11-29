@@ -16,7 +16,7 @@ MonoBehaviour:
   _atrezzoAktibo: 1
   _borrokaAktibo: 1
   _etsaiKopurua: 2
-  _etsaiAurrefab: Borroka/PF_Munstroa_Creep
+  _etsaiAurrefab: Borroka/PF_Etsaia_Infektatua
   _npcak:
   - Rola: 0
     Lekua: {x: 62.48639, y: 0.049999997, z: 2.5005922}

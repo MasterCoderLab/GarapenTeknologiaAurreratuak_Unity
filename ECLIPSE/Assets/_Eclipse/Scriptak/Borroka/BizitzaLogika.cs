@@ -98,5 +98,12 @@ namespace Eclipse.Borroka
             Unekoa = Gehienez;
             _ukiezinAmaiera = float.NegativeInfinity;
         }
+
+        /// <summary>A12: berpiztu eta <paramref name="babesa"/> segundoz ukiezin (berpizte-lekuan berriz hiltzea saihesteko).</summary>
+        public void Berrezarri(float orain, float babesa)
+        {
+            Unekoa = Gehienez;
+            _ukiezinAmaiera = orain + Math.Max(0f, babesa);
+        }
     }
 }

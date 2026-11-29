@@ -96,6 +96,8 @@ namespace Eclipse.Borroka
 
                 GameObject etsaia = Instantiate(aurrefab, lekua, marka.transform.rotation);
                 etsaia.name = $"{aurrefab.name}_{++zenbakia:00}";
+                // A12.12: pertsonaia-argien geruza (Creep-ak barne; itxura aldatzen dutenak NpcItxura-k ere markatzen ditu).
+                Efektuak.PertsonaiArgiak.Markatu(etsaia);
                 _sortuak.Add(etsaia.GetComponent<Etsaia>());
             }
 

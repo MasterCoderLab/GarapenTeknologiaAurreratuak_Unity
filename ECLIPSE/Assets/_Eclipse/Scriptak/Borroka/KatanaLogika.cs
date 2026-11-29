@@ -80,6 +80,15 @@ namespace Eclipse.Borroka
 
         public static readonly ErasoDef Astuna = new ErasoDef("Astuna", 0.15f, 0.19f, 0.50f, 50f, 2.5f, 160f, 1.10f);
 
+        /// <summary>
+        /// A12.1: kontraerasoa (parada baten ondoren bakarrik): UAL2 Sword_Heavy_Combo-ren goranzko tajua (n 0,19–0,36, abiadura 1,3):
+        /// prestatze laburra, irismen eta kalte handiagoak. Helburua beti txunditzen du (JokalariKatana).
+        /// </summary>
+        public static readonly ErasoDef Kontra = new ErasoDef("Kontra", 0.2f, 0.14f, 0.36f, 75f, 2.4f, 160f, 0.7f);
+
+        /// <summary>Kontraerasoaren urrats-zenbakia.</summary>
+        public const int KontraUrratsa = 4;
+
         /// <summary>Eutsi denbora hau (s): ukitua ez da, karga da.</summary>
         public const float KargaAtalasea = 0.3f;
 
@@ -109,10 +118,45 @@ namespace Eclipse.Borroka
         public int ErasoZenbakia { get; private set; }
 
         /// <summary>Uneko erasoaren definizioa (erasorik ez badago, lehen arina).</summary>
-        public ErasoDef UnekoErasoa => Urratsa == 3 ? Astuna : Arinak[Mathf.Clamp(Urratsa, 0, Arinak.Length - 1)];
+        public ErasoDef UnekoErasoa => Urratsa == 3 ? Astuna : Urratsa == KontraUrratsa ? Kontra : Arinak[Mathf.Clamp(Urratsa, 0, Arinak.Length - 1)];
 
         /// <summary>Uneko erasoaren kaltea (astunean, karga barne).</summary>
         public float UnekoKaltea => Urratsa == 3 ? Astuna.Kaltea + Karga * KargaKalteGehigarria : UnekoErasoa.Kaltea;
+
+        /// <summary>A12.1: blokeoa hasi daiteke (prest, kargatzen edo eraso baten berreskuratzean).</summary>
+        public bool BlokeatuDaiteke => Egoera == KatanaEgoera.Prest || Egoera == KatanaEgoera.Kargatzen
+                                       || (Egoera == KatanaEgoera.Erasotzen && Fasea == ErasoFasea.Berreskuratzea);
+
+        /// <summary>A12.1: blokeoak karga edo berreskuratzea eteten ditu (prest-era). False: ezin da orain (prestatzea edo fase aktiboa).</summary>
+        public bool Eten(float t)
+        {
+            if (Egoera == KatanaEgoera.Prest)
+            {
+                return true;
+            }
+
+            if (!BlokeatuDaiteke)
+            {
+                return false;
+            }
+
+            Garbitu();
+            EgoeraAldatu(KatanaEgoera.Prest, t);
+            return true;
+        }
+
+        /// <summary>A12.1: kontraerasoa abiatu (parada ondoren; JokalariKatana-k egiaztatzen du leihoa). Prest dagoenean bakarrik.</summary>
+        public bool KontraerasoaAbiatu(float t)
+        {
+            if (Egoera != KatanaEgoera.Prest)
+            {
+                return false;
+            }
+
+            Garbitu();
+            ErasoaAbiatu(KontraUrratsa, t);
+            return true;
+        }
 
         /// <summary>Mugimendu-abiaduraren biderkatzailea (kontrolatzaileak aplikatzen du).</summary>
         public float MugimenduBiderkatzailea => Egoera switch

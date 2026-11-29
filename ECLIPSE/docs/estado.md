@@ -4,7 +4,74 @@
 
 ## Ahora
 
-- **Fase (28/11/2026, noche):** A11.12 terminado: voces en euskera con Piper (HiTZ/Aholab) en narración y diálogos, opción AHOTSAK (A/B) y cierre completo tras M3. Con QA aislado y **sin commit**. Detalle en la sección A11.12, al final.
+- **A12.12 (29/11/2026): infectados avanzados e iluminación de personajes.** Hecho con QA aislado y **sin commit**. El Mutant de Mixamo sigue pendiente: Mixamo continúa sin sesión.
+  - **Infectados avanzados** (variante `Aurreratua` del mismo personal: `Medical_Male_02` y `Medical_Male_04` de la familia Infektatua; `Medical_Female_03` de Azkarra). Los recientes no cambian.
+    - Malla deformada y asimétrica, con bultos de hasta ~5 cm: tumor en el trapecio, brazo hinchado, cresta en la columna; los brazos opuestos, más delgados.
+    - Ropa desgarrada con carne expuesta, piel necrótica, biomasa, goteos de sangre, venas cian del experimento y mapas propios de brillo y relieve.
+    - Piezas propias de Blender colgadas de los huesos: tumor, espolones, implante de columna, puertos de cuello y pecho, garras.
+    - Postura asimétrica y movimientos anómalos (`MunstroJarrera`): cabeza ladeada, hombro desigual, brazo colgante que se suelta al atacar, temblores, tirones de cabeza, tics de brazo y cojera.
+    - Mismos perfiles de combate, vida, zonas de daño y animaciones; voz algo más grave.
+    - **Reparto:** M1 sin cambios (recientes); M2: 2 de 5 marcadores avanzados (mismas cantidades por familia); M3: el rápido es avanzado; los esbirros del jefe en la fase 2, avanzados.
+    - Herramientas: `RocketboxTresna` (más `RocketboxTresna.Aurreratua.cs`), `EtsaiFamiliaTresna` y `MisioEtsaiakTresna`, todas idempotentes.
+  - **Iluminación** (medida con números en M1–M3, sin capturas del kit):
+    - **Antes:** las caras solo se veían con la linterna (0,6–0,8, planas y casi quemadas; sin ella, 0,02–0,2) y los infectados a 3 m tenían el cuerpo en 0,03–0,07.
+    - **Solución, solo para personajes:** capa de render propia (`PertsonaiArgiak`); en URP la máscara de luz se fija en `UniversalAdditionalLightData.renderingLayers`, porque con `Light.renderingLayerMask` solo no restringía.
+      - Relleno de cámara.
+      - Relleno frontal y contorno trasero para los 4 personajes más cercanos (hasta 14 m).
+      - Luz de conversación a ~18° con la linterna atenuada al 35 % y el retrato con el posprocesado del juego.
+      - Lámpara diegética en los aliados (los enemigos no la llevan).
+    - **Después:** caras en conversación 0,57–0,72 con linterna y 0,31–0,46 sin ella; cuerpos de los infectados 0,054–0,134; el entorno igual o más oscuro (suelo 0,0008, frente a 0,0011 con el relleno antiguo).
+    - **Descartado por medición:** luz de contorno direccional (URP la hace luz principal e iluminaba el suelo).
+  - **Comprobado:**
+    - EditMode 196/198 (2 inconclusos, solo batch; 11 tests nuevos);
+    - prefabs idempotentes (0 cambios en la segunda pasada);
+    - avanzados en Play: 0 materiales nulos, 10 zonas en huesos, perfiles iguales;
+    - profesor y jefe correctos;
+    - consola con 0 errores;
+    - M1–M3 y la partida real sin cambios.
+  - **Incidencia:** una recompilación con Play activo generó `NullReferenceException` espurias; se limpió la consola, la sesión nueva no da errores y la partida real no cambió.
+  - **Pendiente:**
+    - Mutant (A/B del jefe);
+    - revisión de Ion en las misiones (kit y soldados de la Asset Store: no capturados);
+    - HypJo sigue oscuro de espaldas: su armadura es casi toda metálica.
+  - Detalle en `~/ECLIPSE_babeskopia/a12_20261128/a12_12/A12_12_AURRERAPENA.md`; ruta de revisión: `docs/qa/A12_berrikuspena.md` (P–S).
+- **A12.11 (29/11/2026): corrección visual de los personajes Rocketbox.** Hecho con QA aislado y **sin commit**:
+  - **Diagnóstico** (FBX y TGA originales en Blender frente a Unity): los originales están bien; los defectos venían de nuestra conversión:
+    - pelo con brillo y reflejos de entorno (aspecto metálico);
+    - tarjetas de pelo con la cara hacia dentro y la normal hacia fuera (rayas negras);
+    - recorte alfa sin cobertura (pestañas pixeladas);
+    - visera de malla recortada (panel negro);
+    - normal map de cabeza de `Medical_Male_02` con el verde invertido de origen.
+    La asignación de submallas era correcta (triángulos por ranura idénticos en Blender y Unity).
+  - **Herramienta corregida** (`RocketboxTresna`, lógica en `RocketboxLogika`, 6 tests):
+    - material propio por tipo de pieza: piel y ropa; pelo en dos pasadas; gafas y visera transparentes;
+    - malla derivada con normales del pelo hacia fuera y doble cara en gafas y visera;
+    - detección del normal map DirectX;
+    - cobertura de mips en las texturas alfa;
+    - validación de materiales de URP.
+    Idempotente (segunda pasada: 0 cambios).
+  - **Vestuario por puesto:**
+    - científicos con bata;
+    - ingenieros en grafito técnico (Arana, `Business_Female_02`);
+    - mantenimiento con uniforme industrial «ECLIPSE · MANTENTZEA» (técnicos y `Construction_Male_01`, con visera transparente);
+    - profesor con abrigo propio y sin estetoscopio;
+    - infectados como versión deteriorada de cada puesto, incluido el nuevo `Construction_Male_01_Infektatua`.
+  - **Comprobado:**
+    - galerías de 7 vistas antes/después en `~/ECLIPSE_babeskopia/a12_20261128/a12_11/kapturak/alderaketa_*.png`;
+    - EditMode 185/187 (2 inconclusos, solo batch);
+    - M1 en Play con QA: NPC y infectados sin materiales nulos y transformación del profesor correcta;
+    - consola con 0 errores; M1–M3 y la partida real sin cambios.
+  - **Pendiente:** el Mutant de Mixamo como jefe alternativo, que espera a que Ion inicie sesión en Mixamo.
+  Detalle en `~/ECLIPSE_babeskopia/a12_20261128/a12_11/A12_11_AURRERAPENA.md`.
+- **Fase (29/11/2026): A12 terminado** (combate, personajes, enemigos, efectos, aliados y jefe final). Punto de recuperación: `7dd6c271` / tag `eclipse-a11.12`. Todo con QA aislado y **sin commit**:
+  - **A12.1:** katana con bloqueo, parada, contraataque y guardia que se rompe.
+  - **A12.2:** científicos humanos (Rocketbox, MIT).
+  - **A12.3–A12.6:** infectados, infectado rápido, soldado corrompido, reacciones, cadáveres y distribución por misión.
+  - **A12.8:** soldados aliados en M2 y M3.
+  - **A12.9:** jefe final «ESPERIMENTUA 004» en M3, antes de la nave.
+  - **A12.10:** partida completa menú → M1 → M2 → M3 → jefe → huida → cinemática → menú, y 180/182 tests EditMode (2 inconclusos, solo batch).
+  Detalle en la sección A12, al final, y en `~/ECLIPSE_babeskopia/a12_20261128/A12_AURRERAPENA.md`. **Ruta de revisión para Ion:** `docs/qa/A12_berrikuspena.md`.
+- **Fase anterior:** A11.12 terminado: voces en euskera con Piper (HiTZ/Aholab) en narración y diálogos, opción AHOTSAK (A/B) y cierre completo tras M3. Con QA aislado y **sin commit**. Detalle en la sección A11.12, al final.
 - **Fase anterior:** A11.11 terminado (aula 2AG3, documentos, carteles físicos, profesor, marcha A/B, partida completa M1→M3) con QA aislado y **sin commit**. Detalle en la sección A11.11, al final; ruta de revisión en `docs/qa/A11_11_berrikuspena.md`.
 - **Fase anterior:** A11.10 terminado en bancos y misiones con QA aislado y **sin commit**. El detalle está en la sección A11.10.
   - Grabaciones reales (audio v3, A/B/C).
@@ -12,7 +79,7 @@
   - Intro en la lista de compilación.
   - Patinaje de pies corregido.
   - PNJ con gestos y transformación del profesor.
-- **Rama:** `feature/eclipse-a5-redesign` (`HEAD 0a2db5ee`). Los cambios de A6–A11 siguen sin commit: **Ion prueba y hace el commit**. El de `ProjectSettings` (intro en la lista) va aparte.
+- **Rama:** `feature/eclipse-a5-redesign` (`HEAD 7dd6c271`, tag `eclipse-a11.12`, que consolida A6–A11.12). Los cambios de A12 siguen sin commit: **Ion prueba y hace el commit**.
 - **Siguiente:**
   - escucha y revisión visual de Ion (A/B/C de audio y A/B de katana en Opciones);
   - partida completa M1→M3 con la narrativa activa;
@@ -1090,3 +1157,72 @@ Informe: `~/ECLIPSE_babeskopia/a10_20261126/A10_4_EMAITZAK.md`. Ruta de revisió
 
 **Decisiones de Ion:** voces A o B por defecto; radio moderada o suave; cualquier ajuste de personaje.
 
+## A12 — Combate, personajes, enemigos, efectos, aliados y jefe final (28–29/11/2026, terminado, sin commit)
+
+**Hecho y comprobado en Play** (QA aislado; M1–M3 sin cambios: `76065a92…`, `33e7a956…`, `fe200771…`):
+
+- **Escenas de prueba en magenta (03, 04, 05, 06).**
+  - Causa: faltaban `Datuak/Jokalaria/Proba/M_Proba_*`. El commit `7dd6c271` borró `T_Proba_Laukiak` y los materiales tampoco estaban en disco, así que las referencias quedaban en `null`. No era un problema de URP ni de Vulkan.
+  - Corregido con la herramienta `ProbaMaterialTresna` (`ECLIPSE/QA/Proba-materialak`), idempotente; solo guarda las 4 escenas de prueba.
+  - M1–M3 y el resto de escenas, comprobados: limpios.
+  - **Ion:** hacer commit de `Datuak/Jokalaria/Proba/`.
+- **«HIL ZARA» con 100 de vida.** Se juntaban tres cosas: los enemigos mataban al jugador en el punto de aparición, el mensaje se desvanecía despacio y no había animación de muerte. Ahora:
+  - el mensaje se oculta al instante;
+  - hay 2 s de protección al reaparecer;
+  - existe el estado `Hilda` (UAL1 `Death01`), con las capas superiores apagadas;
+  - no se puede mover estando muerto.
+- **Cámara:** tercera persona en `Start` (partida nueva, continuar, intro, cambio de misión) y al reaparecer; V sigue alternando.
+- **A12.1, katana: bloqueo, parada y contraataque** (`KatanaDefentsaLogika`, 10 tests):
+  - **Bloqueo:** botón derecho o LT, arco frontal de 140°, pasa el 25 % del daño.
+  - **Guardia:** estabilidad 100 (coste = daño × 2,2). Al agotarse se rompe: 1,2 s sin bloquear y hay que volver a pulsar.
+  - **Parada:** pulsar ≤ 0,20 s antes del impacto (medido: de 0,05 a 0,20 s → parada; desde 0,25 s → bloqueo). El enemigo queda aturdido 1,1 s y hay 0,8 s para contraatacar (75 de daño).
+  - **Animaciones y sonido:** UAL2 `Sword_Block`, `Idle_Shield_Break` y `Sword_Heavy_Combo`. 9 sonidos CC0 reales (metálico u orgánico, parada, guardia rota y contraataque).
+  - **Efectos y HUD:** chispas, destello cian, barra de guardia en el HUD.
+  - **Con armas de fuego**, el botón derecho y LT siguen apuntando.
+- **EditMode:** 169 superados, 0 fallos, 2 inconclusos (solo batch).
+
+- **A12.2, científicos humanos** (Microsoft Rocketbox, **MIT**):
+  - **9 avatares elegidos por coherencia.** Olano, Zabala, Lasa, Iruzkieta y Arana (Arana con chaleco grafito), más 4 genéricos: técnicos de biolaboratorio y técnicos de la instalación, con uniforme antracita y la etiqueta «ECLIPSE · TEKNIKARIA».
+  - **Integración:** herramienta `RocketboxTresna` y cambio en runtime con `NpcItxura`, conservando el Animator, la lógica y los diálogos.
+  - **Comprobado en M1:** los personajes nombrados llevan su modelo y el profesor dialoga y se transforma.
+  - **Texturas por importancia:** 52 MB en total.
+
+- **A12.3–A12.6, familias y distribución** (detalle en `A12_AURRERAPENA.md`, bloque 4):
+  - Infectado (antiguo científico, Rocketbox infectado), infectado rápido (antigua técnica) y soldado corrompido (modelo de los aliados corrompido a ciegas). El Creep se mantiene.
+  - El profesor se transforma en su propia versión infectada.
+  - Golpes con sangre o chispas según el blindaje; máximo 8 cadáveres.
+  - **M1:** 2 infectados. **M2:** variedad (infectado, rápido, corrompido). **M3:** Creeps, rápido y corrompido.
+  - Defensa con katana probada contra cada familia.
+- **A12.8, aliados:** escolta de 2 soldados en M2 y en M3.
+  - Siguen al jugador, combaten con daño limitado (el golpe final es del jugador), tienen 260 de vida y dicen 13 frases Piper con subtítulos.
+  - En M3 se plantan en la entrada de la zona final.
+  - Comprobado recorriendo M3 a pie: si uno muere, la misión sigue.
+- **A12.9, jefe «ESPERIMENTUA 004»** (`Esperimentua004`, `NagusiLogika` con 6 tests, `NagusiBorroka`). Es el cuerpo deformado de un técnico (Rocketbox, MIT) de unos 3–3,8 m, con un núcleo-corazón que late al ritmo robado a los alumnos de 2AG3 y susurros de sus voces.
+  - **Ataques telegrafiados:**
+    - zarpazo (se bloquea o se para);
+    - golpe pesado (los implantes se ponen en rojo 1,1 s; no se bloquea);
+    - carga desde la fase 2 (no se bloquea; si choca con una pared, cae);
+    - salto desde la fase 3 (anillo rojo 1,6 s; no se bloquea).
+  - **Puntos débiles:** dos nodos en la espalda y el núcleo, que solo es débil cuando el jefe cae al suelo.
+  - **Las tres armas cuentan:**
+    - la katana para y castiga;
+    - la EMP sobrecarga y lo derriba en unos 3 tiros;
+    - el fusil hace ~50 DPS, pero su munición no basta para ganar solo.
+  - **Fases** por vida (66 % y 33 %), con 2 infectados extra en la fase 2. 2200 de vida. Barra propia en el HUD.
+  - **En M3:** aparece cuando el jugador entra en la zona final y los guardias caen (o a los 45 s). La puerta de salida sigue cerrada mientras viva. Al morir el jugador reaparece en la entrada y el jefe recupera un 20 %.
+  - **Al vencerlo:** se pone la bandera `esperimentua004_garaituta` (se guarda con la partida), se abre la puerta, se llega a la huida y siguen la cinemática y el epílogo de siempre.
+- **A12.10, correcciones de la regresión:**
+  - `MunstroJarrera` no encontraba los huesos cuando se añadía en runtime: la postura de A12.4 no se aplicaba a familias ni al jefe. Ahora sí, con la cabeza compensada y comprobado en capturas.
+  - El jefe se quedaba rugiendo si el jugador moría durante el rugido.
+- **Comprobaciones finales:** consola con 0 errores; hashes de M1–M3 iguales (`76065a92…`, `33e7a956…`, `fe200771…`); partida real intacta (`0a14ed4f…`).
+
+**Pendiente de Ion** (ruta en `docs/qa/A12_berrikuspena.md`):
+- Revisión visual y sonora del jefe y del soldado corrompido (Asset Store: no lo he capturado).
+- Escuchar los sonidos de A12 (los elegí por medición, no por escucha).
+- Probar el botón derecho real del ratón (el ratón virtual no llega con el Editor sin foco; LT está comprobado).
+- Jugar el combate final con mando o con teclado y ratón: el equilibrio está medido con un bot y puede necesitar ajuste fino.
+- Commit (tuyo): código, recursos, `Datuak/Jokalaria/Proba/`. Las fuentes TMP las modificó Unity.
+
+**Decisiones:**
+- El jefe se hace con recursos propios (Rocketbox, UAL y primitivas), no con Mixamo: Mixamo no tenía sesión. El Mutant de Mixamo queda como mejora opcional.
+- Sin builds, exportaciones ni horneados; la puerta y el jefe se crean en runtime (escenas de misión sin tocar).

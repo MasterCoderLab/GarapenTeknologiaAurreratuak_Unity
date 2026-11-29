@@ -83,6 +83,16 @@ namespace Eclipse.Borroka
             {
                 Destroy(_arrastoa.gameObject);
             }
+
+            if (_txinpartak != null)
+            {
+                Destroy(_txinpartak.gameObject);
+            }
+
+            if (_txinpartaMateriala != null)
+            {
+                Destroy(_txinpartaMateriala);
+            }
         }
 
         public void Atera() => Jo(_atera, 0.8f, 1f);
@@ -101,6 +111,80 @@ namespace Eclipse.Borroka
         {
             AudioClip klipa = metala || _kolpeak.Length == 0 ? _metala : _kolpeak[Random.Range(0, _kolpeak.Length)];
             Jo(klipa, 0.95f, Random.Range(0.92f, 1.06f));
+        }
+
+        /// <summary>A12.1: defentsako soinua (blokeoa, parada, goarda hautsia, kontraerasoa): Resources bidea, katanaren iturritik (3D).</summary>
+        public void DefentsaSoinua(string bidea, float bolumena, float tonua)
+        {
+            AudioClip klipa = Jokoa.SoinuLaguntzailea.Klipa(bidea);
+            if (_iturria == null || klipa == null)
+            {
+                return;
+            }
+
+            _iturria.pitch = tonua;
+            _iturria.PlayOneShot(klipa, bolumena * Bolumena);
+        }
+
+        private ParticleSystem _txinpartak;
+        private Material _txinpartaMateriala;
+
+        /// <summary>
+        /// A12.1: talka-txinpartak (blokeoa, parada). Partikula-sistema bakarra katana bakoitzeko (Emit, objekturik sortu gabe), arrastoaren
+        /// material berarekin (partikula-shaderra); kolorea igorpenean.
+        /// </summary>
+        public void Txinpartak(Vector3 lekua, Vector3 norabidea, int kopurua, Color kolorea, float abiadura = 1f)
+        {
+            if (_arrastoMateriala == null)
+            {
+                return;
+            }
+
+            if (_txinpartak == null)
+            {
+                var o = new GameObject("Katana_Txinpartak") { layer = 2 };
+                o.transform.SetParent(transform.parent, false);
+                _txinpartak = o.AddComponent<ParticleSystem>();
+                _txinpartak.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ParticleSystem.MainModule m = _txinpartak.main;
+                m.playOnAwake = false;
+                m.loop = false;
+                m.startLifetime = new ParticleSystem.MinMaxCurve(0.08f, 0.26f);
+                m.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 5.5f);
+                m.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.035f);
+                m.gravityModifier = 1.3f;
+                m.simulationSpace = ParticleSystemSimulationSpace.World;
+                m.maxParticles = 96;
+                ParticleSystem.EmissionModule e = _txinpartak.emission;
+                e.rateOverTime = 0f;
+                ParticleSystem.ShapeModule sh = _txinpartak.shape;
+                sh.shapeType = ParticleSystemShapeType.Cone;
+                sh.angle = 40f;
+                sh.radius = 0.02f;
+                var r = o.GetComponent<ParticleSystemRenderer>();
+                // Arrastoaren materiala ziana da: kopia zuria, kolorea partikula bakoitzean (EmitParams) eman dadin.
+                _txinpartaMateriala = new Material(_arrastoMateriala) { name = "M_Katana_Txinpartak (runtime)" };
+                foreach (string izena in new[] { "_BaseColor", "_Color", "_TintColor" })
+                {
+                    if (_txinpartaMateriala.HasProperty(izena))
+                    {
+                        _txinpartaMateriala.SetColor(izena, Color.white);
+                    }
+                }
+
+                r.sharedMaterial = _txinpartaMateriala;
+                r.renderMode = ParticleSystemRenderMode.Stretch;
+                r.lengthScale = 2.5f;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            _txinpartak.transform.SetPositionAndRotation(lekua, Quaternion.LookRotation(norabidea.sqrMagnitude > 1e-4f ? norabidea : Vector3.up));
+            var p = new ParticleSystem.EmitParams { startColor = kolorea, applyShapeToPosition = true };
+            for (int i = 0; i < kopurua; i++)
+            {
+                p.velocity = Quaternion.Euler(Random.Range(-35f, 35f), Random.Range(-35f, 35f), 0f) * _txinpartak.transform.forward * Random.Range(1.5f, 5.5f) * abiadura;
+                _txinpartak.Emit(p, 1);
+            }
         }
 
         /// <summary>Arrastoa aktibatu edo desaktibatu (eraso aktiboan bakarrik).</summary>

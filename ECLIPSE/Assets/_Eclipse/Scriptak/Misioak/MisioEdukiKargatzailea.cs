@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Eclipse.Atrezzo;
 using Eclipse.Borroka;
 using Eclipse.Jokoa;
@@ -120,6 +121,10 @@ namespace Eclipse.Misioak
             }
 
             Npcak = NpcakSortu();
+            // A12.8: soldadu aliatuak (eskolta) M2-n eta M3-n.
+            Npcak += MisioLagunak.Sortu(eszena.name, transform);
+            // A12.9: M3-ko azken borroka (Esperimentua 004): atea eutsi eta nagusia eremuan sartzean agertu.
+            NagusiBorroka.Sortu(eszena.name, transform);
             bool fusila = FusilaJarri(kontrola, eszena);
             Debug.Log($"{Marka}_OK {eszena.name}: atrezzoa {_edukia.AtrezzoAktibo}, borroka {_edukia.BorrokaAktibo} ({Etsaiak} etsai, {Zelulak} zelula), {Npcak} NPC, NavMesh {navMesh}, fusila {fusila}, amaiera '{_edukia.AmaieraEszena}'");
         }
@@ -178,9 +183,10 @@ namespace Eclipse.Misioak
         /// </summary>
         private int ZelulakJarri()
         {
-            string lehena = _edukia.EtsaiAurrefab.Split(';')[0].Trim();
-            GameObject munstroa = Resources.Load<GameObject>(lehena);
-            MunstroHarrapakina h = munstroa != null ? munstroa.GetComponent<MunstroHarrapakina>() : null;
+            // A12.6: zerrendako lehen MunstroHarrapakina duena (familia berriek runtime-n gehitzen dute); bestela Creep-arena.
+            MunstroHarrapakina h = _edukia.EtsaiAurrefab.Split(';').Select(b => Resources.Load<GameObject>(b.Trim()))
+                                       .Where(g => g != null).Select(g => g.GetComponent<MunstroHarrapakina>()).FirstOrDefault(x => x != null)
+                                   ?? Resources.Load<GameObject>("Borroka/PF_Munstroa_Creep")?.GetComponent<MunstroHarrapakina>();
             if (h == null)
             {
                 return 0;
@@ -245,6 +251,8 @@ namespace Eclipse.Misioak
 
                 GameObject npc = Instantiate(aurrefab, lekua, Quaternion.Euler(0f, k.Yaw, 0f), transform);
                 npc.name = $"Npc_{k.Rola}_{++sortuak:00}";
+                // A12.2: itxura erreala (Rocketbox), rolaren arabera; aurrefabrikaturik ez badago, manikia.
+                NpcItxura.Aplikatu(npc, NpcItxura.Generikoa(k.Rola, sortuak));
                 npc.GetComponent<NpcKontrola>().KokapenaEzarri(lanLekua, patruila);
             }
 

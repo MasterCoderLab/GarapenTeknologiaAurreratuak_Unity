@@ -580,6 +580,8 @@ namespace Eclipse.Narratiba
                     Sortuak++;
                 }
 
+                // A12.2: pertsonaia izendunaren itxura (Rocketbox), elkarrizketaren burua konfiguratu aurretik.
+                NpcItxura.Aplikatu(npc, NpcItxura.IzenarenArabera(n.Izena));
                 NpcElkarrizketa e = npc.GetComponent<NpcElkarrizketa>();
                 if (elk != null)
                 {

@@ -27,6 +27,9 @@ namespace Eclipse.Borroka
 
         public string AzkenSoinua { get; private set; } = string.Empty;
 
+        /// <summary>A12.3: tonu-tartea (familiaren arabera).</summary>
+        public void TonuaEzarri(float min, float max) => _tonua = new Vector2(min, max);
+
         public void Konfiguratu(Etsaia etsaia, AudioSource iturria, AudioClip[] orroak, AudioClip[] erasoak, AudioClip[] minak, AudioClip[] heriotzak)
         {
             _etsaia = etsaia;

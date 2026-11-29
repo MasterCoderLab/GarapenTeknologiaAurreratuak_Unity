@@ -240,7 +240,8 @@ namespace Eclipse.Proba
             _kamera.nearClipPlane = 0.05f;
             _kamera.transform.SetParent(_burua, false);
             Efektuak.PostProzesua.Aplikatu(_kamera);
-            KameraModuaEzarri(false);
+            // A12: HypJo beti hirugarren pertsonan hasten da (partida berria, jarraitu, intro ondoren, misio-aldaketa); V-k aldatzen du.
+            KameraModuaEzarri(true);
             KurtsoreaBlokeatu(true);
         }
 
@@ -321,6 +322,9 @@ namespace Eclipse.Proba
         private float _dardaraIndarra, _dardaraAmaiera, _dardaraIraupena = 0.1f;
 
         /// <summary>A11: kameraren dardara laburra hirugarren pertsonan (adib. katanaren kolpeak). Gainjartzean indartsuena gordetzen da.</summary>
+        /// <summary>A12: hirugarren pertsonara itzuli (berpiztean). Lehen pertsona V-rekin bakarrik aukeratzen da.</summary>
+        public void HirugarrenPertsonaEzarri() => KameraModuaEzarri(true);
+
         public void Dardara(float indarra, float iraupena)
         {
             if (Time.time >= _dardaraAmaiera || indarra >= _dardaraIndarra)
@@ -414,6 +418,9 @@ namespace Eclipse.Proba
         /// <summary>A11: mugimendu-abiaduraren biderkatzailea (katanaren erasoan motelago). 1 = normala.</summary>
         public float AbiaduraBiderkatzailea { get; set; } = 1f;
 
+        /// <summary>A12: jokalaria hilda: ez du mugimendu-sarrerarik onartzen (begiratu bai). JokalariBizitza-k ezartzen du.</summary>
+        public bool Hilda { get; set; }
+
         /// <summary>A11: kanpoko desplazamendu bat (katanaren urratsa) CharacterController-arekin: hormak errespetatzen ditu.</summary>
         public void KanpoMugimendua(Vector3 desplazamendua)
         {
@@ -463,6 +470,13 @@ namespace Eclipse.Proba
                 korrika |= mandoa.leftShoulder.isPressed || mandoa.leftStickButton.isPressed;
                 jauzi |= mandoa.buttonSouth.wasPressedThisFrame;
                 _makurtuNahi |= mandoa.buttonEast.isPressed;
+            }
+
+            if (Hilda)
+            {
+                sarrera = Vector2.zero;
+                korrika = false;
+                jauzi = false;
             }
 
             AltueraEguneratu();

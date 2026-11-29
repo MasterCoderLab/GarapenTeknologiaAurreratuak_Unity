@@ -445,12 +445,14 @@ namespace Eclipse.Borroka
                     bool kSakatu = (sagua1 && sagua.leftButton.wasPressedThisFrame) || (mando1 && mandoa.rightTrigger.wasPressedThisFrame);
                     bool kEutsi = (sagua1 && sagua.leftButton.isPressed) || (mando1 && mandoa.rightTrigger.ReadValue() > 0.5f);
                     bool kAskatu = (sagua1 && sagua.leftButton.wasReleasedThisFrame) || (mando1 && mandoa.rightTrigger.wasReleasedThisFrame);
+                    // A12.1: blokeoa: eskuineko botoia / LT (katanarekin ez dago apuntatzerik; su-armekin apuntatzen jarraitzen du).
+                    bool kBlokeoa = (sagua1 && sagua.rightButton.isPressed) || (mando1 && mandoa.leftTrigger.ReadValue() > 0.5f);
                     if (_katana.Logika.Egoera == KatanaEgoera.Gordeta && !Aldatzen)
                     {
                         _katana.Atera();
                     }
 
-                    _katana.Eguneratu(kSakatu, kEutsi, kAskatu);
+                    _katana.Eguneratu(kSakatu, kEutsi, kAskatu, kBlokeoa);
                     katanaEguneratuta = true;
                 }
                 else
@@ -483,7 +485,7 @@ namespace Eclipse.Borroka
             // A11: katana ez aktibo (edo sarrerarik gabe): logika eta pisuak aurrera (gordetzea amaitu, geruzak itzali).
             if (_katana != null && !katanaEguneratuta)
             {
-                _katana.Eguneratu(false, false, false);
+                _katana.Eguneratu(false, false, false, false);
             }
 
             if (_an != null && _kontrola != null)
@@ -504,6 +506,11 @@ namespace Eclipse.Borroka
                 _hud.ErretikulaIkusgai(_kontrola == null || (!_kontrola.SarreraBlokeatuta && !Hud.JokoMenua.PausanDago));
                 _hud.ArmaEzarri(Aktiboa, FusilaDu);
                 _hud.Eguneratu(Aktiboa == ArmaMota.Katana ? null : UnekoLogika, _bizitza != null ? _bizitza.Logika : null, Apuntatzen);
+                if (Aktiboa == ArmaMota.Katana && _katana != null)
+                {
+                    _hud.KatanaDefentsa(_katana.Defentsa, _katana.KontraEskuragarri);
+                }
+
             }
         }
 
@@ -567,6 +574,9 @@ namespace Eclipse.Borroka
             // Heldulekutik erdira ~0,19 m kanoiaren norabidean (muturra +0,62, kulata −0,25).
             _fusila.transform.SetPositionAndRotation(erdia - kanoia * 0.19f, Quaternion.LookRotation(kanoia, Vector3.Cross(kanoia, -aurrera)));
         }
+
+        /// <summary>A12.1: parada zehatza: HUD-eko distira zian laburra.</summary>
+        public void ParadaHud() => _hud?.ParadaDistira();
 
         public void Apuntatu(bool apuntatu)
         {
@@ -731,7 +741,7 @@ namespace Eclipse.Borroka
                 {
                     hartzailea = zonaKolisioa.Jabea;
                     zona = zonaKolisioa.Zona;
-                    hartzailea.KalteaJaso(new KalteInfo(zona, kaltea, helburua, (helburua - mutura).normalized));
+                    hartzailea.KalteaJaso(new KalteInfo(zona, kaltea * (hartzailea is Etsaia familia ? familia.TiroBiderkatzailea : 1f), helburua, (helburua - mutura).normalized));
                     if (_hud != null)
                     {
                         _hud.Jo(!hartzailea.Bizirik);

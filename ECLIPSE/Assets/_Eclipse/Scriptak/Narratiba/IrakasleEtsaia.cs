@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Eclipse.Borroka;
 using Eclipse.Proba;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Eclipse.Narratiba
     {
         private const string Marka = "ECL_IRAKASLEA";
         public const string EtsaiBidea = "Borroka/PF_Etsaia_Proba";
+
+        /// <summary>A12.3: zientzialari infektatuaren familia (Zombie_* animazioak, ahotsak); irakaslearen itxura infektatua gainean.</summary>
+        public const string InfektatuBidea = "Borroka/PF_Etsaia_Infektatua";
 
         [SerializeField] private string _gertaera = "irakaslea_etsai";
         [SerializeField] private float _bizitza = 240f;
@@ -104,7 +108,33 @@ namespace Eclipse.Narratiba
             }
 
             float iraupena = animazioa ? 3.4f : 0.6f;
-            (float Noiz, string Ahotsa, float Tonua)[] ahotsak = { (0.05f, "Munstroa_Mina_1", 1.18f), (1.1f, "Munstroa_Orroa_2", 1.05f), (2.4f, "Munstroa_Erasoa_1", 0.95f) };
+            // A12.3: infekzio-oldea: irakaslearen gorputz berean materialak normal/infektatu artean txandakatzen dira (argi-dirdirarekin batera),
+            // gero eta maizago, eta amaieran infektatuta geratzen da: bertsio infektatua ez da "beste" pertsonaia bat, bera baizik.
+            SkinnedMeshRenderer gorputza = null;
+            Material[] matNormala = null, matInfektatua = null;
+            string itxuraOrain = Npc.NpcItxura.Unekoa(gameObject);
+            GameObject infAurrefab = itxuraOrain != null ? Resources.Load<GameObject>(Npc.NpcItxura.Karpeta + itxuraOrain + "_Infektatua") : null;
+            if (infAurrefab != null)
+            {
+                foreach (SkinnedMeshRenderer r in GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (gorputza == null || r.sharedMesh.vertexCount > gorputza.sharedMesh.vertexCount)
+                    {
+                        gorputza = r;
+                    }
+                }
+
+                SkinnedMeshRenderer inf = infAurrefab.GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r => r.gameObject.activeSelf);
+                if (gorputza != null && inf != null && inf.sharedMaterials.Length == gorputza.sharedMaterials.Length)
+                {
+                    matNormala = gorputza.sharedMaterials;
+                    matInfektatua = inf.sharedMaterials;
+                }
+            }
+
+            float hurrengoAldaketa = 0f;
+            // A12.3: giza infektatuaren ahotsak (mina, marmarra, gorgorra), ez Creep-aren orroak: irakaslea bera da, kutsatuta.
+            (float Noiz, string Ahotsa, float Tonua)[] ahotsak = { (0.05f, "Audioa/A12/Infektatua/Mina_2", 1.05f), (1.1f, "Audioa/A12/Infektatua/Orroa_1", 1.0f), (2.4f, "Audioa/A12/Infektatua/Orroa_3", 0.92f) };
             int hurrengoa = animazioa ? 0 : ahotsak.Length;
             for (float t = 0f; t < iraupena; t += Time.deltaTime)
             {
@@ -117,6 +147,13 @@ namespace Eclipse.Narratiba
                     {
                         l.intensity = indarra * (Random.value < itzalaldia ? Random.Range(0.05f, 0.35f) : Random.Range(0.85f, 1.05f));
                     }
+                }
+
+                if (matInfektatua != null && t >= hurrengoAldaketa)
+                {
+                    bool inf = u > 0.86f || (u > 0.28f && Random.value < (u - 0.28f) * 1.7f);
+                    gorputza.sharedMaterials = inf ? matInfektatua : matNormala;
+                    hurrengoAldaketa = t + Random.Range(0.05f, 0.14f);
                 }
 
                 while (hurrengoa < ahotsak.Length && t >= ahotsak[hurrengoa].Noiz)
@@ -143,7 +180,7 @@ namespace Eclipse.Narratiba
 
             if (animazioa)
             {
-                Ahotsa("Munstroa_Orroa_1", 0.92f);
+                Ahotsa("Audioa/A12/Infektatua/Erasoa_1", 0.88f);
                 if (jokalariaE != null)
                 {
                     jokalariaE.Dardara(0.07f, 0.5f);
@@ -157,7 +194,9 @@ namespace Eclipse.Narratiba
             }
 
             Destroy(argiObj, 0.1f);
-            GameObject aurrefab = Resources.Load<GameObject>(EtsaiBidea);
+            // A12.3: irakaslea BERE bertsio infektatu bihurtzen da (ez manikia): familia infektatua + bere itxura (Rocketbox _Infektatua).
+            string itxura = Npc.NpcItxura.Unekoa(gameObject);
+            GameObject aurrefab = (itxura != null ? Resources.Load<GameObject>(InfektatuBidea) : null) ?? Resources.Load<GameObject>(EtsaiBidea);
             if (aurrefab == null)
             {
                 Debug.LogError($"{Marka}_ERROR Ez dago Resources/{EtsaiBidea}: eraldaketarik gabe.");
@@ -186,8 +225,10 @@ namespace Eclipse.Narratiba
                 }
             }
 
-            // Kolore gorrixka (bata zikindua, begiak suzko): material-instantziak etsai honetan bakarrik.
-            foreach (Renderer r in etsaiObj.GetComponentsInChildren<Renderer>())
+            bool infektatua = itxura != null && Npc.NpcItxura.Aplikatu(etsaiObj, itxura + "_Infektatua");
+
+            // Kolore gorrixka (bata zikindua, begiak suzko): material-instantziak etsai honetan bakarrik. A12.3: itxura infektaturik ez badago bakarrik.
+            foreach (Renderer r in infektatua ? new Renderer[0] : etsaiObj.GetComponentsInChildren<Renderer>())
             {
                 foreach (Material m in r.materials)
                 {
@@ -220,7 +261,9 @@ namespace Eclipse.Narratiba
         /// <summary>A11.10: eraldaketaren ahotsa (v3-ko munstro-ahotsak, Resources-en), 3D irakaslearen lekuan, erorketa linealarekin.</summary>
         private void Ahotsa(string izena, float tonua)
         {
-            AudioClip klipa = Jokoa.SoinuLaguntzailea.Klipa($"{Jokoa.SoinuLaguntzailea.V3Karpeta}Munstroa/{izena}");
+            AudioClip klipa = izena.StartsWith("Audioa/", System.StringComparison.Ordinal)
+                ? Resources.Load<AudioClip>(izena)
+                : Jokoa.SoinuLaguntzailea.Klipa($"{Jokoa.SoinuLaguntzailea.V3Karpeta}Munstroa/{izena}");
             if (klipa == null)
             {
                 return;

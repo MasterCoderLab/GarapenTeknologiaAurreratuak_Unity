@@ -78,6 +78,8 @@ namespace Eclipse.Jokalaria
             }
 
             GameObject objektua = Instantiate(aurrefabrikatua, gurasoa, false);
+            // A12.12: HypJo pertsonaia-argien geruzan (kamerako betegarria eta ertz-argia).
+            Efektuak.PertsonaiArgiak.Markatu(objektua);
             objektua.name = aurrefabrikatua.name;
             var bisuala = objektua.GetComponent<JokalariBisuala>();
             if (bisuala == null || bisuala._animator == null || bisuala._animator.runtimeAnimatorController == null)

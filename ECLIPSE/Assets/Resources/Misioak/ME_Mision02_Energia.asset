@@ -15,8 +15,8 @@ MonoBehaviour:
   _eszena: Mision02_Energia
   _atrezzoAktibo: 1
   _borrokaAktibo: 1
-  _etsaiKopurua: 2
-  _etsaiAurrefab: Borroka/PF_Munstroa_Creep
+  _etsaiKopurua: -1
+  _etsaiAurrefab: Borroka/PF_Etsaia_Infektatua;Borroka/PF_Etsaia_Azkarra;Borroka/PF_Etsaia_SoldaduUstela;Borroka/PF_Etsaia_Infektatua_Aurreratua;Borroka/PF_Etsaia_Azkarra_Aurreratua
   _npcak:
   - Rola: 1
     Lekua: {x: 35.624996, y: 0.049999997, z: 43.124996}

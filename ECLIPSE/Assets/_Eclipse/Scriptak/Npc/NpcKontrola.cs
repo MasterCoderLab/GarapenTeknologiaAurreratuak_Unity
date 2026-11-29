@@ -131,6 +131,25 @@ namespace Eclipse.Npc
 
         public int JokalariaJo { get; private set; }
 
+        /// <summary>A12.8: eskolta-modua (soldadu aliatua); null: NPC arrunta.</summary>
+        public NpcLaguna Laguna { get; set; }
+
+        /// <summary>A12.8: uneko mehatxu hurbilena (eskoltaren oharretarako).</summary>
+        public Etsaia Mehatxua => _mehatxua;
+
+        /// <summary>A12.8: eskoltaren bizitza (iraunkorragoa, baina hil daiteke). Kalterik jaso aurretik.</summary>
+        public void BizitzaEzarri(float gehienez) => _bizitza = new BizitzaLogika(Mathf.Max(1f, gehienez));
+
+        /// <summary>A12.8: eskoltak mugitzeko (NpcLaguna): helburura oinez edo korrika.</summary>
+        public void LagunJoan(Vector3 helburua, bool korrika) => Joan(helburua, korrika ? _korrikaAbiadura : _oinezAbiadura);
+
+        /// <summary>A12.8: eskolta geldirik, puntu bati begira.</summary>
+        public void LagunGelditu(Vector3 begira)
+        {
+            Gelditu();
+            Begiratu(begira, 240f);
+        }
+
         /// <summary>Munstroek eraso dezaketen NPC-a (soldadu bizia).</summary>
         public bool Helburua => _rola == NpcRola.Soldadua && Bizirik;
 
@@ -142,9 +161,14 @@ namespace Eclipse.Npc
                 return;
             }
 
-            if (_bizitza.KalteaHartu(kaltea.Kopurua, Time.time) == KalteEmaitza.Hilda)
+            KalteEmaitza e = _bizitza.KalteaHartu(kaltea.Kopurua, Time.time);
+            if (e == KalteEmaitza.Hilda)
             {
                 Erori();
+            }
+            else if (e == KalteEmaitza.Hartua)
+            {
+                Laguna?.Zauritua();
             }
         }
 
@@ -160,9 +184,27 @@ namespace Eclipse.Npc
             }
 
             float kopurua = kaltea.Kopurua * (kaltea.Zona == KalteZona.Burua ? 2f : 1f);
+            // A12.8: eskolta aliatua: istripuzko tiroa ez da traizioa (ez da etsaitzen), kalte txikia eta oharra.
+            if (Laguna != null)
+            {
+                kopurua *= 0.25f;
+                Laguna.JokalariakJo();
+            }
+
             KalteEmaitza emaitza = _bizitza.KalteaHartu(kopurua, Time.time);
             OdolEfektuak.Zipriztina(kaltea.Puntua, kaltea.Norabidea);
             Debug.Log($"{Marka}_JOKALARIAK_JO {name} ({_rola}): -{kopurua:0}, bizitza {_bizitza.Unekoa:0}");
+            if (Laguna != null)
+            {
+                if (emaitza == KalteEmaitza.Hilda)
+                {
+                    Erori();
+                    OdolEfektuak.Putzua(transform.position);
+                }
+
+                return;
+            }
+
             if (_rola == NpcRola.Soldadua)
             {
                 TaldeaEtsaitu();
@@ -363,6 +405,7 @@ namespace Eclipse.Npc
             }
 
             Debug.Log($"{Marka}_ERORIA {name} ({_rola}) {transform.position}");
+            Laguna?.Hilda();
         }
 
         /// <summary>Heriotza-klipik gabeko kontrolagailuetarako: atzerantz erortzea (0,6 s).</summary>
@@ -395,6 +438,12 @@ namespace Eclipse.Npc
             _audioa = audioa;
         }
 
+        /// <summary>A12.2: itxura aldatu ondoren (NpcItxura): buruaren hezurra berriz bilatu (begirada).</summary>
+        public void HezurrakEguneratu()
+        {
+            _burua = _animator != null && _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Head) : null;
+        }
+
         /// <summary>Lan-lekua eta patruila runtime-n ezarri (MisioEdukiKargatzailea): egoera-makina berriz hasten da.</summary>
         public void KokapenaEzarri(Transform lanLekua, Transform[] patruila)
         {
@@ -411,6 +460,8 @@ namespace Eclipse.Npc
             _bizitza = new BizitzaLogika(_rola == NpcRola.Soldadua ? _bizitzaMax : _zientzialariBizitza);
             _hasieraLekua = transform.position;
             KalteZonaSortu();
+            // A12.12: pertsonaia-argien geruza (soldaduak eta itxurarik aldatzen ez duten NPC-ak; NpcItxura-k itxura berria markatzen du).
+            Efektuak.PertsonaiArgiak.Markatu(gameObject);
             _burua = _animator != null && _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Head) : null;
             if (_tiroIzpia != null)
             {
@@ -531,14 +582,23 @@ namespace Eclipse.Npc
                 return;
             }
 
+            Laguna?.GeldiEgiaztatu(_jokalaria);
             float mehatxuDistantzia = float.PositiveInfinity;
             bool mehatxuaIkusten = false;
             if (_mehatxua != null)
             {
                 mehatxuDistantzia = Horizontala(_mehatxua.transform.position - transform.position).magnitude;
                 mehatxuaIkusten = mehatxuDistantzia <= _ikusDistantzia + 4f && Libre(_mehatxua.transform.position);
+                // A12.8: eskolta eusten (azken borrokaren atarian): urrutiko mehatxuei ez (borroka jokalariarena da).
+                if (Laguna != null && Laguna.Geldirik && mehatxuDistantzia > 8f)
+                {
+                    mehatxuaIkusten = false;
+                }
+
                 if (mehatxuaIkusten)
                 {
+                    Laguna?.MehatxuaIkusi(_mehatxua);
+                    Laguna?.Borrokan();
                     _arriskuLekua = _mehatxua.transform.position;
                     _ikusitakoa = _mehatxua;
                 }
@@ -555,7 +615,12 @@ namespace Eclipse.Npc
             LanLekuan = false;
             if (_agentea.isOnNavMesh)
             {
-                Jokatu(erabakia);
+                // A12.8: eskolta: mehatxurik gabe NpcLaguna-k mugitzen du (jarraitu, alde egin, eutsi); borrokan, logika arrunta.
+                bool eskoltak = Laguna != null && erabakia.Egoera != NpcEgoera.Zaindu && Laguna.Mugitu(_jokalaria);
+                if (!eskoltak)
+                {
+                    Jokatu(erabakia);
+                }
             }
 
             if (_animator != null)
@@ -662,7 +727,7 @@ namespace Eclipse.Npc
         private bool Kokatu()
         {
             Etsaia mehatxua = _ikusitakoa;
-            if (mehatxua == null || !mehatxua.Bizirik)
+            if (mehatxua == null || !mehatxua.Bizirik || (Laguna != null && Laguna.Geldirik))
             {
                 return false;
             }
@@ -863,7 +928,9 @@ namespace Eclipse.Npc
             FindObjectsByType<Etsaia>(FindObjectsInactive.Exclude)
                 // A7: soldaduentzat lo dauden munstroak (Zain) ez dira mehatxu (borrokak jokalariak pizten ditu); zientzialariek edozeini ihes.
                 .Where(e => e.Bizirik && Vector3.Distance(e.transform.position, transform.position) <= 30f
-                            && (_rola != NpcRola.Soldadua || e.Egoera != EtsaiEgoera.Zain))
+                            && (_rola != NpcRola.Soldadua || e.Egoera != EtsaiEgoera.Zain)
+                            // A12.8: eskolta: beste solairu batean dagoen eta ikusten ez den mehatxua ez (ezin dio heldu; jokalariari jarraitzen dio).
+                            && (Laguna == null || Mathf.Abs(e.transform.position.y - transform.position.y) < 2.5f || Libre(e.transform.position)))
                 .OrderBy(e => Libre(e.transform.position) ? 0 : 1)
                 .ThenBy(e => (e.transform.position - transform.position).sqrMagnitude)
                 .FirstOrDefault();

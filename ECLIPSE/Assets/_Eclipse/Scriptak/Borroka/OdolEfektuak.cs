@@ -20,6 +20,13 @@ namespace Eclipse.Borroka
 
         public int Sortuak { get; private set; }
 
+        /// <summary>A12.5: beste OdolEfektuak baten konfigurazioa (Creep-arena) etsai berri batentzat (familiak).</summary>
+        public void TxantiloitikKonfiguratu(Etsaia etsaia, OdolEfektuak txantiloia)
+        {
+            Konfiguratu(etsaia, txantiloia._inpaktua, txantiloia._heriotza, txantiloia._eskala);
+            _iraupena = txantiloia._iraupena;
+        }
+
         public void Konfiguratu(Etsaia etsaia, GameObject inpaktua, GameObject heriotza, float eskala)
         {
             _etsaia = etsaia;

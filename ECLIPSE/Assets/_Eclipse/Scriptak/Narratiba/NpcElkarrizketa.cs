@@ -147,8 +147,49 @@ namespace Eclipse.Narratiba
             }
         }
 
+        /// <summary>
+        /// A12.12: elkarrizketa-argia (pertsonaiak bakarrik, <see cref="Efektuak.PertsonaiArgiak"/>): aurpegiaren 3/4-tik, elkarrizketak irauten duen
+        /// bitartean, kasko-argiarekin zein gabe aurpegia irakurgarri (neurtua: hura gabe 0,02–0,2) eta gainesposatu gabe (kasko-argia leunduta).
+        /// </summary>
+        private Light _gakoArgia;
+
+        private void GakoArgia(bool aktibo)
+        {
+            FindAnyObjectByType<Efektuak.JokalariArgia>()?.Elkarrizketa(aktibo);
+            if (!aktibo)
+            {
+                if (_gakoArgia != null)
+                {
+                    _gakoArgia.enabled = false;
+                }
+
+                return;
+            }
+
+            if (_gakoArgia == null)
+            {
+                var o = new GameObject("ElkarrizketaArgia") { layer = 2 };
+                o.transform.SetParent(transform, false);
+                _gakoArgia = o.AddComponent<Light>();
+                _gakoArgia.type = LightType.Spot;
+                _gakoArgia.color = new Color(1f, 0.91f, 0.8f);
+                _gakoArgia.intensity = 0.9f;
+                _gakoArgia.range = 3.5f;
+                _gakoArgia.spotAngle = 80f;
+                _gakoArgia.innerSpotAngle = 50f;
+                _gakoArgia.shadows = LightShadows.None;
+                Efektuak.PertsonaiArgiak.PertsonaiakBakarrik(_gakoArgia);
+            }
+
+            Vector3 burua = _burua != null ? _burua.position : transform.position + Vector3.up * 1.62f;
+            _gakoArgia.transform.position = Efektuak.PertsonaiArgiak.GakoKokapena(burua, transform.forward, transform.right);
+            _gakoArgia.transform.LookAt(burua);
+            _gakoArgia.enabled = true;
+        }
+
         private void ErretratuKamera(bool aktibo)
         {
+            GakoArgia(aktibo);
             if (!aktibo)
             {
                 if (_kamera != null)
@@ -175,6 +216,8 @@ namespace Eclipse.Narratiba
                 _kamera.nearClipPlane = 0.05f;
                 _kamera.farClipPlane = 12f;
                 _kamera.targetTexture = Erretratua;
+                // A12.12: jokoaren post-prozesu bera (ACES, esposizioa): lehen tonu-mapaketarik gabe aurpegia erre egiten zen (zuria).
+                Efektuak.PostProzesua.Aplikatu(_kamera);
             }
 
             Vector3 burua = _burua != null ? _burua.position : transform.position + Vector3.up * 1.62f;

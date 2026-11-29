@@ -80,6 +80,9 @@ namespace Eclipse.Borroka
 
         private bool _kolpeaEginda;
 
+        /// <summary>Uneko txundiduraren iraupena (KalteaJaso: TxundiDenbora; Txunditu: emandakoa).</summary>
+        private float _txundiIraupena;
+
         /// <summary>Azken txundiduraren hasieratik igarotako denbora (s).</summary>
         private float _txundiGeroztik = float.PositiveInfinity;
 
@@ -104,7 +107,24 @@ namespace Eclipse.Borroka
 
             Aldatu(EtsaiEgoera.Txundituta);
             _txundiGeroztik = 0f;
+            _txundiIraupena = TxundiDenbora;
             return true;
+        }
+
+        /// <summary>
+        /// A12.1: txundidura behartua (parada edo kontraerasoa): <see cref="TxundiTartea"/> kontuan hartu gabe, <paramref name="iraupena"/> s.
+        /// Parada eta kontraerasoa jokalariaren trebetasunaren saria dira; ez dago "betiko txunditzerik" (bakoitzak parada bat behar du).
+        /// </summary>
+        public void Txunditu(float iraupena)
+        {
+            if (Egoera == EtsaiEgoera.Hilda)
+            {
+                return;
+            }
+
+            Aldatu(EtsaiEgoera.Txundituta);
+            _txundiGeroztik = 0f;
+            _txundiIraupena = iraupena;
         }
 
         /// <summary>Zarata (tiroa): zain edo bilatzen badago, jarraitzera.</summary>
@@ -173,7 +193,7 @@ namespace Eclipse.Borroka
                     break;
 
                 case EtsaiEgoera.Txundituta:
-                    if (EgoeraDenbora >= TxundiDenbora)
+                    if (EgoeraDenbora >= _txundiIraupena)
                     {
                         Aldatu(EtsaiEgoera.Jarraitu);
                     }

@@ -225,6 +225,52 @@ Descargados y no usados: `fire_alarm` (Slinc) y `korean_fire_extinguisher_01` (U
 
 Atribución: «Ahotsak: Maider eta Antton, HiTZ Zentroa – Aholab (UPV/EHU), CC BY 4.0». Procedencia, commits y hashes en `~/ECLIPSE_babeskopia/a11_20261127/candidatos/tts/ITURRIA.md`. No se ha clonado ninguna voz: cada personaje usa una de las dos voces con su velocidad, tono y entorno.
 
+## 3 undecies. Personajes humanos y sonidos de A12 (29/11/2026)
+
+**Microsoft Rocketbox Avatar Library** (científicos, técnicos, profesor e ingeniera):
+- **Origen:** https://github.com/microsoft/Microsoft-Rocketbox. Licencia **MIT**: Copyright (c) Microsoft Corporation. Se puede usar, modificar y redistribuir conservando el aviso de copyright y de permiso del `LICENSE.md` original.
+- **Avatares usados:**
+  - `Medical_Female_01/02/03`, `Medical_Male_01/02/03/04/05`, `Construction_Female_01`; desde A12.11 también `Business_Female_02` y `Construction_Male_01`;
+  - en `Assets/_Eclipse/Datuak/Pertsonaiak/Rocketbox/` (FBX original y texturas convertidas o reducidas);
+  - prefabs en `Assets/Resources/Pertsonaiak/`.
+- **Modificaciones propias:**
+  - texturas a JPG/PNG redimensionadas;
+  - uniformes recoloreados (`Medical_Female_03`, `Medical_Male_02`, `Construction_Female_01`);
+  - etiqueta «PARAMEDIC» sustituida por «ECLIPSE · TEKNIKARIA» (A12.2) y, en A12.11, por «ECLIPSE · MANTENTZEA».
+  - **A12.11:**
+    - vestuario por puesto, recoloreado desde los TGA originales: abrigo del profesor (`Medical_Male_03`), ropa técnica grafito de ingeniería (`Construction_Female_01`, `Business_Female_02`), uniforme industrial de mantenimiento (`Medical_Female_03`, `Medical_Male_02`, `Construction_Male_01`);
+    - visera de malla de `Construction_Male_01` convertida en visera transparente ahumada;
+    - verde del normal map `m154_head_normal` invertido al importar;
+    - mallas derivadas `*_Malla_ECL_A12_11.asset` (orden de submallas, normales del pelo y doble cara de gafas y visera);
+    - estetoscopio del profesor oculto.
+- **Artículo de referencia:** Gonzalez-Franco et al., *The Rocketbox library and the utility of freely available rigged avatars*, Frontiers in Virtual Reality (2020), DOI 10.3389/frvir.2020.561558.
+- Personajes ficticios genéricos; no reproducen a personas reales.
+
+**Sonidos de defensa de la katana** (`Assets/Resources/Audioa/A12/Katana/`):
+- Procesados con `a12_audioa_defentsa.py` a partir de grabaciones CC0 ya registradas en §3 octies:
+  - *Vehicle weapons & apparel* (sword-knife-clash);
+  - StarNinjas *Sword clash*;
+  - Kenney *Impact Sounds*;
+  - artisticdude *Swishes*.
+
+**Sonidos de enemigos, aliados y jefe** (`Assets/Resources/Audioa/A12/{Infektatua,Azkarra,Ustela,Soldaduak,Nagusia}/`):
+- **Criaturas** (infectado, infectado rápido, soldado corrompido y jefe «Esperimentua 004»): procesados (tono, filtros, capas, longitud y sonoridad) a partir de *80 CC0 creature SFX* (rubberduck, OpenGameArt, **CC0**, ya en §3) y, en el jefe, Kenney *Impact Sounds* (**CC0**). Scripts: `a12_audioa_infektatuak.py`, `a12_audioa_ustela.py` y `a12_audioa_nagusia.py`. El latido del jefe es sintetizado (propio).
+- **Voces de los soldados aliados** (13 frases) y **susurros del jefe** (4 frases invertidas y deformadas): Piper con la voz **Antton** / **Maider** (HiTZ Zentroa – Aholab, **CC BY 4.0**; atribución en §3 decies). Scripts: `a12_piper_soldaduak.py` y `a12_piper_xuxurlak.py`.
+- Copias de trabajo y scripts: `~/ECLIPSE_babeskopia/a12_20261128/{audio,scripts}/`.
+
+**Jefe «Esperimentua 004»** (A12.9): cuerpo Rocketbox `Medical_Male_02` (**MIT**, arriba) con texturas propias generadas (`a12_rb_esperimentua.py`: piel, venas y mapa de emisión), proporciones e implantes creados en runtime con primitivas propias; animaciones UAL1/UAL2 (Quaternius, **CC0**).
+
+## 3 duodecies. Infectados avanzados y luces de personaje de A12.12 (29/11/2026): sin terceros nuevos
+
+- **Infectados avanzados** (`Medical_Male_02`, `Medical_Male_04` y `Medical_Female_03`, variante `Aurreratua`): modificaciones propias de los avatares Rocketbox (**MIT**, §3 undecies; se conserva el aviso):
+  - texturas generadas desde las originales (`a12_12_rb_aurreratua.py`): piel necrótica, ropa desgarrada con carne expuesta, sangre, biomasa, emisión, brillo y relieve;
+  - mallas deformadas `*_Aurreratua_Malla_ECL_A12_12.asset` (bultos y adelgazamientos asimétricos);
+  - datos de diseño en `Testurak_Aurreratua/deformazioa.json`.
+- **Piezas biomecánicas y orgánicas** (`Assets/_Eclipse/Datuak/Pertsonaiak/Infektatuak/`): **propias**, modeladas por script en Blender 5.2 (`a12_12_piezak.py`: tumor, espolones óseos, implante de columna, puertos de cuello y pecho, garras). La textura de carne `T_Inp_Haragia_*` es procedural y propia (`a12_12_haragi_testura.py`).
+- **Luces de personaje** (luz de conversación, rellenos y contornos por personaje, lámpara de los aliados): código propio; no añaden recursos.
+- Scripts y copias de trabajo: `~/ECLIPSE_babeskopia/a12_20261128/a12_12/scripts/`.
+- **Mixamo (Mutant), pendiente:** no se ha descargado nada. Cuando se integre, sus archivos irán fuera de Git: según la FAQ de Adobe, no se pueden redistribuir en bruto ni usar para entrenar modelos de IA.
+
 ## 4. Escenario (registrado antes de A2; no revisado en esta fecha)
 
 - `Sci Fi Modular Pack` (MagixBox) y `Sci-Fi Old rusty props PBR` (KMProd), de la Unity Asset Store, con los términos del **EULA de la Asset Store**. Están en `Assets/ThirdParty/` y no se publican.

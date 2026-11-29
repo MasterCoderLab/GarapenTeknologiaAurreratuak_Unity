@@ -29,6 +29,9 @@ namespace Eclipse.Borroka
         [SerializeField] private float _jarraituAbiadura = 4.2f;
         [SerializeField] private float _bilatuAbiadura = 2.2f;
 
+        [Tooltip("A12.1: erasoa armaz egina (soldaduak): blokeoan metal-soinua. False: atzaparrak edo eskuak (soinu organikoa).")]
+        [SerializeField] private bool _erasoMetalikoa;
+
         [Tooltip("Txundidura baten ondoren beste bat onartu arte (s). 0: kolpe bakoitzak txunditzen du.")]
         [SerializeField] private float _txundiTartea;
 
@@ -80,6 +83,78 @@ namespace Eclipse.Borroka
 
         public Animator Animatzailea => _animator;
 
+        /// <summary>A12.1: paradaren ondorengo txundidura (s): kontraerasorako leihoa (0,8 s) baino luzeagoa.</summary>
+        public const float ParadaTxundidura = 1.1f;
+
+        /// <summary>A12.1: jokalariak paratu dituen erasoak (probetarako).</summary>
+        public int Paratuak { get; private set; }
+
+        public int Blokeatuak { get; private set; }
+
+        /// <summary>A12.1: erasoa armaz egina (soinua).</summary>
+        public bool ErasoMetalikoa { get => _erasoMetalikoa; set => _erasoMetalikoa = value; }
+
+        /// <summary>A12.3: katanaren kaltearen biderkatzailea (familiaren arabera: haragi biguna &gt; 1, armadura &lt; 1).</summary>
+        public float KatanaBiderkatzailea { get; private set; } = 1f;
+
+        private bool _profilaEzarrita;
+
+        /// <summary>A12.5: armadura metalikoa (inpaktuetan txinpartak eta metal-soinua, odola buruan bakarrik).</summary>
+        public bool Armadura { get; private set; }
+
+        /// <summary>A12.3: tiroen (EMP, fusila) kaltearen biderkatzailea.</summary>
+        public float TiroBiderkatzailea { get; private set; } = 1f;
+
+        /// <summary>A12.9: biderkatzaileak egoeraren arabera aldatu (adib. nagusiaren nukleoa agerian txundituta dagoenean).</summary>
+        public void BiderkatzaileakEzarri(float katana, float tiroa)
+        {
+            KatanaBiderkatzailea = Mathf.Max(0f, katana);
+            TiroBiderkatzailea = Mathf.Max(0f, tiroa);
+        }
+
+        /// <summary>
+        /// A12.3: familia baten profila ezarri (EtsaiFamiliaOsagaia-k, Awake-ren aurretik edo ondoren): balioak eta egoera-makina berria.
+        /// Kalterik jaso aurretik bakarrik deitu behar da.
+        /// </summary>
+        public void ProfilaEzarri(in EtsaiProfila p)
+        {
+            _bizitza = p.Bizitza;
+            _erasoKaltea = p.Kaltea;
+            _jarraituAbiadura = p.Jarraitu;
+            _bilatuAbiadura = p.Bilatu;
+            _ikusDistantzia = p.IkusDistantzia;
+            _txundiTartea = p.TxundiTartea;
+            _erasoMetalikoa = p.Metalikoa;
+            _profilaEzarrita = true;
+            Armadura = p.Metalikoa;
+            KatanaBiderkatzailea = p.KatanaBiderkatzailea;
+            TiroBiderkatzailea = p.TiroBiderkatzailea;
+            _makina = new EtsaiEgoeraMakina(p.ErasoTartea, p.ErasoIraupena, p.KolpeUnea, p.TxundiDenbora, 4f, p.TxundiTartea);
+            _bizitzaLogika = new BizitzaLogika(_bizitza);
+        }
+
+        /// <summary>A12.1: txundidura behartua (parada, kontraerasoa) eta atzerakada; animazioa "Kaltea".</summary>
+        public void Txunditu(float iraupena, Vector3 bultzada)
+        {
+            if (!Bizirik)
+            {
+                return;
+            }
+
+            _makina.Txunditu(iraupena);
+            EgoeraJakinarazi();
+            if (_animator != null)
+            {
+                _animator.SetTrigger(KalteaId);
+            }
+
+            if (_agentea.isOnNavMesh && bultzada.sqrMagnitude > 1e-6f)
+            {
+                bultzada.y = 0f;
+                _agentea.Move(bultzada);
+            }
+        }
+
         /// <summary>Jasotako azken kaltea (desmenbratzea: zatia tiroaren norabidean botatzeko).</summary>
         public KalteInfo AzkenKaltea { get; private set; }
 
@@ -115,8 +190,12 @@ namespace Eclipse.Borroka
         private void Awake()
         {
             _agentea = GetComponent<NavMeshAgent>();
-            _makina = new EtsaiEgoeraMakina(txundiTartea: _txundiTartea);
-            _bizitzaLogika = new BizitzaLogika(_bizitza);
+            if (!_profilaEzarrita)
+            {
+                _makina = new EtsaiEgoeraMakina(txundiTartea: _txundiTartea);
+                _bizitzaLogika = new BizitzaLogika(_bizitza);
+            }
+
             _gorputza = new GorputzKalteLogika();
             _azkenLekua = transform.position;
         }
@@ -237,7 +316,23 @@ namespace Eclipse.Borroka
                     if (npcErasotua == null)
                     {
                         Kolpeak++;
-                        _jokalaria.KalteaJaso(kolpea);
+                        DefentsaEmaitza defentsa = _jokalaria.ErasoaJaso(kolpea, true, _erasoMetalikoa);
+                        if (defentsa == DefentsaEmaitza.Parada)
+                        {
+                            // Paratua: atzera egin eta txundituta geratzen da (kontraerasorako aukera).
+                            Paratuak++;
+                            Txunditu(ParadaTxundidura, -bektorea.normalized * 0.35f);
+                        }
+                        else if (defentsa == DefentsaEmaitza.Blokeatua || defentsa == DefentsaEmaitza.Apurtua)
+                        {
+                            Blokeatuak++;
+                            if (_agentea.isOnNavMesh)
+                            {
+                                Vector3 atzera = -bektorea.normalized * 0.12f;
+                                atzera.y = 0f;
+                                _agentea.Move(atzera);
+                            }
+                        }
                     }
                     else
                     {
@@ -353,7 +448,8 @@ namespace Eclipse.Borroka
             AzkenKaltea = kaltea;
             ZonaKaltea zonaKaltea = _gorputza.Aplikatu(kaltea.Zona, kaltea.Kopurua);
             KalteEmaitza emaitza = _bizitzaLogika.KalteaHartu(zonaKaltea.Kaltea, Time.time);
-            if (_odola != null)
+            // A12.5: armadura (soldadu ustela): odola buruan bakarrik; gainerakoan txinpartak eta metal-soinua (ArmaduraInpaktuak).
+            if (_odola != null && (!Armadura || zonaKaltea.Zona == KalteZona.Burua))
             {
                 _odola.transform.SetPositionAndRotation(kaltea.Puntua, Quaternion.LookRotation(-kaltea.Norabidea));
                 _odola.Emit(zonaKaltea.Zona == KalteZona.Burua ? 40 : 24);
