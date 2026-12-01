@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_xani_m3
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: xani_m3
+  Hizlaria: XANI
+  Rola: "Irakaslea (ohia)  \xB7  Datu Atzipena eta XML"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: Ikasle bat... IKASLE BAT! LANA-ren datu-basetik zatoz, ezta? Protocol Zero-ren XML-a nahi duzu! Baina lehenik... non dago XML fitxategia?!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: hypjo_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: hypjo_1
+    Hizlaria: HypJo
+    Testua: protokoloa_zero.xml, erregistroek diote zuk daukazula. Lasai... utzi labana hori.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: xani_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: xani_2
+    Hizlaria: 
+    Testua: Java gabe ezin zara hemendik atera! DOM erabili behar duzu! Ez al duzu ezer ikasi?
+    Kodea: 
+    Alerta: 1
+    Jarraitu: hypjo_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: hypjo_2
+    Hizlaria: HypJo
+    Testua: PROGRAMATZAILEA NAIZ NI!
+    Kodea: 
+    Alerta: 0
+    Jarraitu: xani_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: xani_3
+    Hizlaria: 
+    Testua: Programatzailea... hi-hi-hi. Denek hori diote, Datu Atzipena gainditu aurretik. Erakutsiko didazu.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: galdera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: galdera
+    Hizlaria: 
+    Testua: Terminal hori ikusten duzu? Han dago ikasleak.xml. Javarekin irakurri behar duzu, nire bi galderei erantzunez. Prest?
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Bai. Erakutsi XML hori.
+      Hurrengoa: prest
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: XML? Gaur egun JSON erabiltzen da.
+      Hurrengoa: json
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Ez daukat denborarik zure jokoetarako.
+      Hurrengoa: denbora
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: prest
+    Hizlaria: 
+    Testua: 'Ondo... ONDO! Terminalera. Eta gogoratu: DocumentBuilder... edo ez. Hi-hi.'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - xani_proba
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: json
+    Hizlaria: 
+    Testua: JSON?! Giltzak eta komatxoak, eskemarik gabe! Terminalera, ORAIN!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - xani_proba
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: denbora
+    Hizlaria: 
+    Testua: Denbora? Hemen ez dago denborarik. Erreaktorea bezala. Terminalera, ikaslea!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - xani_proba
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 

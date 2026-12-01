@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_db_berreskurapena
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_db_berreskurapena
+  Izenburua: "Gorabehera #2711 \xB7 Berreskurapen-txostena"
+  Egilea: LANA / ECLIPSE-DB
+  Data: 27/11
+  Mota: 2
+  Testua: "1. Aldatutako erregistroak: 004, 007 eta 012 (eclipse_app, 03:13).\n2. JOIN: 004 eta 012 Erreaktorea sektoreko esperimentuak dira (Dr. Olano); 007 Laborategiakoa (Dr. Zabala).\n3. Berreskurapena babeskopia egiaztatutik (11-26 23:00), transakzio batean: 3 errenkada, COMMIT ondo.\n\nGalduta: 004 eta 012 esperimentuen Protocol Zero parametroak. Babeskopiak ere ez ditu.\nOharra (babeskopia, id = 4): \xABIkus erreaktoreko dokumentazioa: /erreaktorea/protokoloa_zero.xml \xB7 Arduraduna: XANI\xBB.\n\nNeurriak: PreparedStatement saioa hasteko kodean; eclipse_app kontuari SELECT bakarrik; transakzioak berreskurapenetan."
+  Pista: Protocol Zero-ren parametroak erreaktoreko XML dokumentuetan daude (XANI, Datu Atzipena).
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-DB-2711-B
+  Saila: "Datu-baseak \xB7 LANA"
+  Gaia: Esperimentuen berreskurapena
+  Maila: 3
+  Ahotsa: 

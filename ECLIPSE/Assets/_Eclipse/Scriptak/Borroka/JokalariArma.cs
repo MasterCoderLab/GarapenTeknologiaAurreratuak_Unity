@@ -45,7 +45,8 @@ namespace Eclipse.Borroka
 
     /// <summary>
     /// Jokalariaren armak (ArmaLogika-ren egokitzailea): EMP pistola (A3-A8) eta, A9-tik, fusila (Sci-Fi AK, CC BY). Sarrera: eskuineko botoia
-    /// apuntatu, ezkerrekoa tiro (fusila automatikoa: sakatuta eutsi), R birkargatu, 1 / 2 / Q / gurpila arma aldatu (mandoan RB edo gurutzea →).
+    /// apuntatu, ezkerrekoa tiro (fusila automatikoa: sakatuta eutsi), R birkargatu, 1 / 2 / 3 / Q / gurpila arma aldatu. A13.1: DualSense-n
+    /// L2 apuntatu, R2 tiro, □ birkargatu, gurutzea ← ↑ → EMP / fusila / katana eta R1 hurrengoa (Sarrera.Kontrolak).
     /// Tiroa erretikulatik (kameraren erdigunetik) kalkulatzen da, eta muturretik inpakturako lerroa egiaztatzen da: hormen ondoan ez dago
     /// tirorik horma zeharkatzen duenik. Bi armek kalte-bide bera dute (IKalteHartzailea): NPC-ek jokalariaren erasoa bezala jasotzen dute.
     /// Armak inbentarioan daude (GameSession); fusilaren munizioa misio batetik bestera saioan gordetzen da.
@@ -409,44 +410,39 @@ namespace Eclipse.Borroka
         {
             Logika.Eguneratu(Time.time);
             FusilLogika.Eguneratu(Time.time);
-            Mouse sagua = Mouse.current;
-            Keyboard teklatua = Keyboard.current;
-            Gamepad mandoa = Gamepad.current;
             bool katanaEguneratuta = false;
             bool jokoan = _kontrola != null && _kontrola.enabled && !_kontrola.SarreraBlokeatuta && !Hud.JokoMenua.PausanDago && (_bizitza == null || _bizitza.Bizirik)
                           && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita;
-            bool sagua1 = jokoan && Cursor.lockState == CursorLockMode.Locked && sagua != null && teklatua != null;
-            bool mando1 = jokoan && mandoa != null;
-            if (sagua1 || mando1)
+            if (jokoan)
             {
-                // A9: arma-aldaketa: 1 / 2, Q edo gurpila; mandoan RB edo gurutzea →.
-                if (sagua1 && teklatua.digit1Key.wasPressedThisFrame)
+                // A13.1: ekintzak Sarrera.Kontrolak-etik (teklatua eta sagua kurtsorea blokeatuta, lehen bezala; mandoa beti).
+                // Armak: 1 / 2 / 3 edo gurutzea ← ↑ →; hurrengoa: Q, gurpila edo R1.
+                if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.ArmaEmp))
                 {
                     ArmaAldatu(ArmaMota.Emp);
                 }
-                else if (sagua1 && teklatua.digit2Key.wasPressedThisFrame)
+                else if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.ArmaFusila))
                 {
                     ArmaAldatu(ArmaMota.Fusila);
                 }
-                else if (sagua1 && teklatua.digit3Key.wasPressedThisFrame)
+                else if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.ArmaKatana))
                 {
                     ArmaAldatu(ArmaMota.Katana);
                 }
-                else if ((sagua1 && (teklatua.qKey.wasPressedThisFrame || Mathf.Abs(sagua.scroll.ReadValue().y) > 0.1f))
-                         || (mando1 && (mandoa.rightShoulder.wasPressedThisFrame || mandoa.dpad.right.wasPressedThisFrame)))
+                else if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.ArmaHurrengoa) || Sarrera.Kontrolak.ArmaGurpila())
                 {
                     Txandakatu();
                 }
 
-                // A11: katana: ezkerreko botoia / RT: ukitu = eraso arina (konboa), eutsi = karga eta eraso astuna.
+                // A11: katana: ezkerreko botoia / R2: ukitu = eraso arina (konboa), eutsi = karga eta eraso astuna.
                 if (Aktiboa == ArmaMota.Katana && _katana != null)
                 {
                     Apuntatu(false);
-                    bool kSakatu = (sagua1 && sagua.leftButton.wasPressedThisFrame) || (mando1 && mandoa.rightTrigger.wasPressedThisFrame);
-                    bool kEutsi = (sagua1 && sagua.leftButton.isPressed) || (mando1 && mandoa.rightTrigger.ReadValue() > 0.5f);
-                    bool kAskatu = (sagua1 && sagua.leftButton.wasReleasedThisFrame) || (mando1 && mandoa.rightTrigger.wasReleasedThisFrame);
-                    // A12.1: blokeoa: eskuineko botoia / LT (katanarekin ez dago apuntatzerik; su-armekin apuntatzen jarraitzen du).
-                    bool kBlokeoa = (sagua1 && sagua.rightButton.isPressed) || (mando1 && mandoa.leftTrigger.ReadValue() > 0.5f);
+                    bool kSakatu = Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Tiro);
+                    bool kEutsi = Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Tiro);
+                    bool kAskatu = Sarrera.Kontrolak.Askatu(Sarrera.Ekintza.Tiro);
+                    // A12.1: blokeoa: eskuineko botoia / L2 (katanarekin ez dago apuntatzerik; su-armekin apuntatzen jarraitzen du).
+                    bool kBlokeoa = Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Apuntatu);
                     if (_katana.Logika.Egoera == KatanaEgoera.Gordeta && !Aldatzen)
                     {
                         _katana.Atera();
@@ -457,17 +453,16 @@ namespace Eclipse.Borroka
                 }
                 else
                 {
-                    // A7: sagua edo mandoa (LT apuntatu, RT tiro, X birkargatu).
-                    bool apuntatu = (sagua1 && sagua.rightButton.isPressed) || (mando1 && mandoa.leftTrigger.ReadValue() > 0.5f);
-                    Apuntatu(apuntatu);
-                    bool sakatuta = (sagua1 && sagua.leftButton.wasPressedThisFrame) || (mando1 && mandoa.rightTrigger.wasPressedThisFrame);
-                    bool eutsita = (sagua1 && sagua.leftButton.isPressed) || (mando1 && mandoa.rightTrigger.ReadValue() > 0.5f);
+                    // A7: sagua edo mandoa (L2 apuntatu, R2 tiro, □ birkargatu).
+                    Apuntatu(Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Apuntatu));
+                    bool sakatuta = Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Tiro);
+                    bool eutsita = Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Tiro);
                     if (sakatuta || (Aktiboa == ArmaMota.Fusila && eutsita))
                     {
                         TiroEgin(sakatuta);
                     }
 
-                    if ((sagua1 && teklatua.rKey.wasPressedThisFrame) || (mando1 && mandoa.buttonWest.wasPressedThisFrame))
+                    if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Birkargatu))
                     {
                         Birkargatu();
                     }
@@ -642,6 +637,8 @@ namespace Eclipse.Borroka
                 Jaurtiketa(fusila ? FusilKaltea : OinarriKaltea, fusila ? (Apuntatzen ? 0.4f : 1.5f) : 0f, fusila ? FusilZarata : ZarataErradioa, !fusila);
                 // A7: atzerakada (kamera gora apur bat, berez berreskuratzen da): armaren pisua. Fusilean txikiagoa, baina maizago.
                 _kontrola?.Atzerakada(fusila ? (Apuntatzen ? 0.3f : 0.5f) : (Apuntatzen ? 0.9f : 1.5f));
+                // A13.1: bibrazioa (mandoan): EMP kolpe zorrotza, fusila laburragoa eta arinagoa.
+                Sarrera.Kontrolak.Bibratu(fusila ? 0.12f : 0.25f, fusila ? 0.3f : 0.45f, fusila ? 0.06f : 0.1f);
                 if (fusila)
                 {
                     _fusilIK?.Atzerakada();

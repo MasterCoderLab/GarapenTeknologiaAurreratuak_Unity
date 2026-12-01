@@ -52,9 +52,8 @@ namespace Eclipse.Misioak
 
         private void Update()
         {
-            Keyboard teklatua = Keyboard.current;
-            UnityEngine.InputSystem.Gamepad mandoa = UnityEngine.InputSystem.Gamepad.current;
-            bool erabili = (teklatua != null && teklatua.eKey.wasPressedThisFrame) || (mandoa != null && mandoa.buttonNorth.wasPressedThisFrame);
+            // A13.1: E edo △ (Sarrera.Kontrolak).
+            bool erabili = Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Erabili);
             if (JokalariaBarruan && erabili && !Hud.JokoMenua.PausanDago && !Narratiba.NarratibaKudeatzailea.Irekita
                 && (_kudeatzailea == null || !_kudeatzailea.InterfazeaIrekita))
             {

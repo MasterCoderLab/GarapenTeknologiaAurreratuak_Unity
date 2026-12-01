@@ -1,0 +1,198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8061334144917554103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5148971788155995401}
+  - component: {fileID: 298074706967467541}
+  - component: {fileID: 59180226759392900}
+  - component: {fileID: 6504199513322412060}
+  - component: {fileID: 3538033726172662292}
+  m_Layer: 0
+  m_Name: PF_Npc_Xani
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5148971788155995401
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8061334144917554103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8384560425485224954}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &298074706967467541
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8061334144917554103}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3
+  m_Height: 1.8
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &59180226759392900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8061334144917554103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82ea5173a40da031da78faf5c829c966, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.NpcElkarrizketa
+  _elkarrizketa: {fileID: 11400000, guid: afff75d8d767c0b0da60f73abaeafe0b, type: 2}
+  _izena: XANI
+  _erradioa: 2.6
+  _burua: {fileID: 1081684143359974522}
+  _ezkutatuBanderarekin: xani_etsai
+  _ondorengoa: {fileID: 11400000, guid: 6c1c43d5148a36d3a9ad9cc91b622d47, type: 2}
+  _ondorengoBandera: xani_proba
+--- !u!114 &6504199513322412060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8061334144917554103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc68cb73cc8f310728046201f92ab598, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.IrakasleEtsaia
+  _gertaera: xani_etsai
+  _bizitza: 650
+  _saria: {fileID: 0}
+  _sariAurrefab: {fileID: 0}
+  _kolorea: {r: 0.55, g: 0.08, b: 0.06, a: 1}
+  _etsaiBidea: Borroka/PF_Etsaia_Xani
+  _garaipenBandera: xani_garaituta
+  _etsaiIzena: Xani_Eraldatua
+--- !u!114 &3538033726172662292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8061334144917554103}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69f557140373c4b18b021e62772de03b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.XaniKontrola
+  _ikusDistantzia: 11
+  _elkarrizketaDistantzia: 2.2
+  _abiadura: 1.15
+--- !u!1001 &8345530980729433105
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5148971788155995401}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_Name
+      value: Eredua
+      objectReference: {fileID: 0}
+    - target: {fileID: 1676831429412873536, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2d0e71b599cbde321a127063217ea560, type: 2}
+    - target: {fileID: 1676831429412873536, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2d0e71b599cbde321a127063217ea560, type: 2}
+    - target: {fileID: 5866666021909216657, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: d6ce094d27e9344b28a93453ce42f17c, type: 2}
+    - target: {fileID: 5866666021909216657, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+--- !u!4 &1081684143359974522 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -228661264086077333, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+  m_PrefabInstance: {fileID: 8345530980729433105}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8384560425485224954 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e57d2121497eb333eb35d3d5c7532674, type: 3}
+  m_PrefabInstance: {fileID: 8345530980729433105}
+  m_PrefabAsset: {fileID: 0}

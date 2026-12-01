@@ -27,6 +27,18 @@ namespace Eclipse.Narratiba
         [SerializeField] private DokumentuDatuak _saria;
         [SerializeField] private GameObject _sariAurrefab;
         [SerializeField] private Color _kolorea = new Color(0.55f, 0.08f, 0.06f);
+        // A14.2: aukerakoak (lehenetsiak = irakaslearen portaera, A11–A12): etsaiaren aurrefabrikatua, garaipen-bandera eta izena (XANI).
+        [SerializeField] private string _etsaiBidea = InfektatuBidea;
+        [SerializeField] private string _garaipenBandera = "irakaslea_garaituta";
+        [SerializeField] private string _etsaiIzena = "Irakaslea_Eraldatua";
+        // A14.5: partida kargatzean egoera berreskuratu (aukerakoa; LANA): garaituta → NPC-a kendu; eraldatuta baina garaitu gabe → berriz eraldatu.
+        // Lehenetsia false: Iruzkieta (A11) eta XANI (XaniKontrola-k berak egiten du) ez dira aldatzen.
+        [SerializeField] private bool _kargatzeanBerreskuratu;
+
+        /// <summary>A14.2: etsaia sortu eta konfiguratu ondoren (beste osagai batek osatzeko: adib. XANI-ren aizkora eta abisua).</summary>
+        public event System.Action<Etsaia> EtsaiaSortuta;
+
+        public string GaraipenBandera => _garaipenBandera;
 
         /// <summary>Sortutako etsaia (null: oraindik ez).</summary>
         public Etsaia Etsaia { get; private set; }
@@ -42,12 +54,58 @@ namespace Eclipse.Narratiba
 
         public GameObject SariObjektua { get; private set; }
 
+        /// <summary>A14.2: etsaiaren aurrefabrikatua (Resources), garaipenean jartzen den bandera eta etsaiaren izena (hutsik: lehenetsia).</summary>
+        public void EtsaiaKonfiguratu(string etsaiBidea, string garaipenBandera, string etsaiIzena)
+        {
+            _etsaiBidea = string.IsNullOrEmpty(etsaiBidea) ? InfektatuBidea : etsaiBidea;
+            _garaipenBandera = string.IsNullOrEmpty(garaipenBandera) ? "irakaslea_garaituta" : garaipenBandera;
+            _etsaiIzena = string.IsNullOrEmpty(etsaiIzena) ? "Irakaslea_Eraldatua" : etsaiIzena;
+        }
+
+        /// <summary>
+        /// A14.2: eraldaketa zuzenean abiarazi (adib. partida gordetzean gertaera jada gertatua zegoen baina etsaia garaitu gabe): ez du
+        /// elkarrizketa itxaroten ez eta gertaera berriro jaurtitzen.
+        /// </summary>
+        public void EraldaketaBerreskuratu()
+        {
+            if (!Eraldatuta)
+            {
+                Eraldatuta = true;
+                StartCoroutine(Eraldatu());
+            }
+        }
+
         public void Konfiguratu(DokumentuDatuak saria, GameObject sariAurrefab, float bizitza = 240f, string gertaera = "irakaslea_etsai")
         {
             _saria = saria;
             _sariAurrefab = sariAurrefab;
             _bizitza = bizitza;
             _gertaera = gertaera;
+        }
+
+        /// <summary>A14.5: partida kargatzean egoera berreskuratu (LanaTresna-k gaitzen du LANA-rentzat).</summary>
+        public void BerreskuratzeaGaitu(bool gaitu) => _kargatzeanBerreskuratu = gaitu;
+
+        private IEnumerator Start()
+        {
+            if (!_kargatzeanBerreskuratu)
+            {
+                yield break;
+            }
+
+            // Fotograma bat itxaron: NarratibaMisioKargatzailea-k NPC-a konfiguratu (itxura, garaipen-helburua) eta saioa kargatuta egon dadin.
+            yield return null;
+            NarratibaEgoera egoera = NarratibaKudeatzailea.Egoera;
+            if (egoera.Bandera(_garaipenBandera))
+            {
+                Debug.Log($"{Marka}_BERRESKURATUA {name}: garaituta (NPC-a kenduta)");
+                gameObject.SetActive(false);
+            }
+            else if (egoera.Bandera(_gertaera))
+            {
+                Debug.Log($"{Marka}_BERRESKURATUA {name}: eraldatuta (berriz etsai)");
+                EraldaketaBerreskuratu();
+            }
         }
 
         private void OnEnable() => NarratibaKudeatzailea.Gertaera += Entzun;
@@ -196,7 +254,8 @@ namespace Eclipse.Narratiba
             Destroy(argiObj, 0.1f);
             // A12.3: irakaslea BERE bertsio infektatu bihurtzen da (ez manikia): familia infektatua + bere itxura (Rocketbox _Infektatua).
             string itxura = Npc.NpcItxura.Unekoa(gameObject);
-            GameObject aurrefab = (itxura != null ? Resources.Load<GameObject>(InfektatuBidea) : null) ?? Resources.Load<GameObject>(EtsaiBidea);
+            GameObject aurrefab = (itxura != null ? Resources.Load<GameObject>(string.IsNullOrEmpty(_etsaiBidea) ? InfektatuBidea : _etsaiBidea) : null)
+                                  ?? Resources.Load<GameObject>(EtsaiBidea);
             if (aurrefab == null)
             {
                 Debug.LogError($"{Marka}_ERROR Ez dago Resources/{EtsaiBidea}: eraldaketarik gabe.");
@@ -213,7 +272,7 @@ namespace Eclipse.Narratiba
             Vector3 begira = jokalaria != null ? jokalaria.transform.position - lekua : transform.forward;
             begira.y = 0f;
             GameObject etsaiObj = Instantiate(aurrefab, lekua, Quaternion.LookRotation(begira.sqrMagnitude > 0.01f ? begira.normalized : transform.forward));
-            etsaiObj.name = "Irakaslea_Eraldatua";
+            etsaiObj.name = string.IsNullOrEmpty(_etsaiIzena) ? "Irakaslea_Eraldatua" : _etsaiIzena;
             Etsaia = etsaiObj.GetComponent<Etsaia>();
             if (Etsaia != null)
             {
@@ -256,6 +315,10 @@ namespace Eclipse.Narratiba
             }
 
             Debug.Log($"{Marka}_ERALDATUTA etsaia {lekua} bizitza {_bizitza:0}");
+            if (Etsaia != null)
+            {
+                EtsaiaSortuta?.Invoke(Etsaia);
+            }
         }
 
         /// <summary>A11.10: eraldaketaren ahotsa (v3-ko munstro-ahotsak, Resources-en), 3D irakaslearen lekuan, erorketa linealarekin.</summary>
@@ -286,7 +349,7 @@ namespace Eclipse.Narratiba
         {
             Garaituta = true;
             Jokoa.SoinuLaguntzailea.Jo2D("Audioa/A11/Musika/Musika_Garaipena", 0.8f, 1f, Jokoa.SoinuMota.Musika);
-            NarratibaKudeatzailea.Egoera.BanderaJarri("irakaslea_garaituta");
+            NarratibaKudeatzailea.Egoera.BanderaJarri(string.IsNullOrEmpty(_garaipenBandera) ? "irakaslea_garaituta" : _garaipenBandera);
             // A11: misioan, garaipenak helburu narratiboa betetzen du (NarratibaMisioa; adib. M1-en "irakaslea").
             if (!string.IsNullOrEmpty(GaraipenHelburua))
             {

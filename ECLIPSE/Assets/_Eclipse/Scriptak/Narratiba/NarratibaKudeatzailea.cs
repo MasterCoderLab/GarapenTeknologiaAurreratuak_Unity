@@ -139,6 +139,22 @@ namespace Eclipse.Narratiba
         private Text _testua;
         private Text _erantzunak;
         private Text _elkLaguntza;
+        private Sarrera.KontrolLaguntza _elkIkonoak;
+        private Sarrera.KontrolLaguntza _abisuIkonoak;
+        // A14: kode-panela (TMP monospazioa, koloreztatua) eta erantzun-lerroak (sagua: gainetik pasatu eta klik). Kurtsorea erantzunak daudenean
+        // askatzen da (azken gailua teklatua/sagua bada) eta elkarrizketa ixtean berreskuratzen.
+        private RectTransform _kodePanela;
+        private TMPro.TextMeshProUGUI _kodeTestua;
+        private TMPro.TextMeshProUGUI _kodeZenbakiak;
+        private Text _kodeHizkuntza;
+        private readonly List<ErantzunLerroa> _erantzunLerroak = new List<ErantzunLerroa>();
+        private bool _elkKurtsoreaAskatuta;
+        private CursorLockMode _elkAurrekoKurtsorea = CursorLockMode.Locked;
+        private const int ErantzunLerroGehienez = 6;
+        private const float TestuZabalera = 720f;
+        private const float ErantzunZabalera = 520f;
+        private const float KodeTestuZabalera = 360f;
+        private const float KodeErantzunZabalera = 860f;
         // A11.11: artxiboa TextMeshPro-rekin (ArtxiboPanela): fitxa bakoitzeko hautapena, ikusita-markaren denbora, makilaren errepikapena
         // eta kurtsorearen aurreko egoera (artxiboan sagua askatzen da klik egiteko).
         private ArtxiboPanela _artxiboa;
@@ -213,7 +229,7 @@ namespace Eclipse.Narratiba
             int pistak = Resources.LoadAll<DokumentuDatuak>("Narratiba").Count(d => !string.IsNullOrEmpty(d.Pista) && e.Irakurrita(d.Id));
             int berriak = e.IkusiGabeak;
             return $"DOKUMENTUAK <b>{e.Dokumentuak.Count}/{guztira}</b>{(berriak > 0 ? $"  <color=#FFB833>● {berriak} berri</color>" : string.Empty)}"
-                   + $"   ·   PISTAK <b>{pistak}</b>   ·   ERABAKIAK <b>{e.Erabakiak.Count}</b>        <color=#5E7380>[J] / [Gurutzea ←]  Ireki</color>";
+                   + $"   ·   PISTAK <b>{pistak}</b>   ·   ERABAKIAK <b>{e.Erabakiak.Count}</b>        <color=#5E7380>{(Sarrera.Kontrolak.MandoModuan ? "[R1]  Artxiboa" : "[J]  Ireki")}</color>";
         }
 
         public DokumentuDatuak Dokumentua(string id) => !string.IsNullOrEmpty(id) && _dokumentuak.TryGetValue(id, out DokumentuDatuak d) ? d : null;
@@ -330,6 +346,8 @@ namespace Eclipse.Narratiba
             SoinuLaguntzailea.AhotsaGelditu();
             _modua = Modua.Ezer;
             _elkPanela.gameObject.SetActive(false);
+            _kodePanela.gameObject.SetActive(false);
+            KurtsoreaElkarrizketan(false);
             _artxiboa.Erakutsi(false);
             if (artxiboa)
             {
@@ -359,7 +377,7 @@ namespace Eclipse.Narratiba
 
             if (!IdazketaAmaituta())
             {
-                _idatzita = _idazteko.Length;
+                IdazketaOsatu();
                 return true;
             }
 
@@ -391,7 +409,7 @@ namespace Eclipse.Narratiba
 
             if (!IdazketaAmaituta())
             {
-                _idatzita = _idazteko.Length;
+                IdazketaOsatu();
                 return true;
             }
 
@@ -515,6 +533,16 @@ namespace Eclipse.Narratiba
 
         private bool IdazketaAmaituta() => _idatzita >= _idazteko.Length;
 
+        /// <summary>
+        /// A13.1: idazketa saltatu (E / ✕ / △ edo 1–4) eta erantzunak berehala erakutsi. Lehen, saltatzean "idazketa amaitu da" trantsizioa
+        /// galtzen zen: erantzunak ez ziren agertzen eta E/✕-k ez zuen baieztatzen geziak (↑↓) sakatu arte.
+        /// </summary>
+        private void IdazketaOsatu()
+        {
+            _idatzita = _idazteko.Length;
+            ErantzunakEguneratu();
+        }
+
         private void NodoaErakutsi()
         {
             ElkarrizketaNodoa n = _elkarrizketa.Unekoa;
@@ -544,6 +572,7 @@ namespace Eclipse.Narratiba
                 SoinuLaguntzailea.Ahotsa(ahotsa, n.Alerta ? 1f : 0.95f);
             }
 
+            KodeaErakutsi(n.Kodea);
             ErantzunakEguneratu();
         }
 
@@ -560,7 +589,9 @@ namespace Eclipse.Narratiba
             {
                 _erantzunakNoiz = float.MaxValue;
                 _erantzunak.text = string.Empty;
+                ErantzunLerroakEguneratu(e, false);
                 _elkLaguntza.text = IdazketaAmaituta() ? "[E]  Jarraitu" : "[E]  Saltatu";
+                _elkIkonoak.Ezarri("<Keyboard>/e", "<Gamepad>/buttonSouth", IdazketaAmaituta() ? "Jarraitu" : "Saltatu");
                 return;
             }
 
@@ -571,7 +602,214 @@ namespace Eclipse.Narratiba
 
             _erantzunak.text = string.Join("\n", e.Select((x, i) =>
                 i == _hautatua ? $"<color=#FFB833>►  {i + 1}.  {x.Testua}</color>" : $"<color=#8FA3AE>     {i + 1}.  {x.Testua}</color>"));
+            ErantzunLerroakEguneratu(e, true);
+            EbentuSistemaZiurtatu();
+            KurtsoreaElkarrizketan(!Sarrera.Kontrolak.MandoModuan);
             _elkLaguntza.text = "[1-4]  Erantzun     [↑↓]  Hautatu     [E]  Baieztatu";
+            _elkIkonoak.Ezarri("pc:1–4  Erantzun   ", "<Keyboard>/upArrow", "<Keyboard>/downArrow", "<Gamepad>/dpad/up", "<Gamepad>/dpad/down", "Hautatu   ",
+                "<Mouse>/leftButton", "<Keyboard>/e", "<Gamepad>/buttonSouth", "Baieztatu");
+        }
+
+        // ---------- A14: erantzun-lerroak (sagua) eta kode-panela ----------
+
+        /// <summary>A14: saguarekin erantzun baten gainetik pasatzean hautatu (teklatuaren ↑↓ bezala).</summary>
+        public void SaguaGainetik(int indizea)
+        {
+            if (_modua != Modua.Elkarrizketa || _elkarrizketa == null || !IdazketaAmaituta() || indizea == _hautatua
+                || indizea < 0 || indizea >= _elkarrizketa.Erantzunak.Count)
+            {
+                return;
+            }
+
+            _hautatua = indizea;
+            SoinuLaguntzailea.Jo2D(UiKarpeta + "UI_Aukera", 0.6f);
+            ErantzunakEguneratu();
+        }
+
+        /// <summary>A14: saguarekin klik: erantzuna baieztatu (BaieztatzeTartea igaro ondoren, nahi gabeko klikak saihesteko).</summary>
+        public void SaguKlik(int indizea)
+        {
+            if (_modua == Modua.Elkarrizketa && _elkarrizketa != null && Time.unscaledTime - _erantzunakNoiz >= BaieztatzeTartea)
+            {
+                Erantzun(indizea);
+            }
+        }
+
+        private void ErantzunLerroakSortu()
+        {
+            TMPro.TMP_FontAsset monoa = Resources.Load<TMPro.TMP_FontAsset>("Letrak/SourceCodePro-Regular SDF");
+            for (int i = 0; i < ErantzunLerroGehienez; i++)
+            {
+                RectTransform rt = _f.Elementua($"Erantzuna_{i}", _elkPanela);
+                rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                Image atzealdea = rt.gameObject.AddComponent<Image>();
+                atzealdea.color = new Color(1f, 0.72f, 0.2f, 0f);
+                atzealdea.raycastTarget = true;
+                Text testua = _f.Testua("Testua", rt, 25, HudKoloreak.Grisa);
+                testua.supportRichText = true;
+                HudFabrika.Bete(testua.rectTransform);
+                testua.rectTransform.offsetMin = new Vector2(8f, 0f);
+                testua.rectTransform.offsetMax = new Vector2(-6f, 0f);
+                var kodeObj = new GameObject("Kodea", typeof(RectTransform));
+                kodeObj.transform.SetParent(rt, false);
+                var kodea = kodeObj.AddComponent<TMPro.TextMeshProUGUI>();
+                if (monoa != null)
+                {
+                    kodea.font = monoa;
+                }
+
+                kodea.fontSize = 22f;
+                kodea.richText = true;
+                kodea.raycastTarget = false;
+                kodea.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                kodea.alignment = TMPro.TextAlignmentOptions.TopLeft;
+                HudFabrika.Bete(kodea.rectTransform);
+                kodea.rectTransform.offsetMin = new Vector2(8f, 0f);
+                kodea.rectTransform.offsetMax = new Vector2(-6f, 0f);
+                var lerroa = rt.gameObject.AddComponent<ErantzunLerroa>();
+                lerroa.Konfiguratu(this, i, atzealdea, testua, kodea);
+                rt.gameObject.SetActive(false);
+                _erantzunLerroak.Add(lerroa);
+            }
+        }
+
+        /// <summary>Erantzun bakoitza bere lerroan: hautatua anbarrez (►), besteak grisez; «//» iruzkinak monospazioan. Altuera testuaren araberakoa.</summary>
+        private void ErantzunLerroakEguneratu(IReadOnlyList<ElkarrizketaErantzuna> e, bool ikusgai)
+        {
+            bool kodeModua = _elkarrizketa?.Unekoa != null && !string.IsNullOrEmpty(_elkarrizketa.Unekoa.Kodea);
+            float zabalera = kodeModua ? KodeErantzunZabalera : ErantzunZabalera;
+            // Kode-moduan zutabea zabalagoa da: izen- eta rol-lerroaren azpitik hasten da (ez gainjartzeko).
+            float y = kodeModua ? -104f : -40f;
+            for (int i = 0; i < _erantzunLerroak.Count; i++)
+            {
+                ErantzunLerroa l = _erantzunLerroak[i];
+                bool aktiboa = ikusgai && i < e.Count;
+                l.gameObject.SetActive(aktiboa);
+                if (!aktiboa)
+                {
+                    continue;
+                }
+
+                bool hautatua = i == _hautatua;
+                string testua = e[i].Testua ?? string.Empty;
+                // Kode-erantzunak: «//» iruzkinak (A14.1) eta «`»-z hasten direnak (A14.2: metodoak, irteerak): monospazioan.
+                bool iruzkina = testua.TrimStart().StartsWith("//", StringComparison.Ordinal);
+                bool kodeErantzuna = testua.StartsWith("`", StringComparison.Ordinal);
+                bool kodea = iruzkina || kodeErantzuna;
+                string kolorea = hautatua ? "#FFB833" : "#8FA3AE";
+                string aurrizkia = hautatua ? "►  " : "    ";
+                var rt = (RectTransform)l.transform;
+                rt.sizeDelta = new Vector2(zabalera, 40f);
+                l.Testua.enabled = !kodea;
+                l.Kodea.enabled = kodea;
+                float altuera;
+                if (kodea)
+                {
+                    // Koska zintzilikatua (indent): bigarren lerroa iruzkinaren hasierarekin lerrokatuta, ez zenbakiaren azpian.
+                    string gorputza = kodeErantzuna
+                        ? hautatua ? $"<color=#FFD27A>{KodeNabarmentzailea.IhesTestua(testua.Substring(1))}</color>" : KodeNabarmentzailea.Lerroa(testua.Substring(1))
+                        : $"<color={(hautatua ? "#FFD27A" : KodeNabarmentzailea.Iruzkina)}>{KodeNabarmentzailea.IhesTestua(testua)}</color>";
+                    l.Kodea.text = $"<color={kolorea}>{aurrizkia}{i + 1}.  </color><indent=4.6em>{gorputza}</indent>";
+                    altuera = l.Kodea.GetPreferredValues(l.Kodea.text, zabalera - 14f, 0f).y + 8f;
+                }
+                else
+                {
+                    l.Testua.text = $"<color={kolorea}>{aurrizkia}{i + 1}.  {testua}</color>";
+                    altuera = l.Testua.preferredHeight + 8f;
+                }
+
+                altuera = Mathf.Max(34f, altuera);
+                rt.sizeDelta = new Vector2(zabalera, altuera);
+                rt.anchoredPosition = new Vector2(-30f, y);
+                l.Atzealdea.color = new Color(1f, 0.72f, 0.2f, hautatua ? 0.10f : 0f);
+                y -= altuera + 6f;
+            }
+        }
+
+        /// <summary>Kurtsorea askatu (saguarekin aukeratzeko) edo aurreko egoerara itzuli (mandoa erabiltzen bada edo elkarrizketa amaitzean).</summary>
+        private void KurtsoreaElkarrizketan(bool askatu)
+        {
+            if (askatu && !_elkKurtsoreaAskatuta)
+            {
+                _elkAurrekoKurtsorea = Cursor.lockState;
+                _elkKurtsoreaAskatuta = true;
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+                EbentuSistemaZiurtatu();
+            }
+            else if (!askatu && _elkKurtsoreaAskatuta)
+            {
+                _elkKurtsoreaAskatuta = false;
+                Cursor.lockState = _elkAurrekoKurtsorea;
+                Cursor.visible = _elkAurrekoKurtsorea != CursorLockMode.Locked;
+            }
+        }
+
+        /// <summary>Saguaren gertaeretarako EventSystem bat (eszenan ez badago; artxiboak egiten duen bezala).</summary>
+        private static void EbentuSistemaZiurtatu()
+        {
+            if (EventSystem.current == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.AddComponent<EventSystem>();
+                es.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+            }
+        }
+
+        private void KodePanelaSortu(Transform erroa)
+        {
+            _kodePanela = HudFabrika.Kokatu(_f.Panela("KodePanela", erroa, HudKoloreak.Ziana, HudKoloreak.FondoIluna), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, 392f), new Vector2(1180f, 320f));
+            _kodeHizkuntza = _f.Testua("Hizkuntza", _kodePanela, 18, HudKoloreak.ZianIluna, TextAnchor.UpperRight, FontStyle.Bold);
+            HudFabrika.Kokatu(_kodeHizkuntza.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-18f, -12f), new Vector2(320f, 26f));
+            TMPro.TMP_FontAsset monoa = Resources.Load<TMPro.TMP_FontAsset>("Letrak/SourceCodePro-Regular SDF");
+            _kodeZenbakiak = KodeTestua("Zenbakiak", monoa, TMPro.TextAlignmentOptions.TopRight, new Color(0.37f, 0.45f, 0.5f));
+            HudFabrika.Kokatu(_kodeZenbakiak.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -40f), new Vector2(44f, 600f));
+            _kodeTestua = KodeTestua("Kodea", monoa, TMPro.TextAlignmentOptions.TopLeft, new Color(0.84f, 0.89f, 0.91f));
+            HudFabrika.Kokatu(_kodeTestua.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(76f, -40f), new Vector2(1180f - 100f, 600f));
+            _kodePanela.gameObject.SetActive(false);
+        }
+
+        private TMPro.TextMeshProUGUI KodeTestua(string izena, TMPro.TMP_FontAsset letra, TMPro.TextAlignmentOptions lerrokatzea, Color kolorea)
+        {
+            var o = new GameObject(izena, typeof(RectTransform));
+            o.transform.SetParent(_kodePanela, false);
+            var t = o.AddComponent<TMPro.TextMeshProUGUI>();
+            if (letra != null)
+            {
+                t.font = letra;
+            }
+
+            t.fontSize = 23f;
+            t.color = kolorea;
+            t.richText = true;
+            t.raycastTarget = false;
+            t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            t.alignment = lerrokatzea;
+            return t;
+        }
+
+        /// <summary>A14: nodoaren kodea erakutsi (Java/XML koloreztatua, lerro-zenbakiekin) edo panela ezkutatu; testu- eta erantzun-zabalerak egokitu.</summary>
+        private void KodeaErakutsi(string kodea)
+        {
+            bool badago = !string.IsNullOrEmpty(kodea);
+            _kodePanela.gameObject.SetActive(badago);
+            HudFabrika.Kokatu(_testua.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(292f, -104f),
+                new Vector2(badago ? KodeTestuZabalera : TestuZabalera, 210f));
+            if (!badago)
+            {
+                return;
+            }
+
+            string aberatsa = KodeNabarmentzailea.Koloreztatu(kodea);
+            int lerroak = aberatsa.Split('\n').Length;
+            _kodeTestua.text = aberatsa;
+            _kodeZenbakiak.text = string.Join("\n", Enumerable.Range(1, lerroak).Select(n => n.ToString()));
+            string[] blokeak = kodea.Replace("\r\n", "\n").Split(new[] { KodeNabarmentzailea.Bereizlea }, StringSplitOptions.None);
+            _kodeHizkuntza.text = string.Join("  ·  ", blokeak.Select(KodeNabarmentzailea.Hizkuntza).Distinct());
+            float altuera = _kodeTestua.GetPreferredValues(aberatsa, 2000f, 0f).y;
+            ((RectTransform)_kodePanela).sizeDelta = new Vector2(1180f, Mathf.Clamp(altuera + 58f, 120f, 620f));
         }
 
         private void Update()
@@ -601,17 +839,21 @@ namespace Eclipse.Narratiba
                 ErantzunakEguneratu();
             }
 
+            // A13.1: hautatu geziak / W S edo gurutzea ↑ ↓ (eta ezkerreko makila); erantzun 1–4 (teklatua); baieztatu E / Enter / Zuriunea
+            // edo ✕ / △ (Sarrera.Kontrolak).
             Keyboard t = Keyboard.current;
-            Gamepad m = Gamepad.current;
             int erantzunKop = _elkarrizketa.Erantzunak.Count;
             if (IdazketaAmaituta() && erantzunKop > 0)
             {
+                // A14: gailua aldatzen bada erantzunak ikusgai daudela (sagua mugitu / mandoa ukitu), kurtsoreak jarraitzen dio.
+                KurtsoreaElkarrizketan(!Sarrera.Kontrolak.MandoModuan);
                 int aurrekoa = _hautatua;
-                if ((t != null && (t.downArrowKey.wasPressedThisFrame || t.sKey.wasPressedThisFrame)) || (m != null && m.dpad.down.wasPressedThisFrame))
+                (bool makilaGora, bool makilaBehera) = MakilaErrepikapena();
+                if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelBehera) || makilaBehera)
                 {
                     _hautatua = (_hautatua + 1) % erantzunKop;
                 }
-                else if ((t != null && (t.upArrowKey.wasPressedThisFrame || t.wKey.wasPressedThisFrame)) || (m != null && m.dpad.up.wasPressedThisFrame))
+                else if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelGora) || makilaGora)
                 {
                     _hautatua = (_hautatua + erantzunKop - 1) % erantzunKop;
                 }
@@ -636,12 +878,30 @@ namespace Eclipse.Narratiba
                 }
             }
 
-            bool jarraitu = (t != null && (t.eKey.wasPressedThisFrame || t.enterKey.wasPressedThisFrame || t.spaceKey.wasPressedThisFrame))
-                            || (m != null && (m.buttonSouth.wasPressedThisFrame || m.buttonNorth.wasPressedThisFrame));
-            if (jarraitu)
+            if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelOnartu))
             {
                 Jarraitu();
             }
+        }
+
+        /// <summary>A13.1: ezkerreko makila zerrendetan: errepikapena 0,22 s-ro (artxiboan eta elkarrizketan).</summary>
+        private (bool gora, bool behera) MakilaErrepikapena()
+        {
+            Gamepad m = Gamepad.current;
+            float ly = m != null ? m.leftStick.ReadValue().y : 0f;
+            if (Mathf.Abs(ly) <= 0.6f)
+            {
+                _makilaHurrengoa = 0f;
+                return (false, false);
+            }
+
+            if (Time.unscaledTime < _makilaHurrengoa)
+            {
+                return (false, false);
+            }
+
+            _makilaHurrengoa = Time.unscaledTime + 0.22f;
+            return (ly > 0f, ly < 0f);
         }
 
         private void ArtxiboSarrera()
@@ -649,37 +909,38 @@ namespace Eclipse.Narratiba
             Keyboard t = Keyboard.current;
             Gamepad m = Gamepad.current;
             _artxiboa.Animatu();
+            _artxiboa.Laguntza(Sarrera.Kontrolak.MandoModuan);
             IkusitaEgiaztatu();
-            bool itxi = (t != null && (t.escapeKey.wasPressedThisFrame || t.jKey.wasPressedThisFrame || t.eKey.wasPressedThisFrame))
-                        || (m != null && (m.buttonEast.wasPressedThisFrame || m.selectButton.wasPressedThisFrame));
-            if (itxi)
+            if (Hud.HudKudeatzailea.PanelAldaketaFotograma == Time.frameCount)
             {
-                Itxi();
+                // HUD-etik fotograma honetan ireki da: sakatze bera ez da berriro prozesatzen.
                 return;
             }
 
-            // Ezkerreko makila: errepikapena (0,2 s) zerrendan mugitzeko.
-            bool makilaBehera = false;
-            bool makilaGora = false;
-            float ly = m != null ? m.leftStick.ReadValue().y : 0f;
-            if (Mathf.Abs(ly) > 0.6f)
+            // A13.1: itxi Esc / J / E edo ○; M / Create mapara eta Tab / panel taktila inbentariora; mandoan L1 / R1 datu-panelak.
+            bool itxi = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelAtzera) || Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.Artxiboa)
+                        || (t != null && t.eKey.wasPressedThisFrame);
+            int panela = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.Mapa) || Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaHurrengoa) ? 0
+                : Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.Inbentarioa) || Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaAurrekoa) ? 1 : -1;
+            if (panela >= 0 && Hud.HudKudeatzailea.Instantzia != null)
             {
-                if (Time.unscaledTime >= _makilaHurrengoa)
-                {
-                    makilaBehera = ly < 0f;
-                    makilaGora = ly > 0f;
-                    _makilaHurrengoa = Time.unscaledTime + 0.22f;
-                }
-            }
-            else
-            {
-                _makilaHurrengoa = 0f;
+                Itxi();
+                Hud.HudKudeatzailea.Instantzia.DatuPanela(panela);
+                return;
             }
 
-            bool behera = (t != null && (t.downArrowKey.wasPressedThisFrame || t.sKey.wasPressedThisFrame)) || (m != null && m.dpad.down.wasPressedThisFrame) || makilaBehera;
-            bool gora = (t != null && (t.upArrowKey.wasPressedThisFrame || t.wKey.wasPressedThisFrame)) || (m != null && m.dpad.up.wasPressedThisFrame) || makilaGora;
-            bool eskuina = (t != null && (t.rightArrowKey.wasPressedThisFrame || t.dKey.wasPressedThisFrame)) || (m != null && (m.dpad.right.wasPressedThisFrame || m.rightShoulder.wasPressedThisFrame));
-            bool ezkerra = (t != null && (t.leftArrowKey.wasPressedThisFrame || t.aKey.wasPressedThisFrame)) || (m != null && (m.dpad.left.wasPressedThisFrame || m.leftShoulder.wasPressedThisFrame));
+            if (itxi)
+            {
+                Itxi();
+                Sarrera.Kontrolak.JokoaEten();
+                return;
+            }
+
+            (bool makilaGora, bool makilaBehera) = MakilaErrepikapena();
+            bool behera = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelBehera) || makilaBehera;
+            bool gora = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelGora) || makilaGora;
+            bool eskuina = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelEskuina);
+            bool ezkerra = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelEzkerra);
             if (behera || gora)
             {
                 HautapenaMugitu(behera ? 1 : -1, true);
@@ -828,18 +1089,24 @@ namespace Eclipse.Narratiba
             if (_hurbilena != null)
             {
                 _abisuTestua.text = $"[E]  {_hurbilena.Etiketa}";
+                _abisuIkonoak.Ezarri("@Erabili", _hurbilena.Etiketa);
             }
 
-            Keyboard t = Keyboard.current;
-            Gamepad m = Gamepad.current;
-            if (_hurbilena != null && ((t != null && t.eKey.wasPressedThisFrame) || (m != null && m.buttonNorth.wasPressedThisFrame)))
+            // A13.1: E / △ erabili; J artxiboa (mandoan: mapatik L1, datu-panelak).
+            if (_hurbilena != null && Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Erabili))
             {
                 _hurbilena.Erabili(this);
             }
-            else if (j != null && !JokoMenua.PausanDago && ((t != null && t.jKey.wasPressedThisFrame) || (m != null && m.dpad.left.wasPressedThisFrame)))
+            else if (j != null && !JokoMenua.PausanDago && Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Artxiboa))
             {
-                // A11.11: mandoan gurutzea ← (librea: ↑ linterna, → arma, ↓ inbentarioa).
-                ArtxiboaIreki();
+                if (Hud.HudKudeatzailea.Instantzia != null)
+                {
+                    Hud.HudKudeatzailea.Instantzia.DatuPanela(2);
+                }
+                else
+                {
+                    ArtxiboaIreki();
+                }
             }
         }
 
@@ -1061,6 +1328,12 @@ namespace Eclipse.Narratiba
                 new Vector2(0f, 250f), new Vector2(640f, 54f));
             _abisuTestua = _f.Testua("Testua", _abisua, 26, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold);
             HudFabrika.Bete(_abisuTestua.rectTransform);
+            // A13.1: testua ikonoekin (azken gailua); Text zaharra ezkutuan.
+            _abisuTestua.enabled = false;
+            _abisuIkonoak = Sarrera.KontrolLaguntza.Sortu(_abisua, "Laguntza", 24, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var art = (RectTransform)_abisuIkonoak.transform;
+            art.anchorMin = art.anchorMax = new Vector2(0.5f, 0.5f);
+            art.anchoredPosition = Vector2.zero;
             _abisua.gameObject.SetActive(false);
 
             // Elkarrizketa: beheko panela.
@@ -1084,9 +1357,24 @@ namespace Eclipse.Narratiba
             _erantzunak.supportRichText = true;
             _erantzunak.lineSpacing = 1.25f;
             HudFabrika.Kokatu(_erantzunak.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30f, -40f), new Vector2(520f, 250f));
+            // A14: erantzunak lerroka (sagua); Text logikoa ezkutuan (testu bera gordetzen da).
+            _erantzunak.enabled = false;
+            ErantzunLerroakSortu();
             _elkLaguntza = _f.Testua("Laguntza", _elkPanela, 19, HudKoloreak.ZianIluna, TextAnchor.LowerRight);
             HudFabrika.Kokatu(_elkLaguntza.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-30f, 14f), new Vector2(700f, 28f));
+            // A13.1: laguntza ikonoekin; Text zaharra ezkutuan (testu logikoa gordetzen da).
+            _elkLaguntza.enabled = false;
+            _elkIkonoak = Sarrera.KontrolLaguntza.Sortu(_elkPanela, "LaguntzaIkonoak", 18, HudKoloreak.ZianIluna, TextAnchor.MiddleRight);
+            var ert = (RectTransform)_elkIkonoak.transform;
+            ert.anchorMin = ert.anchorMax = new Vector2(1f, 0f);
+            ert.anchoredPosition = new Vector2(-30f, 30f);
             _elkPanela.gameObject.SetActive(false);
+            KodePanelaSortu(erroa);
+            // A14: saguaren klikak (erantzunak eta artxiboko botoiak) oihal honetara irits daitezen.
+            if (GetComponent<GraphicRaycaster>() == null)
+            {
+                gameObject.AddComponent<GraphicRaycaster>();
+            }
 
             // A11.11: artxiboa (TextMeshPro): saguaren ekintzak hemen lotzen dira; teklatua eta mandoa ArtxiboSarrera-n.
             _artxiboa = new ArtxiboPanela(erroa);

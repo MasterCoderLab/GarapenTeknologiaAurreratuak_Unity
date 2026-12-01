@@ -80,6 +80,15 @@ namespace Eclipse.Borroka
             if (defentsa != DefentsaEmaitza.Ezer)
             {
                 DefentsaGertatu?.Invoke(defentsa, kaltea);
+                // A13.1: bibrazioa: parada zorrotza eta laburra; blokeoa astunagoa.
+                if (defentsa == DefentsaEmaitza.Blokeatua)
+                {
+                    Sarrera.Kontrolak.Bibratu(0.45f, 0.35f, 0.14f);
+                }
+                else
+                {
+                    Sarrera.Kontrolak.Bibratu(0.3f, 0.85f, 0.12f);
+                }
             }
 
             if (biderkatzailea <= 0f)
@@ -94,6 +103,9 @@ namespace Eclipse.Borroka
             }
 
             KalteaJasoDu?.Invoke(kaltea);
+            // A13.1: kaltea jasotzean bibrazioa, kaltearen araberakoa (heriotzan osoa).
+            float k = emaitza == KalteEmaitza.Hilda ? 1f : Mathf.Clamp01(0.35f + kaltea.Kopurua * biderkatzailea / 60f);
+            Sarrera.Kontrolak.Bibratu(k, k * 0.6f, emaitza == KalteEmaitza.Hilda ? 0.5f : 0.18f + 0.12f * k);
             if (_hud != null)
             {
                 _hud.Distira(emaitza == KalteEmaitza.Hilda ? 1f : defentsa == DefentsaEmaitza.Blokeatua ? 0.2f : 0.6f);

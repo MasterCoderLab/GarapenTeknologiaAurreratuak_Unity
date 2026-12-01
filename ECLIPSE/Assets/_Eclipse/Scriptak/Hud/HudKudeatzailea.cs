@@ -46,6 +46,17 @@ namespace Eclipse.Hud
         private Text _irteera;
         private RectTransform _eKaxa;
         private Text _eTestua;
+        private Sarrera.KontrolLaguntza _eLaguntza;
+        private string _eAbisua;
+
+        /// <summary>A13.1: mapa edo inbentarioa irekita (Sarrera.Kontrolak-ek jokoko ekintzak blokeatzen ditu).</summary>
+        public static bool PanelaIrekitaDago { get; private set; }
+
+        /// <summary>A13.1: datu-panelen azken aldaketaren fotograma (aldaketa bikoitzik ez fotograma berean).</summary>
+        public static int PanelAldaketaFotograma { get; private set; } = -1;
+
+        /// <summary>A13.1: uneko misioko HUD-a (datu-panelen arteko aldaketarako: mapa, inbentarioa, artxiboa).</summary>
+        public static HudKudeatzailea Instantzia { get; private set; }
         private RectTransform _oharKaxa;
         private Text _oharTestua;
         private bool _ibilbideaZikina = true;
@@ -63,7 +74,8 @@ namespace Eclipse.Hud
 
         public System.Collections.Generic.IReadOnlyList<Vector3> MapaIbilbidea => _mapa.IbilbidePuntuak;
 
-        public string EAbisua => _eKaxa.gameObject.activeSelf ? _eTestua.text : null;
+        /// <summary>Abisuaren testu logikoa (teklatuaren notazioan, probetarako); pantailan ikonoekin marrazten da (A13.1).</summary>
+        public string EAbisua => _eKaxa.gameObject.activeSelf ? _eAbisua : null;
 
         public string HelburuTestua => _helburua.text;
 
@@ -93,6 +105,8 @@ namespace Eclipse.Hud
         {
             var objektua = new GameObject("ECLIPSE_HUD");
             var hud = objektua.AddComponent<HudKudeatzailea>();
+            Instantzia = hud;
+            PanelaIrekitaDago = false;
             try
             {
                 hud.Eraiki(kudeatzailea);
@@ -111,6 +125,7 @@ namespace Eclipse.Hud
         {
             Modua = modua;
             bool irekita = modua != HudModua.Jokoa;
+            PanelaIrekitaDago = irekita;
             _jokoGeruza.gameObject.SetActive(!irekita);
             _mapa.Erakutsi(modua == HudModua.Mapa);
             _inbentarioa.Erakutsi(modua == HudModua.Inbentarioa);
@@ -137,6 +152,11 @@ namespace Eclipse.Hud
         private void OnDestroy()
         {
             _fabrika?.Dispose();
+            if (Instantzia == this)
+            {
+                Instantzia = null;
+                PanelaIrekitaDago = false;
+            }
         }
 
         private void HelburuaBeteta(string id)
@@ -179,45 +199,84 @@ namespace Eclipse.Hud
 
         private void Teklak()
         {
-            Keyboard teklatua = Keyboard.current;
-            Gamepad mandoa = Gamepad.current;
             if (JokoMenua.PausanDago)
             {
                 return;
             }
 
-            // A7: mandoko View/Select botoiak mapa irekitzen/ixten du. A9: gurutzea ↓, inbentarioa.
-            if (mandoa != null && mandoa.selectButton.wasPressedThisFrame)
-            {
-                ModuaEzarri(Modua == HudModua.Mapa ? HudModua.Jokoa : HudModua.Mapa);
-                return;
-            }
-
-            if (mandoa != null && mandoa.dpad.down.wasPressedThisFrame)
-            {
-                ModuaEzarri(Modua == HudModua.Inbentarioa ? HudModua.Jokoa : HudModua.Inbentarioa);
-                return;
-            }
-
-            if (teklatua == null)
+            // A13.1: mapa (M / Create) eta inbentarioa (Tab / panel taktila), Sarrera.Kontrolak-en bidez. Irekita daudenean, mandoko
+            // L1 / R1-ek datu-panelak txandakatzen dituzte (mapa · inbentarioa · artxiboa) eta Esc / ○-k ixten.
+            if (PanelAldaketaFotograma == Time.frameCount)
             {
                 return;
             }
 
-            if (teklatua.mKey.wasPressedThisFrame)
+            if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Mapa))
             {
-                ModuaEzarri(Modua == HudModua.Mapa ? HudModua.Jokoa : HudModua.Mapa);
+                Txandakatu(HudModua.Mapa);
+                return;
             }
-            else if (teklatua.tabKey.wasPressedThisFrame)
+
+            if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Inbentarioa))
             {
-                ModuaEzarri(Modua == HudModua.Inbentarioa ? HudModua.Jokoa : HudModua.Inbentarioa);
+                Txandakatu(HudModua.Inbentarioa);
+                return;
             }
-            else if (teklatua.escapeKey.wasPressedThisFrame && Modua != HudModua.Jokoa && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
+
+            if (Modua == HudModua.Jokoa || PanelAldaketaFotograma == Time.frameCount)
+            {
+                return;
+            }
+
+            if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaHurrengoa))
+            {
+                DatuPanela(Modua == HudModua.Mapa ? 1 : 2);
+            }
+            else if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaAurrekoa))
+            {
+                DatuPanela(Modua == HudModua.Mapa ? 2 : 0);
+            }
+            else if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelAtzera) && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
             {
                 ModuaEzarri(HudModua.Jokoa);
+                Sarrera.Kontrolak.JokoaEten();
             }
 
             // A9: 1 / 2 teklak (armak) JokalariArma-k irakurtzen ditu: inbentarioko hautapena hark eguneratzen du.
+        }
+
+        private void Txandakatu(HudModua modua)
+        {
+            bool ixten = Modua == modua;
+            ModuaEzarri(ixten ? HudModua.Jokoa : modua);
+            if (ixten)
+            {
+                Sarrera.Kontrolak.JokoaEten();
+            }
+        }
+
+        /// <summary>
+        /// A13.1: datu-panel bat ireki: 0 mapa, 1 inbentarioa, 2 artxiboa (NarratibaKudeatzailea). Mandoan L1/R1-ekin txandakatzen dira;
+        /// artxiboak ere honi deitzen dio mapara edo inbentariora itzultzeko.
+        /// </summary>
+        public void DatuPanela(int indizea)
+        {
+            // Fotograma berean bigarren aldaketarik ez (artxiboak eta HUD-ak sakatze bera ikus dezakete).
+            PanelAldaketaFotograma = Time.frameCount;
+            if (indizea == 2)
+            {
+                Narratiba.NarratibaKudeatzailea n = Narratiba.NarratibaKudeatzailea.Instantzia;
+                if (n == null)
+                {
+                    return;
+                }
+
+                ModuaEzarri(HudModua.Jokoa);
+                n.ArtxiboaIreki();
+                return;
+            }
+
+            ModuaEzarri(indizea == 1 ? HudModua.Inbentarioa : HudModua.Mapa);
         }
 
         private void TerminalAbisua()
@@ -227,8 +286,10 @@ namespace Eclipse.Hud
             _eKaxa.gameObject.SetActive(terminala != null || makurtu);
             if (makurtu)
             {
-                _eTestua.text = "[Ctrl]  Makurtu azpitik pasatzeko";
-                _eTestua.color = HudKoloreak.Anbarra;
+                // A13.1: ikonoak azken gailuaren arabera (Ctrl eutsi / ○ txandakatu).
+                _eAbisua = "[Ctrl]  Makurtu azpitik pasatzeko";
+                _eLaguntza.Kolorea(HudKoloreak.Anbarra);
+                _eLaguntza.Ezarri("@Makurtu", "@MakurtuTxandakatu", "Makurtu azpitik pasatzeko");
             }
 
             if (terminala == null)
@@ -237,8 +298,16 @@ namespace Eclipse.Hud
             }
 
             bool aktibo = _kudeatzailea.Logika.Aktibo(terminala.Helburua);
-            _eTestua.text = aktibo ? $"[E]  {terminala.Izena}" : $"{terminala.Izena}: oraindik ez dago prest";
-            _eTestua.color = aktibo ? HudKoloreak.Anbarra : HudKoloreak.Grisa;
+            _eAbisua = aktibo ? $"[E]  {terminala.Izena}" : $"{terminala.Izena}: oraindik ez dago prest";
+            _eLaguntza.Kolorea(aktibo ? HudKoloreak.Anbarra : HudKoloreak.Grisa);
+            if (aktibo)
+            {
+                _eLaguntza.Ezarri("@Erabili", terminala.Izena);
+            }
+            else
+            {
+                _eLaguntza.Ezarri(_eAbisua);
+            }
         }
 
         private void TestuakEguneratu()
@@ -289,6 +358,8 @@ namespace Eclipse.Hud
             CharacterController jokalaria = FindAnyObjectByType<CharacterController>();
             _kontrola = jokalaria != null ? jokalaria.GetComponent<EsploratzaileKontrola>() : null;
             Vector3 hasiera = jokalaria != null ? jokalaria.transform.position : kudeatzailea.SpawnPuntua;
+            // A13.2: jokalaria sarrerako esklusan hasten bada (atea itxita), sarea esklusaren kanpotik eraikitzen da.
+            hasiera = MisioTrantsizioa.NabigazioHasiera(hasiera);
             NabigazioDatuak datuak = NabigazioEraikitzailea.Eraiki(hasiera);
             Helburuak = new HelburuKudeatzailea(kudeatzailea, datuak, jokalaria != null ? jokalaria.transform : null);
 
@@ -462,6 +533,12 @@ namespace Eclipse.Hud
             _eKaxa = HudFabrika.Kokatu(_fabrika.Panela("EAbisua", _jokoGeruza, HudKoloreak.Anbarra, HudKoloreak.Beloa), new Vector2(0.5f, 0.27f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(680f, 54f));
             _eTestua = _fabrika.Testua("Testua", _eKaxa, 26, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold, true);
             HudFabrika.Bete(_eTestua.rectTransform);
+            // A13.1: testua ikonoekin (KontrolLaguntza); Text zaharra ezkutuan (testu logikoa EAbisua-n).
+            _eTestua.enabled = false;
+            _eLaguntza = Sarrera.KontrolLaguntza.Sortu(_eKaxa, "Laguntza", 24, HudKoloreak.Anbarra, TextAnchor.MiddleCenter, FontStyle.Bold);
+            var lrt = (RectTransform)_eLaguntza.transform;
+            lrt.anchorMin = lrt.anchorMax = new Vector2(0.5f, 0.5f);
+            lrt.anchoredPosition = Vector2.zero;
             _eKaxa.gameObject.SetActive(false);
 
             _oharKaxa = HudFabrika.Kokatu(_fabrika.Panela("Oharra", _jokoGeruza, HudKoloreak.Zuria, HudKoloreak.Beloa), new Vector2(0.5f, 0.66f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 54f));

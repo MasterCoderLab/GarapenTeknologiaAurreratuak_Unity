@@ -12,6 +12,30 @@ namespace Eclipse.Jokoa
     {
         private const float Bolumena = 0.55f;
 
+        /// <summary>
+        /// A13.2: giro-soinuaren biderkatzailea (1 = normala). Esklusa itxita dagoenean apaltzen da (ganbera isolatua) eta hurrengo
+        /// eszenan apal hasten da, aurreko atea irekitzean berreskuratzeko.
+        /// </summary>
+        public static float Biderkatzailea { get; set; } = 1f;
+
+        private AudioSource _iturria;
+        private float _aplikatua = 1f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Berrezarri() => Biderkatzailea = 1f;
+
+        private void Update()
+        {
+            if (Mathf.Approximately(Biderkatzailea, _aplikatua))
+            {
+                return;
+            }
+
+            _iturria ??= GetComponent<AudioSource>();
+            _aplikatua = Biderkatzailea;
+            _iturria.volume = Bolumena * (SoinuLaguntzailea.V2 ? 0.45f : 1f) * JokoAukerak.Musika * Biderkatzailea;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Erregistratu()
         {

@@ -1,0 +1,301 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_db_azterketa
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: db_azterketa
+  Hizlaria: ECLIPSE-DB
+  Rola: "Datu-base zerbitzaria  \xB7  Gorabehera #2711"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: "GORABEHERA #2711 \xB7 Esperimentuen erregistroak aldatuta (eclipse_app, 11-27 03:13). Babeskopia egiaztatua: babeskopia.esperimentuak (11-26 23:00, SHA-256 ondo)."
+    Kodea: "CREATE TABLE sektoreak (id INT PRIMARY KEY, izena VARCHAR(40));\nCREATE TABLE zientzialariak (id INT PRIMARY KEY, abizena VARCHAR(40),\n    sektorea_id INT REFERENCES sektoreak(id));\nCREATE TABLE esperimentuak (id INT PRIMARY KEY, izena VARCHAR(40),\n    emaitza VARCHAR(20), zientzialari_id INT REFERENCES zientzialariak(id),\n    aldatua DATETIME, aldatzailea VARCHAR(30));\nCREATE TABLE erabiltzaileak (id INT PRIMARY KEY, izena VARCHAR(30),\n    pasahitza_hash CHAR(64));\nCREATE TABLE sarbide_erregistroak (id INT PRIMARY KEY, ordua DATETIME,\n    erabiltzaile_id INT REFERENCES erabiltzaileak(id), ekintza VARCHAR(80));"
+    Alerta: 0
+    Jarraitu: p1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p1
+    Hizlaria: 
+    Testua: '1. urratsa: aurkitu erasotzaileak aldatutako erregistroak. Zein kontsulta?'
+    Kodea: "-- A\nSELECT * FROM esperimentuak;\n---\n-- B\nSELECT id, izena, emaitza FROM esperimentuak\n WHERE aldatzailea = 'eclipse_app' AND aldatua >= '2026-11-27 03:12';\n---\n-- C\nDELETE FROM esperimentuak WHERE aldatzailea = 'eclipse_app';"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: "`A \xB7 SELECT * FROM esperimentuak;"
+      Hurrengoa: p1_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`B \xB7 SELECT ... WHERE aldatzailea = 'eclipse_app' AND aldatua >= ..."
+      Hurrengoa: p1_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`C \xB7 DELETE FROM esperimentuak WHERE aldatzailea = 'eclipse_app';"
+      Hurrengoa: p1_oker_c
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p1_zuzen
+    Hizlaria: 
+    Testua: 3 errenkada. Babeskopian, 004 eta 012 ARRISKUTSUA ziren, eta 007 AKTIBOA. Norbaitek arriskua ezkutatu zuen.
+    Kodea: 'id | izena            | emaitza   | aldatua
+
+      ---+------------------+-----------+--------------------
+
+      4  | Esperimentua 004 | EGONKORRA | 2026-11-27 03:13:02
+
+      7  | Esperimentua 007 | EZEZTATUA | 2026-11-27 03:13:02
+
+      12 | Esperimentua 012 | EGONKORRA | 2026-11-27 03:13:03
+
+      (3 errenkada)'
+    Alerta: 0
+    Jarraitu: p2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p1_oker_a
+    Hizlaria: 
+    Testua: '1 337 412 errenkada begiz irakurriko dituzu? Iragazi WHERE batekin: kontua eta ordua.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p1_oker_c
+    Hizlaria: 
+    Testua: Identifikatu, ez ezabatu! Frogak suntsituko zenituzke. Eta transakziorik gabe, gainera.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p2
+    Hizlaria: 
+    Testua: '2. urratsa: lotu aldatutako esperimentuak beren zientzialari eta sektorearekin. Zer doa hutsunean?'
+    Kodea: "SELECT e.izena, z.abizena, s.izena AS sektorea\n  FROM esperimentuak e\n  INNER JOIN zientzialariak z ON ______\n  INNER JOIN sektoreak s ON z.sektorea_id = s.id\n WHERE e.aldatzailea = 'eclipse_app' AND e.aldatua >= '2026-11-27 03:12';"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: '`e.zientzialari_id = z.id'
+      Hurrengoa: p2_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`e.id = z.id'
+      Hurrengoa: p2_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`1 = 1'
+      Hurrengoa: p2_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p2_zuzen
+    Hizlaria: 
+    Testua: 'Kanpo-gakoak lotu ditu. 004 eta 012: Erreaktorea sektorea. Protocol Zero erreaktorearena da.'
+    Kodea: 'izena            | abizena | sektorea
+
+      -----------------+---------+------------
+
+      Esperimentua 004 | Olano   | Erreaktorea
+
+      Esperimentua 007 | Zabala  | Laborategia
+
+      Esperimentua 012 | Olano   | Erreaktorea
+
+      (3 errenkada)'
+    Alerta: 0
+    Jarraitu: p3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p2_oker_a
+    Hizlaria: 
+    Testua: 'Esperimentu baten id-a zientzialari baten id-arekin? Zenbaki berdinak, gauza desberdinak. Erabili kanpo-gakoa: zientzialari_id.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p2_oker_b
+    Hizlaria: 
+    Testua: '1 = 1 injekzioaren trikimailu bera da. Errenkada guztiak guztiekin: biderkadura kartesiarra.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p3
+    Hizlaria: 
+    Testua: '3. urratsa: berreskuratu erregistroak babeskopia egiaztatutik, modu seguruan. Zein script?'
+    Kodea: "-- A\nDELETE FROM esperimentuak;\nINSERT INTO esperimentuak SELECT * FROM babeskopia.esperimentuak;\n---\n-- B\nSTART TRANSACTION;\nUPDATE esperimentuak e\n  JOIN babeskopia.esperimentuak b ON b.id = e.id\n   SET e.emaitza = b.emaitza, e.aldatzailea = 'lana'\n WHERE e.aldatzailea = 'eclipse_app' AND e.aldatua >= '2026-11-27 03:12';\n-- 3 errenkada aldatuta: egiaztatuta\nCOMMIT;\n---\n-- C\nUPDATE esperimentuak SET emaitza = 'ARRISKUTSUA';"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: "`A \xB7 DELETE FROM esperimentuak; INSERT ... SELECT * FROM babeskopia..."
+      Hurrengoa: p3_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`B \xB7 START TRANSACTION; UPDATE ... JOIN babeskopia ... WHERE ...; COMMIT;"
+      Hurrengoa: p3_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`C \xB7 UPDATE esperimentuak SET emaitza = 'ARRISKUTSUA';"
+      Hurrengoa: p3_oker_c
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p3_zuzen
+    Hizlaria: 
+    Testua: 'TRANSAKZIOA ONDO: 3 errenkada berreskuratuta, COMMIT. Baina 004 eta 012 esperimentuen parametroak ez daude babeskopian ere.'
+    Kodea: "id | izena            | emaitza     | egoera\n---+------------------+-------------+-----------------\n4  | Esperimentua 004 | ARRISKUTSUA | BERRESKURATUA\n7  | Esperimentua 007 | AKTIBOA     | BERRESKURATUA\n12 | Esperimentua 012 | ARRISKUTSUA | PARAMETRORIK EZ\n(3 errenkada \xB7 COMMIT ondo)"
+    Alerta: 0
+    Jarraitu: aurkikuntza
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p3_oker_a
+    Hizlaria: 
+    Testua: 'WHERE gabe DELETE bat, eta transakziorik gabe: INSERT-ak huts egiten badu, taula hutsik geratzen da. Gainera, 23:00etik aurrerako aldaketa zuzenak galduko lirateke.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: p3_oker_c
+    Hizlaria: 
+    Testua: 'WHERE gabe UPDATE: 1 337 412 esperimentu ARRISKUTSUA. Paranoia ez da berreskurapena.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: p3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: aurkikuntza
+    Hizlaria: 
+    Testua: Datu-basean ez dago Protocol Zero-ren egia. Erreaktoreko XML dokumentuetan dago, eta XANI irakasleak zaintzen ditu.
+    Kodea: "SELECT id, oharrak FROM babeskopia.esperimentuak WHERE id = 4;\n---\nid | oharrak\n---+-------------------------------------------------------------------\n4  | Protocol Zero-ren parametro osoak EZ daude datu-basean.\n   | Ikus erreaktoreko dokumentazioa: /erreaktorea/protokoloa_zero.xml\n   | Arduraduna: XANI (Datu Atzipena eta XML)\n(1 errenkada)"
+    Alerta: 1
+    Jarraitu: hypjo
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: hypjo
+    Hizlaria: HypJo
+    Testua: XML... Datu Atzipena... Erreaktorera, beraz. Eta oraingoan ez dut inor kateatzen utziko.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - db_azterketa_eginda
+      Helburua: 
+      Dokumentua: dok_db_berreskurapena
+      Gertaera: 

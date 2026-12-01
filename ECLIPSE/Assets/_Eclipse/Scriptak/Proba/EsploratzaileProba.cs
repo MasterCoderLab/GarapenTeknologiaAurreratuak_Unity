@@ -182,11 +182,21 @@ namespace Eclipse.Proba
         /// <summary>HUD berriak bere kontrol-laguntza du: OnGUI lerroa ez marraztu.</summary>
         public bool OnGuiEzkutatu { get; set; }
 
-        public static void Sortu(Vector3 posizioa, Quaternion biraketa)
+        public static EsploratzaileKontrola Sortu(Vector3 posizioa, Quaternion biraketa)
         {
             var objektua = new GameObject("Esploratzailea_Proba") { layer = IgnoreRaycastGeruza };
             objektua.transform.SetPositionAndRotation(posizioa, biraketa);
-            objektua.AddComponent<EsploratzaileKontrola>();
+            return objektua.AddComponent<EsploratzaileKontrola>();
+        }
+
+        /// <summary>A13.2: begiradaren pitch-a ezarri (esklusaz iristean, irteerako begirada berarekin).</summary>
+        public void PitchEzarri(float pitch)
+        {
+            _pitch = Mathf.Clamp(-pitch, -85f, 85f);
+            if (_burua != null)
+            {
+                _burua.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
         }
 
         /// <summary>Oin-posizio batean: azpian zorua dago eta kapsula ez du ezerekin talka egiten.</summary>
@@ -247,14 +257,6 @@ namespace Eclipse.Proba
 
         private void Update()
         {
-            Keyboard teklatua = Keyboard.current;
-            Mouse sagua = Mouse.current;
-            Gamepad mandoa = Gamepad.current;
-            if ((teklatua == null || sagua == null) && mandoa == null)
-            {
-                return;
-            }
-
             if (Hud.JokoMenua.PausanDago)
             {
                 return;
@@ -268,55 +270,55 @@ namespace Eclipse.Proba
                 _burua.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
             }
 
-            // A7: mandoa (Input System). Makilak mugitzean kurtsorea blokeatzen da (jokoan sartzeko).
-            if (mandoa != null && !_sarreraBlokeatuta)
+            // A13.1: mandoa Input System-eko ekintzen bidez (Sarrera.Kontrolak): eskuineko makila, zona hil eta sentikortasun bereiziekin
+            // (horizontala eta bertikala). Makilak mugitzean kurtsorea blokeatzen da (jokoan sartzeko), A7-n bezala.
+            if (!_sarreraBlokeatuta)
             {
-                Vector2 begira = mandoa.rightStick.ReadValue();
-                if (begira.sqrMagnitude > 0.02f)
+                Vector2 begira = Sarrera.Kontrolak.BegiradaMandoa();
+                if (begira.sqrMagnitude > 0f)
                 {
-                    Begiratu(new Vector2(begira.x, begira.y) * (MandoBegirada * Jokoa.JokoAukerak.Sentikortasuna * Time.deltaTime / Sentikortasuna));
+                    Vector2 graduak = Sarrera.KontrolLogika.MandoBegirada(begira, MandoBegirada, Jokoa.JokoAukerak.MandoSentikortasunaH,
+                        Jokoa.JokoAukerak.MandoSentikortasunaV, Time.deltaTime);
+                    Begiratu(graduak / Sentikortasuna);
                 }
 
-                if (Cursor.lockState != CursorLockMode.Locked && (mandoa.leftStick.ReadValue().sqrMagnitude > 0.1f || begira.sqrMagnitude > 0.1f))
+                if (Cursor.lockState != CursorLockMode.Locked && (Sarrera.Kontrolak.MugimenduaMandoa().sqrMagnitude > 0.01f || begira.sqrMagnitude > 0.01f))
                 {
                     KurtsoreaBlokeatu(true);
                 }
             }
 
-            if (teklatua == null || sagua == null)
-            {
-                Mugitu(null);
-                return;
-            }
-
             if (_sarreraBlokeatuta)
             {
                 // Grabitatea bakarrik: jokalaria ez da airean geratzen.
-                Mugitu(null);
+                Mugitu();
                 return;
             }
 
+            Keyboard teklatua = Keyboard.current;
+            Mouse sagua = Mouse.current;
             // A11.11: Esc-ek panel narratibo bat itxi badu fotograma honetan (edo aurrekoan), ez askatu kurtsorea.
-            if (teklatua.escapeKey.wasPressedThisFrame && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
+            if (teklatua != null && teklatua.escapeKey.wasPressedThisFrame && !Narratiba.NarratibaKudeatzailea.BerriTxikiItxita)
             {
                 KurtsoreaBlokeatu(false);
             }
-            else if (Cursor.lockState != CursorLockMode.Locked && sagua.leftButton.wasPressedThisFrame)
+            else if (sagua != null && Cursor.lockState != CursorLockMode.Locked && sagua.leftButton.wasPressedThisFrame)
             {
                 KurtsoreaBlokeatu(true);
             }
 
-            bool blokeatuta = Cursor.lockState == CursorLockMode.Locked;
-            if (blokeatuta)
+            if (Cursor.lockState == CursorLockMode.Locked)
             {
-                Begiratu(sagua.delta.ReadValue());
-                if (teklatua.vKey.wasPressedThisFrame)
-                {
-                    KameraModuaEzarri(!_hirugarrena);
-                }
+                Begiratu(Sarrera.Kontrolak.BegiradaSagua());
             }
 
-            Mugitu(blokeatuta ? teklatua : null);
+            // V (kurtsorea blokeatuta) edo R3: kamera-modua.
+            if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.KameraModua))
+            {
+                KameraModuaEzarri(!_hirugarrena);
+            }
+
+            Mugitu();
         }
 
         private float _dardaraIndarra, _dardaraAmaiera, _dardaraIraupena = 0.1f;
@@ -333,6 +335,11 @@ namespace Eclipse.Proba
                 _dardaraIraupena = Mathf.Max(0.01f, iraupena);
                 _dardaraAmaiera = Time.time + _dardaraIraupena;
             }
+
+            // A13.1: kameraren dardara bakoitzak bibrazio proportzionala mandoan (katanaren kolpeak, nagusiaren lur-jotzeak...).
+            // Dardararen indarra 0,03–0,12 da: 0,12 → motor baxua osoa.
+            float b = Mathf.Clamp01(indarra / 0.12f);
+            Sarrera.Kontrolak.Bibratu(b, b * 0.5f, Mathf.Min(iraupena, 0.6f));
         }
 
         private void LateUpdate()
@@ -444,32 +451,32 @@ namespace Eclipse.Proba
             _burua.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
 
-        private void Mugitu(Keyboard teklatua)
+        /// <summary>A13.1: makurtu-txandaka mandoan (○); teklatuan Ctrl eutsi (lehen bezala).</summary>
+        private bool _makurtuTxandaka;
+
+        private void Mugitu()
         {
             var sarrera = Vector2.zero;
             bool korrika = false;
             bool jauzi = false;
-            if (teklatua != null)
+            if (!_sarreraBlokeatuta && !Hud.JokoMenua.PausanDago)
             {
-                _makurtuNahi = teklatua.leftCtrlKey.isPressed;
-                jauzi = teklatua.spaceKey.wasPressedThisFrame;
-                sarrera.x = (teklatua.dKey.isPressed ? 1f : 0f) - (teklatua.aKey.isPressed ? 1f : 0f);
-                sarrera.y = (teklatua.wKey.isPressed ? 1f : 0f) - (teklatua.sKey.isPressed ? 1f : 0f);
-                korrika = teklatua.shiftKey.isPressed;
-            }
-
-            Gamepad mandoa = Gamepad.current;
-            if (mandoa != null && !_sarreraBlokeatuta && !Hud.JokoMenua.PausanDago)
-            {
-                Vector2 makila = mandoa.leftStick.ReadValue();
-                if (makila.sqrMagnitude > 0.02f)
+                // Teklatua kurtsorea blokeatuta dagoenean bakarrik (Kontrolak-ek iragazten du), mandoa beti.
+                Vector2 makila = Sarrera.Kontrolak.MugimenduaMandoa();
+                sarrera = Vector2.ClampMagnitude(Sarrera.Kontrolak.MugimenduaTeklatua() + makila, 1f);
+                if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.MakurtuTxandakatu))
                 {
-                    sarrera = Vector2.ClampMagnitude(sarrera + makila, 1f);
+                    _makurtuTxandaka = !_makurtuTxandaka;
                 }
 
-                korrika |= mandoa.leftShoulder.isPressed || mandoa.leftStickButton.isPressed;
-                jauzi |= mandoa.buttonSouth.wasPressedThisFrame;
-                _makurtuNahi |= mandoa.buttonEast.isPressed;
+                _makurtuNahi = Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Makurtu) || _makurtuTxandaka;
+                korrika = Sarrera.Kontrolak.Eutsi(Sarrera.Ekintza.Korrika) || Sarrera.Kontrolak.KorrikaMandoa(makila);
+                jauzi = Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.Jauzi);
+                if (korrika && _makurtuTxandaka && sarrera.sqrMagnitude > 0.04f)
+                {
+                    // Korrika hastean, txandakako makurtzea uzten da (ohiko portaera mandoetan).
+                    _makurtuTxandaka = false;
+                }
             }
 
             if (Hilda)
@@ -477,6 +484,7 @@ namespace Eclipse.Proba
                 sarrera = Vector2.zero;
                 korrika = false;
                 jauzi = false;
+                _makurtuTxandaka = false;
             }
 
             AltueraEguneratu();

@@ -29,6 +29,7 @@ namespace Eclipse.Misioak
         private MisioEdukia _edukia;
         private bool _aplikatuta;
         private bool _amaieraAbiatuta;
+        private NavMeshDataInstance _navMesh;
 
         public MisioEdukia Edukia => _edukia;
 
@@ -87,6 +88,12 @@ namespace Eclipse.Misioak
             GameEvents.SektoreaAmaitu -= SektoreaAmaituta;
         }
 
+        /// <summary>A13.2: misioaren eszena deskargatzean (esklusa, JARRAITU, berrabiarazi edo Play amaitzean) bere NavMesh-a kendu.</summary>
+        private void OnDestroy()
+        {
+            BorrokaDemoa.NavMeshKendu(ref _navMesh);
+        }
+
         /// <summary>Jokalaria sortu arte itxaron (LevelManager-ek Start-en sortzen du); gero dena behin aplikatu.</summary>
         private void Update()
         {
@@ -106,7 +113,7 @@ namespace Eclipse.Misioak
             bool navMesh = false;
             if (_edukia.BorrokaAktibo || _edukia.Npcak.Count > 0)
             {
-                navMesh = BorrokaDemoa.NavMeshKargatu(eszena.name);
+                navMesh = BorrokaDemoa.NavMeshKargatu(eszena.name, out _navMesh);
             }
 
             if (_edukia.AtrezzoAktibo)
@@ -118,6 +125,9 @@ namespace Eclipse.Misioak
             {
                 Etsaiak = BorrokaDemoa.Aplikatu(gameObject, kontrola, _edukia.EtsaiKopurua < 0 ? (int?)null : _edukia.EtsaiKopurua, _edukia.EtsaiAurrefab);
                 Zelulak = ZelulakJarri();
+                // A14.6: etsai gehigarriak (EG_<eszena>) markatzaileez gain, sortzaile berberarekin, eta baliabide-gordelekuak.
+                GehigarriakJarri(eszena.name);
+                Etsaiak += Gehigarriak;
             }
 
             Npcak = NpcakSortu();
@@ -126,67 +136,131 @@ namespace Eclipse.Misioak
             // A12.9: M3-ko azken borroka (Esperimentua 004): atea eutsi eta nagusia eremuan sartzean agertu.
             NagusiBorroka.Sortu(eszena.name, transform);
             bool fusila = FusilaJarri(kontrola, eszena);
-            Debug.Log($"{Marka}_OK {eszena.name}: atrezzoa {_edukia.AtrezzoAktibo}, borroka {_edukia.BorrokaAktibo} ({Etsaiak} etsai, {Zelulak} zelula), {Npcak} NPC, NavMesh {navMesh}, fusila {fusila}, amaiera '{_edukia.AmaieraEszena}'");
+            Debug.Log($"{Marka}_OK {eszena.name}: atrezzoa {_edukia.AtrezzoAktibo}, borroka {_edukia.BorrokaAktibo} ({Etsaiak} etsai, horietatik {Gehigarriak} A14.6, {Zelulak} zelula, {Baliabideak} gordeleku), {Npcak} NPC, NavMesh {navMesh}, fusila {fusila}, amaiera '{_edukia.AmaieraEszena}'");
+        }
+
+        /// <summary>A14.6: etsai gehigarriak (EG_&lt;eszena&gt;), Etsaiak-en barne.</summary>
+        public int Gehigarriak { get; private set; }
+
+        /// <summary>A14.6: baliabide-gordelekuak (EMP zelulak, fusil-balak, osasun-kitak) borroka gogorren aurretik.</summary>
+        public int Baliabideak { get; private set; }
+
+        private void GehigarriakJarri(string eszena)
+        {
+            MisioEtsaiGehigarriak g = MisioEtsaiGehigarriak.Kargatu(eszena);
+            EtsaiSortzailea sortzailea = GetComponent<EtsaiSortzailea>();
+            if (g == null || sortzailea == null)
+            {
+                return;
+            }
+
+            Gehigarriak = sortzailea.SortuKokapenetan(g.Etsaiak);
+            MunstroHarrapakina h = HarrapakinEredua();
+            if (h == null)
+            {
+                return;
+            }
+
+            foreach (MisioEtsaiGehigarriak.Baliabidea b in g.Baliabideak)
+            {
+                Vector3 lekua = b.Lekua;
+                if (NavMesh.SamplePosition(lekua, out NavMeshHit jo, 1.5f, NavMesh.AllAreas))
+                {
+                    lekua = jo.position;
+                }
+
+                Component c = b.Mota == MisioEtsaiGehigarriak.BaliabideMota.Kita
+                    ? OsasunKita.Sortu(lekua, h.Materiala, h.Soinua)
+                    : MunizioZelula.Sortu(lekua, h.Materiala, h.Soinua, b.Kopurua,
+                        b.Mota == MisioEtsaiGehigarriak.BaliabideMota.Fusila ? ArmaMota.Fusila : ArmaMota.Emp);
+                c.transform.SetParent(transform, true);
+                Baliabideak++;
+            }
         }
 
         /// <summary>A9: fusila Energia-sektoreko armategian lortzen da (M2-ren hasieran); M3-n ere bai, oraindik ez badu (gordeketa zaharrak).</summary>
         public static readonly string[] FusilEszenak = { "Mision02_Energia", "Mision03_Erreaktorea" };
 
         /// <summary>
-        /// A9: fusilaren bilketa jokalariaren aurrean (3 m), oinez iristeko moduko lurrean (NavMesh edo, bestela, zorua) eta ikusmen-lerro librearekin.
-        /// Ez da sortzen fusila saioan badago. Itzultzen du: sortu den.
+        /// A9 / A14.6: fusilaren bilketa, fusila saioan ez badago eta eszenan bilketarik ez badago (bikoizketarik ez: gorde/jarraitu, berpiztu).
+        /// - Sarrerako esklusa badago (A13: HypJo ganberan agertzen da): aurreko atetik irtetean, kanpoaldean (FusilKokapena).
+        /// - Bestela, A9-ko irizpidea: jokalariaren aurrean (3 m).
+        /// Leku bakoitza egiaztatuta: lur ibilgarria (NavMesh), irteeratik iristeko bidea, ikusmen-lerroa eta bolumen librea (hormak, objektuak eta
+        /// Ignore Raycast-eko talka osagarriak barne). Itzultzen du: sortu den.
         /// </summary>
         private static bool FusilaJarri(EsploratzaileKontrola kontrola, Scene eszena)
         {
-            if (System.Array.IndexOf(FusilEszenak, eszena.name) < 0 || Inbentarioak.GameManager.Saioa.Inbentarioa.Badago(Inbentarioak.ElementuDatuak.FusilaId))
+            if (System.Array.IndexOf(FusilEszenak, eszena.name) < 0 || Inbentarioak.GameManager.Saioa.Inbentarioa.Badago(Inbentarioak.ElementuDatuak.FusilaId)
+                || FindObjectsByType<FusilBilketa>(FindObjectsInactive.Include).Length > 0)
             {
                 return false;
             }
 
+            EsklusaKokapena sarrera = MisioTrantsizioak.Sarrera(eszena.name);
             Transform k = kontrola.transform;
-            Vector3 begiak = k.position + Vector3.up * 1.2f;
-            foreach (float angelua in new[] { 0f, 25f, -25f, 50f, -50f, 80f, -80f, 120f, -120f, 180f })
+            Vector3 begiak = sarrera != null ? FusilKokapena.AtearenKanpoaldea(sarrera.Jatorria, sarrera.Yaw) : k.position + Vector3.up * 1.2f;
+            IEnumerable<Vector3> hautagaiak = sarrera != null
+                ? FusilKokapena.Hautagaiak(sarrera.Jatorria, sarrera.Yaw)
+                : new[] { 0f, 25f, -25f, 50f, -50f, 80f, -80f, 120f, -120f, 180f }.Select(a => k.position + Quaternion.Euler(0f, a, 0f) * k.forward * 3f);
+            NavMesh.SamplePosition(begiak - Vector3.up * 1.2f, out NavMeshHit irteera, 1.5f, NavMesh.AllAreas);
+            var bidea = new NavMeshPath();
+            foreach (Vector3 nahia in hautagaiak)
             {
-                Vector3 nahia = k.position + Quaternion.Euler(0f, angelua, 0f) * k.forward * 3f;
-                Vector3 lekua;
-                if (NavMesh.SamplePosition(nahia, out NavMeshHit nav, 1f, NavMesh.AllAreas))
-                {
-                    lekua = nav.position;
-                }
-                else if (Physics.Raycast(nahia + Vector3.up * 1.5f, Vector3.down, out RaycastHit zorua, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                {
-                    lekua = zorua.point;
-                }
-                else
+                if (!NavMesh.SamplePosition(nahia, out NavMeshHit nav, 0.5f, NavMesh.AllAreas) || Mathf.Abs(nav.position.y - (begiak.y - 1.2f)) > 0.4f
+                    || (sarrera != null && FusilKokapena.GanberanDago(nav.position, sarrera.Jatorria, sarrera.Yaw)))
                 {
                     continue;
                 }
 
-                Vector3 bidea = lekua + Vector3.up * 1f - begiak;
-                if (Mathf.Abs(lekua.y - k.position.y) > 0.6f || bidea.magnitude < 1.5f
-                    || Physics.Raycast(begiak, bidea.normalized, bidea.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                Vector3 lekua = nav.position;
+                Vector3 begira = lekua + Vector3.up * 1f - begiak;
+                if (begira.magnitude < 1.5f || Physics.Raycast(begiak, begira.normalized, begira.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    || !BolumenLibrea(lekua, k))
+                {
+                    continue;
+                }
+
+                if (irteera.hit && (!NavMesh.CalculatePath(irteera.position, lekua, NavMesh.AllAreas, bidea) || bidea.status != NavMeshPathStatus.PathComplete))
                 {
                     continue;
                 }
 
                 FusilBilketa.Sortu(lekua);
+                Debug.Log($"{Marka}_FUSILA {eszena.name}: {(sarrera != null ? "esklusatik irtetean" : "jokalariaren aurrean")} {lekua}");
                 return true;
             }
 
-            Debug.LogWarning($"{Marka}_OHARRA fusilaren bilketarako lekurik ez {eszena.name}-n (jokalariaren inguruan)");
+            Debug.LogWarning($"{Marka}_OHARRA fusilaren bilketarako lekurik ez {eszena.name}-n ({(sarrera != null ? "esklusaren irteeran" : "jokalariaren inguruan")})");
             return false;
+        }
+
+        /// <summary>A14.6: bilketaren bolumena (0,1–1,9 m, 0,4 m-ko erradioa) libre: hormarik, objekturik ez talka osagarririk; jokalaria kenduta.</summary>
+        private static bool BolumenLibrea(Vector3 lekua, Transform jokalaria)
+        {
+            foreach (Collider c in Physics.OverlapCapsule(lekua + Vector3.up * 0.5f, lekua + Vector3.up * 1.5f, 0.4f, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+            {
+                if (!c.transform.IsChildOf(jokalaria))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
         /// EMP zelula bat misio-terminal bakoitzean (jokalaria nahitaez pasatzen den lekua): munstroen borrokan munizioa ez agortzeko.
         /// Materiala eta soinua munstroaren MunstroHarrapakina-tik (aktibo bikoizturik ez).
         /// </summary>
+        /// <summary>A12.6: zerrendako lehen MunstroHarrapakina duena (familia berriek runtime-n gehitzen dute); bestela Creep-arena.</summary>
+        private MunstroHarrapakina HarrapakinEredua() =>
+            _edukia.EtsaiAurrefab.Split(';').Select(b => Resources.Load<GameObject>(b.Trim()))
+                .Where(g => g != null).Select(g => g.GetComponent<MunstroHarrapakina>()).FirstOrDefault(x => x != null)
+            ?? Resources.Load<GameObject>("Borroka/PF_Munstroa_Creep")?.GetComponent<MunstroHarrapakina>();
+
         private int ZelulakJarri()
         {
-            // A12.6: zerrendako lehen MunstroHarrapakina duena (familia berriek runtime-n gehitzen dute); bestela Creep-arena.
-            MunstroHarrapakina h = _edukia.EtsaiAurrefab.Split(';').Select(b => Resources.Load<GameObject>(b.Trim()))
-                                       .Where(g => g != null).Select(g => g.GetComponent<MunstroHarrapakina>()).FirstOrDefault(x => x != null)
-                                   ?? Resources.Load<GameObject>("Borroka/PF_Munstroa_Creep")?.GetComponent<MunstroHarrapakina>();
+            MunstroHarrapakina h = HarrapakinEredua();
             if (h == null)
             {
                 return 0;

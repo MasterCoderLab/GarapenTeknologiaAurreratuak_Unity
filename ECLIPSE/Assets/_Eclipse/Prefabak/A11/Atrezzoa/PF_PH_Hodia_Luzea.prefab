@@ -75,6 +75,7 @@ GameObject:
   - component: {fileID: 15376578900731230}
   - component: {fileID: 4216121331678381678}
   - component: {fileID: 6172125429652652895}
+  - component: {fileID: 608560647235063937}
   m_Layer: 0
   m_Name: modular_industrial_pipes_01_pipe02
   m_TagString: Untagged
@@ -154,3 +155,26 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!136 &608560647235063937
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3799278786332888811}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.10725641
+  m_Height: 1.9546397
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.97731984, z: 0}

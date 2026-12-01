@@ -24,11 +24,17 @@ namespace Eclipse.Borroka
     public readonly struct EtsaiErabakia
     {
         public EtsaiErabakia(EtsaiEgoera egoera, bool mugitu, bool kolpea, bool egoeraAldatu)
+            : this(egoera, mugitu, kolpea, egoeraAldatu, egoeraAldatu && egoera == EtsaiEgoera.Eraso)
+        {
+        }
+
+        public EtsaiErabakia(EtsaiEgoera egoera, bool mugitu, bool kolpea, bool egoeraAldatu, bool erasoBerria)
         {
             Egoera = egoera;
             Mugitu = mugitu;
             Kolpea = kolpea;
             EgoeraAldatu = egoeraAldatu;
+            ErasoBerria = erasoBerria;
         }
 
         public EtsaiEgoera Egoera { get; }
@@ -40,6 +46,12 @@ namespace Eclipse.Borroka
         public bool Kolpea { get; }
 
         public bool EgoeraAldatu { get; }
+
+        /// <summary>
+        /// A14: eraso berri bat hasi da fotograma honetan, kateatua ere bai (Eraso → Eraso: egoera ez da aldatzen, baina denbora bai).
+        /// Lehen, bigarren erasoak ez zuen animaziorik ez soinurik ez abisurik pizten (EgoeraAldatu false zen).
+        /// </summary>
+        public bool ErasoBerria { get; }
     }
 
     /// <summary>
@@ -156,6 +168,7 @@ namespace Eclipse.Borroka
             EgoeraDenbora += dt;
             _txundiGeroztik += dt;
             bool kolpea = false;
+            bool erasoBerria = false;
             switch (Egoera)
             {
                 case EtsaiEgoera.Zain:
@@ -170,6 +183,7 @@ namespace Eclipse.Borroka
                     if (ikusten && distantzia <= ErasoTartea)
                     {
                         Aldatu(EtsaiEgoera.Eraso);
+                        erasoBerria = true;
                     }
                     else if (!ikusten)
                     {
@@ -187,7 +201,9 @@ namespace Eclipse.Borroka
 
                     if (EgoeraDenbora >= ErasoIraupena)
                     {
-                        Aldatu(ikusten && distantzia <= ErasoTartea ? EtsaiEgoera.Eraso : EtsaiEgoera.Jarraitu);
+                        bool berriz = ikusten && distantzia <= ErasoTartea;
+                        Aldatu(berriz ? EtsaiEgoera.Eraso : EtsaiEgoera.Jarraitu);
+                        erasoBerria = berriz;
                     }
 
                     break;
@@ -214,7 +230,7 @@ namespace Eclipse.Borroka
             }
 
             bool mugitu = Egoera == EtsaiEgoera.Jarraitu || (Egoera == EtsaiEgoera.Bilatu && !helburuanDago);
-            return new EtsaiErabakia(Egoera, mugitu, kolpea, Egoera != aurrekoa);
+            return new EtsaiErabakia(Egoera, mugitu, kolpea, Egoera != aurrekoa, erasoBerria);
         }
 
         private void Aldatu(EtsaiEgoera berria)

@@ -180,14 +180,14 @@ namespace Eclipse.Hud
 
         public void Eguneratu()
         {
-            Keyboard teklatua = Keyboard.current;
-            if (teklatua != null && _testurak.Length > 1)
+            // A13.1: solairua: geziak / W S edo gurutzea ↑ ↓ (Sarrera.Kontrolak).
+            if (_testurak.Length > 1)
             {
-                if (teklatua.upArrowKey.wasPressedThisFrame)
+                if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelGora))
                 {
                     SolairuaEzarri(Solairua + 1);
                 }
-                else if (teklatua.downArrowKey.wasPressedThisFrame)
+                else if (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelBehera))
                 {
                     SolairuaEzarri(Solairua - 1);
                 }
@@ -478,7 +478,7 @@ namespace Eclipse.Hud
                     testua.Append(BidekoGelak());
                     if (_helburuak.BideanMakurtu)
                     {
-                        testua.Append('\n').Append(Nabarmendu("Ibilbidean makurtu behar da [Ctrl]", HudKoloreak.Anbarra));
+                        testua.Append('\n').Append(Nabarmendu(Sarrera.Kontrolak.MandoModuan ? "Ibilbidean makurtu behar da [Zirkulua]" : "Ibilbidean makurtu behar da [Ctrl]", HudKoloreak.Anbarra));
                     }
 
                     break;
@@ -549,9 +549,18 @@ namespace Eclipse.Hud
                 HudFabrika.Kokatu(testua.rectTransform, Vector2.zero, new Vector2(0f, 0.5f), new Vector2(70f, y), new Vector2(410f, 32f));
             }
 
-            Text itxi = _f.Testua("Itxi", albokoa, 24, HudKoloreak.Grisa, TextAnchor.MiddleLeft);
-            itxi.text = "[M] / [Esc] Itxi";
-            HudFabrika.Kokatu(itxi.rectTransform, Vector2.zero, new Vector2(0f, 0.5f), new Vector2(28f, 40f), new Vector2(440f, 34f));
+            // A13.1: laguntza ikonoekin (azken gailuaren arabera): itxi, solairua eta (mandoan) datu-panelak L1 / R1.
+            Sarrera.KontrolLaguntza itxi = Sarrera.KontrolLaguntza.Sortu(albokoa, "Itxi", 20, HudKoloreak.Grisa, TextAnchor.MiddleLeft);
+            itxi.Ezarri("@Mapa", "@PanelAtzera", "Itxi", "ps:·", "@PanelFitxaAurrekoa", "@PanelFitxaHurrengoa", "ps:Artxiboa · inbentarioa");
+            var irt = (RectTransform)itxi.transform;
+            irt.anchorMin = irt.anchorMax = Vector2.zero;
+            irt.anchoredPosition = new Vector2(28f, 28f);
+            Sarrera.KontrolLaguntza solairua = Sarrera.KontrolLaguntza.Sortu(albokoa, "Solairua", 20, HudKoloreak.Grisa, TextAnchor.MiddleLeft);
+            solairua.Ezarri("@PanelGora", "@PanelBehera", "Solairua");
+            var srt = (RectTransform)solairua.transform;
+            srt.anchorMin = srt.anchorMax = Vector2.zero;
+            srt.anchoredPosition = new Vector2(28f, 60f);
+            solairua.gameObject.SetActive(_testurak.Length > 1);
         }
     }
 }

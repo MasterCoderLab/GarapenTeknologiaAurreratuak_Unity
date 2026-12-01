@@ -41,6 +41,16 @@ namespace Eclipse.Zinematika
                 return;
             }
 
+            // A13.1: amaierako zinematika ere salta daiteke (Esc / Zuriunea / E edo ○ / Options), sarrerakoa bezala: garaipen-pantailara.
+            if (_zuzendaria.time > 0.5 && Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.Saltatu))
+            {
+                SoinuLaguntzailea.AhotsaGelditu();
+                _mezuaJota = true;
+                _zuzendaria.time = _zuzendaria.duration;
+                _zuzendaria.Evaluate();
+                Debug.Log("ECL_ZINEMATIKA_SALTATUTA");
+            }
+
             if (!_mezuaJota && _zuzendaria.time >= MezuaNoiz)
             {
                 _mezuaJota = true;

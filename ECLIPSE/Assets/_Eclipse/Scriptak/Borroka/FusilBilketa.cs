@@ -113,7 +113,9 @@ namespace Eclipse.Borroka
             if (arma.FusilaLortu())
             {
                 Hartuta = true;
-                BorrokaHud.MezuaErakutsi("FUSILA LORTUTA   ·   [2] / Q / RB HAUTATZEKO", new Color(1f, 0.78f, 0.45f));
+                // A13.1: azken gailuaren arabera (teklatua: 2 / Q; DualSense: gurutzea ↑ / R1).
+                BorrokaHud.MezuaErakutsi(Sarrera.Kontrolak.MandoModuan ? "FUSILA LORTUTA   ·   [GURUTZEA ↑] / R1 HAUTATZEKO" : "FUSILA LORTUTA   ·   [2] / Q HAUTATZEKO",
+                    new Color(1f, 0.78f, 0.45f));
                 // Soinua: fusilaren mekanismoa (kargadorea eta mekanismoa, birkargaren soinua).
                 arma.Fusila?.Birkarga();
                 Misioak.JokoGordetzailea.Instantzia.IsilikGorde();

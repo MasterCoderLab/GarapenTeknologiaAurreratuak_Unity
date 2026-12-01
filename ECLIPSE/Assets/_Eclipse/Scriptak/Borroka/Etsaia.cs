@@ -271,6 +271,11 @@ namespace Eclipse.Borroka
             bool helburuan = azkenera.magnitude <= _agentea.stoppingDistance + 0.5f;
             EtsaiErabakia erabakia = _makina.Eguneratu(Time.deltaTime, ikusten, distantzia, helburuan);
             EgoeraJakinarazi();
+            if (erabakia.ErasoBerria && !erabakia.EgoeraAldatu)
+            {
+                // A14: eraso kateatua (Eraso → Eraso): entzuleek (soinuak, XANI-ren abisua) eraso berri gisa jasotzen dute.
+                EgoeraAldatua?.Invoke(this, EtsaiEgoera.Eraso, EtsaiEgoera.Eraso);
+            }
             if (erabakia.Mugitu)
             {
                 _agentea.isStopped = false;
@@ -300,9 +305,19 @@ namespace Eclipse.Borroka
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(bektorea), 360f * Time.deltaTime);
             }
 
-            if (erabakia.EgoeraAldatu && erabakia.Egoera == EtsaiEgoera.Eraso && _animator != null)
+            if (erabakia.ErasoBerria && _animator != null)
             {
-                _animator.SetTrigger(ErasoId);
+                if (erabakia.EgoeraAldatu || !_animator.HasState(0, ErasoId))
+                {
+                    _animator.SetTrigger(ErasoId);
+                }
+                else
+                {
+                    // A14: eraso kateatua. Lehen ez zen animaziorik jotzen (kolpea ikusi gabe iristen zen). Edozein-egoeratik datorren trantsizioak
+                    // ez du bere burura joaten uzten: Eraso egoera hasieratik berrabiarazten da, kolpe-unea eta besoaren beherakoa bat etor daitezen.
+                    _animator.ResetTrigger(ErasoId);
+                    _animator.CrossFadeInFixedTime(ErasoId, 0.1f, 0, 0f);
+                }
             }
 
             if (erabakia.Kolpea)

@@ -57,6 +57,13 @@ namespace Eclipse.EditorTresnak
                     ["irakaslea"] = AssetDatabase.LoadAssetAtPath<GameObject>(irakaslea),
                     ["terminala"] = AssetDatabase.LoadAssetAtPath<GameObject>(terminala),
                     ["zientzialaria"] = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Npc/PF_Npc_Zientzialaria.prefab"),
+                    // A14.2: XANI eta bere terminala (XaniTresna-k sortuak; aurretik exekutatu behar da).
+                    ["xani"] = AssetDatabase.LoadAssetAtPath<GameObject>(XaniTresna.NpcAurrefab),
+                    ["xani_terminala"] = AssetDatabase.LoadAssetAtPath<GameObject>(XaniTresna.TerminalAurrefab),
+                    // A14.5: LANA eta azterketa-terminalak (LanaTresna-k sortuak; aurretik exekutatu behar da).
+                    ["lana"] = AssetDatabase.LoadAssetAtPath<GameObject>(LanaTresna.NpcAurrefab),
+                    ["java_terminala"] = AssetDatabase.LoadAssetAtPath<GameObject>(LanaTresna.JavaTerminala),
+                    ["db_terminala"] = AssetDatabase.LoadAssetAtPath<GameObject>(LanaTresna.DbTerminala),
                 };
 
                 foreach (Misioa m in Misioak())
@@ -139,7 +146,9 @@ namespace Eclipse.EditorTresnak
                 },
                 Faseak =
                 {
-                    F("Ikertu gertatutakoa: hitz egin 2AG3ko irakaslearekin eta lortu segurtasun-kodea zerbitzarien gelan", "irakaslea", "kodea"),
+                    // A14.5: Java azterketa finala (ikasgelako terminala) derrigorrezkoa: helburua "azterketa" (bandera-gertaera, ikus behean).
+                    F("Ikertu gertatutakoa: hitz egin 2AG3ko irakaslearekin, gainditu Java azterketa ikasgelan eta lortu segurtasun-kodea zerbitzarien gelan",
+                        "irakaslea", "azterketa", "kodea"),
                     F("Aktibatu segurtasun-terminala kontrol gelan", "segurtasuna"),
                 },
                 // A11.11: A5-eko ohe medikoak (atrezzo propioa) arbelaren aurrean eta irakaslearen lekuan zeuden (metadatuak: x 70,0–70,9, z 3,8–8,6).
@@ -155,6 +164,8 @@ namespace Eclipse.EditorTresnak
                     ("multzoa", "Ikasgela_2AG3", new Vector3(71.05f, 0f, 3.6f), 270f),
                     ("zerbitzariak", "Zerbitzariak_Lerroa", new Vector3(77.94f, 0f, 39.70f), 270f),
                     ("kontrola", "Kontrola_Postua_1", new Vector3(53.63f, 0f, 96.90f), 90f),
+                    // A14.5: Java azterketaren terminala ikasgelako iparraldeko hormaren aurrean (A145Lekuak: librea, ateetatik 5 m), hegoaldera begira.
+                    ("java_terminala", "Java_Azterketa_Terminala", new Vector3(66.6f, 0f, 10.6f), 180f),
                 },
                 Dokumentuak =
                 {
@@ -181,6 +192,10 @@ namespace Eclipse.EditorTresnak
                 {
                     G("hasiera", 2.5f, "Ahotsa_M1_Iristea", "SARRERA-ESKLUSA  ·  PROTOCOL ZERO (ISOLAMENDUA): INSTALAZIOA ZIGILATUTA"),
                     G("hasiera", 16f, "Ahotsa_M1_Agintaritza", "AGINTARITZA: segurtasun-kodea zerbitzarien gelan dago"),
+                    // A14.5: azterketa (Iruzkieta lagun edo garaituta, ikasgelako terminala) → helburua. Mezua helburua bete eta 1,5 s geroago
+                    // (gordetze automatikoaren "PARTIDA GORDETA"-ren ondoren; helburu-gertaera ez da kargatzean errepikatzen).
+                    new NarratibaMisioa.Gertaera { Abiarazlea = "bandera:java_azterketa_eginda", Helburua = "azterketa" },
+                    G("helburua:azterketa", 1.5f, null, "AZTERKETA GAINDITUTA  ·  Norbaitek akats bera erabili zuen ECLIPSE-ren datu-basean (Energia sektorea, LANA)"),
                 },
             };
 
@@ -210,7 +225,9 @@ namespace Eclipse.EditorTresnak
                 },
                 Faseak =
                 {
-                    F("Aurkitu bizirik dagoen ingeniaria energia kontrol gelan eta berrezarri hiru energia-puntuak", "arana", "fusibleak1", "fusibleak2", "pasabidea"),
+                    // A14.5: LANA eta datu-basearen gorabehera kontrol gelan (aliatua edo garaituta: biek osatzen dute "lana").
+                    F("Kontrol gelan: hitz egin ingeniariarekin eta LANA-rekin, konpondu datu-basea eta berrezarri hiru energia-puntuak",
+                        "arana", "lana", "datubasea", "fusibleak1", "fusibleak2", "pasabidea"),
                     F("Itzuli energia kontrol gelara eta aktibatu sarea", "sarea"),
                 },
                 // Neurriak: Gela_Kontrola x 48,9–67,4 z 60,1–71,1 (mendebaldeko horma x 48,92); Sorgailuak mendebaldea x 48,92; Bobinak ekialdea x 93,58.
@@ -224,13 +241,28 @@ namespace Eclipse.EditorTresnak
                 {
                     new NarratibaMisioa.Npc { Izena = "Dr. Leire Arana", Elkarrizketa = "arana_m2", Esleitu = false },
                     Esleitu("Kapitaina Etxeberria", "etxeberria_m2", NpcRola.Soldadua, new Vector3(58.1f, 0f, 65.6f), 8f),
+                    // A14.5: LANA (aurrefabrikatuak NpcElkarrizketa eta IrakasleEtsaia ditu): bere terminalaren ondoan, gelaren erdirantz begira.
+                    new NarratibaMisioa.Npc
+                    {
+                        Izena = "LANA", Elkarrizketa = "lana_m2", Ondorengoa = "lana_2", OndorengoBandera = "lana_lagun", EzkutatuBandera = "lana_etsai",
+                        Esleitu = false, Erradioa = 2.4f, GaraipenHelburua = "lana",
+                    },
                 },
-                NpcBerriak = { ("zientzialaria", new Vector3(52.5f, 0f, 63.5f), 90f) },
+                // A14.5: LANA NavMesh nagusian (A145NavMesh.NpcLekua: bide osoa Arana eta terminalera, ertzetik 1,4 m), terminaletik 2,2 m, hego-mendebaldera
+                // begira (jokalaria handik dator). Lehen (63,3; 70,0) apalategiaren eta hormaren arteko zuloan zegoen: NavMesh uharte bat, eta infektatuak ezin zuen mugitu.
+                NpcBerriak = { ("zientzialaria", new Vector3(52.5f, 0f, 63.5f), 90f), ("lana", new Vector3(65.5f, 0f, 68.5f), 225f) },
+                // A14.5: datu-basearen terminala iparraldeko hormaren aurrean (A145Lekuak: librea, 6 m), hegoaldera begira.
+                Piezak = { ("db_terminala", "DB_Gorabehera_Terminala", new Vector3(64.9f, 0f, 70.6f), 180f) },
                 Gertaerak =
                 {
                     G("hasiera", 3f, "Ahotsa_M2_Agintaritza", "AGINTARITZA: ez moztu energia. Datuak behar ditugu."),
                     G("dokumentua:dok_posta_agintaritza", 0.5f, null, "Agintaritzak ez du erreskaterik bidaliko"),
                     G("helburua:pasabidea", 1f, null, "Sorgailu nagusia martxan"),
+                    // A14.5: LANA aliatua edo garaituta → "lana"; gorabehera konponduta → "datubasea" eta M3-rekin lotura (XML, XANI).
+                    new NarratibaMisioa.Gertaera { Abiarazlea = "bandera:lana_lagun", Helburua = "lana" },
+                    new NarratibaMisioa.Gertaera { Abiarazlea = "bandera:lana_garaituta", Helburua = "lana" },
+                    new NarratibaMisioa.Gertaera { Abiarazlea = "bandera:db_azterketa_eginda", Helburua = "datubasea" },
+                    G("helburua:datubasea", 1.5f, null, "ERREGISTROAK BERRESKURATUTA  ·  Protocol Zero-ren parametroak erreaktoreko XML dokumentuetan daude (XANI)"),
                 },
             };
 
@@ -265,6 +297,22 @@ namespace Eclipse.EditorTresnak
                 {
                     ("dok_protocol_zero", "terminala", new Vector3(22.69f, 0f, 61f), 90f),
                     ("dok_ikaslea07_azkena", "terminala", new Vector3(22.69f, 0f, 13f), 90f),
+                },
+                // A14.2: XANI iparraldeko kontrol gelan (Kontrola1: x 22,6–37,4, z 56,4–67,4), sarrerari begira; bere terminala zoru librean
+                // (A14M3Diag: x 25–30, z 59–62 librea), ekialdera begira. Protokoloaren terminala XANI garaitu arte blokeatuta.
+                Npcak =
+                {
+                    new NarratibaMisioa.Npc
+                    {
+                        Izena = "XANI", Elkarrizketa = "xani_m3", Ondorengoa = "xani_2", OndorengoBandera = "xani_proba", EzkutatuBandera = "xani_etsai",
+                        Esleitu = false, Erradioa = 2.6f,
+                    },
+                },
+                NpcBerriak = { ("xani", new Vector3(27f, 0f, 60f), 90f) },
+                Piezak = { ("xani_terminala", "Xani_Terminala", new Vector3(25.4f, 0f, 62.6f), 90f) },
+                Baldintzak =
+                {
+                    new NarratibaMisioa.TerminalBaldintza { Helburua = "protokoloa", Bandera = "xani_garaituta", Mezua = "TERMINALA BLOKEATUTA  ·  XANI-k ez dizu utziko: gainditu bere Java proba" },
                 },
                 Gertaerak =
                 {
@@ -358,7 +406,9 @@ namespace Eclipse.EditorTresnak
                 });
             }
 
-            var piezak = d.Piezak.Select(p => new NarratibaMisioa.Pieza { Izena = p.Izena, Aurrefab = aurrefab[p.Aurrefab], Lekua = p.Lekua, Yaw = p.Yaw }).ToList();
+            // A14.2: aurrefabrikatu bat falta bada (adib. XaniTresna exekutatu gabe), aplikatzean errore argia (ez NPC hutsik).
+            GameObject Behar(string gakoa) => aurrefab[gakoa] != null || !aplikatu ? aurrefab[gakoa] : throw new FileNotFoundException($"Aurrefabrikatua falta da: {gakoa}");
+            var piezak = d.Piezak.Select(p => new NarratibaMisioa.Pieza { Izena = p.Izena, Aurrefab = Behar(p.Aurrefab), Lekua = p.Lekua, Yaw = p.Yaw }).ToList();
             var dokumentuak = d.Dokumentuak.Select(x =>
             {
                 if (!File.Exists($"{NarratibaTresna.Karpeta}/DOK_{x.Id}.asset") && aplikatu)
@@ -373,7 +423,7 @@ namespace Eclipse.EditorTresnak
             foreach (NarratibaMisioa.Npc n in npcak.Where(n => !n.Esleitu))
             {
                 (string a, Vector3 l, float y) = d.NpcBerriak[npcBerria++];
-                n.Aurrefab = aurrefab[a];
+                n.Aurrefab = Behar(a);
                 n.Lekua = l;
                 n.Yaw = y;
             }

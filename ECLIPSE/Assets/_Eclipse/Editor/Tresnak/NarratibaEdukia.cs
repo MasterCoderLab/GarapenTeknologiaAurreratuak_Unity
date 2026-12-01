@@ -18,6 +18,241 @@ namespace Eclipse.EditorTresnak
         private static ElkarrizketaNodoa N(string id, string testua, string jarraitu = "", bool alerta = false, NarratibaEkintza ekintza = null, string hizlaria = "") =>
             new ElkarrizketaNodoa { Id = id, Testua = testua, Jarraitu = jarraitu, Alerta = alerta, Ekintza = ekintza ?? new NarratibaEkintza(), Hizlaria = hizlaria };
 
+        /// <summary>A14: ariketa-nodoa: galdera, kode-panelean erakusten den kodea eta erantzunak.</summary>
+        private static ElkarrizketaNodoa K(string id, string testua, string kodea, params ElkarrizketaErantzuna[] erantzunak) =>
+            new ElkarrizketaNodoa { Id = id, Testua = testua, Kodea = kodea, Erantzunak = new List<ElkarrizketaErantzuna>(erantzunak), Ekintza = new NarratibaEkintza() };
+
+        /// <summary>A14.1: irakaslearen lehen ariketa (array bateko handiena).</summary>
+        public const string IrakasleKodea1 =
+            "public int handiena(int[] zenbakiak) {\n"
+            + "    int max = zenbakiak[0];\n"
+            + "    for (int z : zenbakiak) {\n"
+            + "        if (z > max) {\n"
+            + "            max = z;\n"
+            + "        }\n"
+            + "    }\n"
+            + "    return max;\n"
+            + "}";
+
+        /// <summary>A14.1: irakaslearen bigarren ariketa (ArrayList bat korritu eta izen bat bilatu).</summary>
+        public const string IrakasleKodea2 =
+            "public boolean badago(ArrayList<String> ikasleak, String izena) {\n"
+            + "    for (String ikaslea : ikasleak) {\n"
+            + "        if (ikaslea.equalsIgnoreCase(izena)) {\n"
+            + "            return true;\n"
+            + "        }\n"
+            + "    }\n"
+            + "    return false;\n"
+            + "}";
+
+        /// <summary>A14.2: XANI-ren XML dokumentua (bi galderetan berbera).</summary>
+        public const string XaniXml =
+            "<ikasleak>\n"
+            + "    <ikaslea>\n"
+            + "        <izena>HypJo</izena>\n"
+            + "        <taldea>2AG3</taldea>\n"
+            + "    </ikaslea>\n"
+            + "</ikasleak>";
+
+        /// <summary>A14.2: lehen galdera (DOM: DocumentBuilder eta elementuak etiketaz). Hutsunea: getElementsByTagName.</summary>
+        public const string XaniKodea1 = XaniXml + "\n---\n"
+            + "DocumentBuilder db = DocumentBuilderFactory.newInstance()\n"
+            + "        .newDocumentBuilder();\n"
+            + "Document doc = db.parse(new File(\"ikasleak.xml\"));\n"
+            + "NodeList ikasleak = doc.______(\"ikaslea\");";
+
+        /// <summary>A14.2: bigarren galdera (getTextContent: edukia, ez etiketa).</summary>
+        public const string XaniKodea2 = XaniXml + "\n---\n"
+            + "Element ikaslea = (Element) ikasleak.item(0);\n"
+            + "String izena = ikaslea.getElementsByTagName(\"izena\")\n"
+            + "        .item(0).getTextContent();\n"
+            + "String taldea = ikaslea.getElementsByTagName(\"taldea\")\n"
+            + "        .item(0).getTextContent();\n"
+            + "System.out.println(izena + \" · \" + taldea);";
+
+        public const string XaniIzena = "XANI";
+        public const string XaniRola = "Irakaslea (ohia)  ·  Datu Atzipena eta XML";
+
+        // ---------- A14.5 (30/11): Java azterketa (M1), LANA eta datu-basea (M2). Pertsonaiak eta datu-basea fikziozkoak; ariketak simulatuak. ----------
+        public const string AzterketaIzena = "2AG3 · AZTERKETA";
+        public const string AzterketaRola = "Java azterketa finala  ·  Ikasgelako terminala";
+        public const string LanaIzena = "LANA";
+        public const string LanaRola = "Irakaslea  ·  Datu-baseak (2AG3)";
+        public const string DbIzena = "ECLIPSE-DB";
+        public const string DbRola = "Datu-base zerbitzaria  ·  Gorabehera #2711";
+
+        /// <summary>A14.5: 1. ariketa (ArrayList bat foreach batean aldatzea: ConcurrentModificationException).</summary>
+        public const string JavaKodea1 =
+            "// Izenik gabeko ikasleak zerrendatik kendu.\n"
+            + "public void garbitu(ArrayList<String> ikasleak) {\n"
+            + "    for (String izena : ikasleak) {\n"
+            + "        if (izena.isBlank()) {\n"
+            + "            ikasleak.remove(izena);   // ConcurrentModificationException\n"
+            + "        }\n"
+            + "    }\n"
+            + "}";
+
+        /// <summary>A14.5: 2. ariketa (balidazio-akats logikoa: || eta &amp;&amp;).</summary>
+        public const string JavaKodea2 =
+            "// Nota baliozkoa da 0 eta 10 artean badago (biak barne).\n"
+            + "public boolean notaZuzena(double nota) {\n"
+            + "    return nota >= 0 || nota <= 10;\n"
+            + "}\n\n"
+            + "notaZuzena(-5);   // true (okerra!)\n"
+            + "notaZuzena(42);   // true (okerra!)";
+
+        /// <summary>A14.5: 3. ariketa (JDBC: Statement eta kateatzea → SQL injekzioa) eta injekzioaren ondoriozko kontsulta.</summary>
+        public const string JavaKodea3 =
+            "public boolean sartu(Connection kon, String erabiltzailea, String pasahitza)\n"
+            + "        throws SQLException {\n"
+            + "    String h = hash(pasahitza);\n"
+            + "    String sql = \"SELECT id FROM erabiltzaileak WHERE izena = '\"\n"
+            + "            + erabiltzailea + \"' AND pasahitza_hash = '\" + h + \"'\";\n"
+            + "    Statement st = kon.createStatement();\n"
+            + "    ResultSet rs = st.executeQuery(sql);\n"
+            + "    return rs.next();\n"
+            + "}\n---\n"
+            + "-- erabiltzailea:  ' OR '1'='1' --\n"
+            + "SELECT id FROM erabiltzaileak\n"
+            + " WHERE izena = '' OR '1'='1' -- ' AND pasahitza_hash = '...'";
+
+        /// <summary>A14.5: 3. ariketako konponbide hautagaiak (A, B, C).</summary>
+        public const string JavaKodea3Aukerak =
+            "// A\n"
+            + "String sql = \"SELECT id FROM erabiltzaileak WHERE izena = '\"\n"
+            + "    + erabiltzailea.replace(\"'\", \"\")\n"
+            + "    + \"' AND pasahitza_hash = '\" + h + \"'\";\n"
+            + "Statement st = kon.createStatement();\n---\n"
+            + "// B\n"
+            + "PreparedStatement ps = kon.prepareStatement(\n"
+            + "    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\n---\n"
+            + "// C\n"
+            + "String sql = (\"SELECT id FROM erabiltzaileak WHERE izena = '\"\n"
+            + "    + erabiltzailea + \"' AND pasahitza_hash = '\" + h + \"'\").toUpperCase();";
+
+        /// <summary>A14.5: 4. ariketa (PreparedStatement: parametroak lotu; JDBC-n 1etik hasita).</summary>
+        public const string JavaKodea4 =
+            "PreparedStatement ps = kon.prepareStatement(\n"
+            + "    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\n"
+            + "// ______\n"
+            + "ResultSet rs = ps.executeQuery();\n"
+            + "return rs.next();";
+
+        /// <summary>A14.5: Statement eta PreparedStatement-en arteko aldea (azterketaren amaiera).</summary>
+        public const string JavaKodeaKonparaketa =
+            "// OKERRA: Statement. Erabiltzailearen testua SQL kodearen parte da.\n"
+            + "Statement st = kon.createStatement();\n"
+            + "st.executeQuery(\"SELECT id FROM erabiltzaileak WHERE izena = '\"\n"
+            + "    + erabiltzailea + \"'\");\n---\n"
+            + "// ZUZENA: PreparedStatement. SQL finkoa; datuak parametro gisa.\n"
+            + "PreparedStatement ps = kon.prepareStatement(\n"
+            + "    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\n"
+            + "ps.setString(1, erabiltzailea);\n"
+            + "ps.setString(2, h);\n"
+            + "ResultSet rs = ps.executeQuery();";
+
+        /// <summary>A14.5: datu-basearen sarbide-erregistroak (injekzioa aurkitzean, M1).</summary>
+        public const string SarbideLoga =
+            "ordua    | erabiltzailea | ekintza                            | emaitza\n"
+            + "---------+---------------+------------------------------------+--------\n"
+            + "03:12:41 | ' OR '1'='1'  | saioa hasi (eclipse_app kontua)    | ONARTUA\n"
+            + "03:13:02 | eclipse_app   | UPDATE esperimentuak SET emaitza   | 3 err.\n"
+            + "03:13:05 | eclipse_app   | DELETE FROM sarbide_erregistroak   | UKATUA\n"
+            + "(3 errenkada)";
+
+        /// <summary>A14.5: ECLIPSE-ren datu-base fikziozkoaren eskema (M2).</summary>
+        public const string DbEskema =
+            "CREATE TABLE sektoreak (id INT PRIMARY KEY, izena VARCHAR(40));\n"
+            + "CREATE TABLE zientzialariak (id INT PRIMARY KEY, abizena VARCHAR(40),\n"
+            + "    sektorea_id INT REFERENCES sektoreak(id));\n"
+            + "CREATE TABLE esperimentuak (id INT PRIMARY KEY, izena VARCHAR(40),\n"
+            + "    emaitza VARCHAR(20), zientzialari_id INT REFERENCES zientzialariak(id),\n"
+            + "    aldatua DATETIME, aldatzailea VARCHAR(30));\n"
+            + "CREATE TABLE erabiltzaileak (id INT PRIMARY KEY, izena VARCHAR(30),\n"
+            + "    pasahitza_hash CHAR(64));\n"
+            + "CREATE TABLE sarbide_erregistroak (id INT PRIMARY KEY, ordua DATETIME,\n"
+            + "    erabiltzaile_id INT REFERENCES erabiltzaileak(id), ekintza VARCHAR(80));";
+
+        public const string DbP1 =
+            "-- A\n"
+            + "SELECT * FROM esperimentuak;\n---\n"
+            + "-- B\n"
+            + "SELECT id, izena, emaitza FROM esperimentuak\n"
+            + " WHERE aldatzailea = 'eclipse_app' AND aldatua >= '2026-11-27 03:12';\n---\n"
+            + "-- C\n"
+            + "DELETE FROM esperimentuak WHERE aldatzailea = 'eclipse_app';";
+
+        public const string DbP1Emaitza =
+            "id | izena            | emaitza   | aldatua\n"
+            + "---+------------------+-----------+--------------------\n"
+            + "4  | Esperimentua 004 | EGONKORRA | 2026-11-27 03:13:02\n"
+            + "7  | Esperimentua 007 | EZEZTATUA | 2026-11-27 03:13:02\n"
+            + "12 | Esperimentua 012 | EGONKORRA | 2026-11-27 03:13:03\n"
+            + "(3 errenkada)";
+
+        public const string DbP2 =
+            "SELECT e.izena, z.abizena, s.izena AS sektorea\n"
+            + "  FROM esperimentuak e\n"
+            + "  INNER JOIN zientzialariak z ON ______\n"
+            + "  INNER JOIN sektoreak s ON z.sektorea_id = s.id\n"
+            + " WHERE e.aldatzailea = 'eclipse_app' AND e.aldatua >= '2026-11-27 03:12';";
+
+        public const string DbP2Emaitza =
+            "izena            | abizena | sektorea\n"
+            + "-----------------+---------+------------\n"
+            + "Esperimentua 004 | Olano   | Erreaktorea\n"
+            + "Esperimentua 007 | Zabala  | Laborategia\n"
+            + "Esperimentua 012 | Olano   | Erreaktorea\n"
+            + "(3 errenkada)";
+
+        public const string DbP3 =
+            "-- A\n"
+            + "DELETE FROM esperimentuak;\n"
+            + "INSERT INTO esperimentuak SELECT * FROM babeskopia.esperimentuak;\n---\n"
+            + "-- B\n"
+            + "START TRANSACTION;\n"
+            + "UPDATE esperimentuak e\n"
+            + "  JOIN babeskopia.esperimentuak b ON b.id = e.id\n"
+            + "   SET e.emaitza = b.emaitza, e.aldatzailea = 'lana'\n"
+            + " WHERE e.aldatzailea = 'eclipse_app' AND e.aldatua >= '2026-11-27 03:12';\n"
+            + "-- 3 errenkada aldatuta: egiaztatuta\n"
+            + "COMMIT;\n---\n"
+            + "-- C\n"
+            + "UPDATE esperimentuak SET emaitza = 'ARRISKUTSUA';";
+
+        public const string DbP3Emaitza =
+            "id | izena            | emaitza     | egoera\n"
+            + "---+------------------+-------------+-----------------\n"
+            + "4  | Esperimentua 004 | ARRISKUTSUA | BERRESKURATUA\n"
+            + "7  | Esperimentua 007 | AKTIBOA     | BERRESKURATUA\n"
+            + "12 | Esperimentua 012 | ARRISKUTSUA | PARAMETRORIK EZ\n"
+            + "(3 errenkada · COMMIT ondo)";
+
+        public const string DbOharra =
+            "SELECT id, oharrak FROM babeskopia.esperimentuak WHERE id = 4;\n---\n"
+            + "id | oharrak\n"
+            + "---+-------------------------------------------------------------------\n"
+            + "4  | Protocol Zero-ren parametro osoak EZ daude datu-basean.\n"
+            + "   | Ikus erreaktoreko dokumentazioa: /erreaktorea/protokoloa_zero.xml\n"
+            + "   | Arduraduna: XANI (Datu Atzipena eta XML)\n"
+            + "(1 errenkada)";
+
+        /// <summary>
+        /// A14.5: LANA-ren erantzun okerraren erreakzioa: hiru jarraipen, bakarra ikusgai akats-kopuruaren arabera (banderak):
+        /// 1. akatsa → hurrengo galdera; 2.a → haserre-oihua eta hurrengoa; 3.a → eroaldia (eraldaketa). Partida gorde eta jarraitzean ere bai.
+        /// </summary>
+        private static ElkarrizketaNodoa LanaOker(string id, string testua, string hurrengoa, string haserrea) =>
+            new ElkarrizketaNodoa
+            {
+                Id = id, Testua = testua, Alerta = true, Ekintza = new NarratibaEkintza(),
+                Erantzunak = new List<ElkarrizketaErantzuna>
+                {
+                    E("Barkatu, LANA...", hurrengoa, B("lana_oker_1"), baldintzaEz: "lana_oker_1"),
+                    E("Barkatu... berriz ere.", haserrea, B("lana_oker_2"), "lana_oker_1", "lana_oker_2"),
+                    E("LASAI, LANA! BACKUP BAT DAUKAGU!", "eroa_1", B("lana_oker_3"), "lana_oker_2"),
+                },
+            };
+
         private static ElkarrizketaErantzuna E(string testua, string hurrengoa, NarratibaEkintza ekintza = null, string baldintza = "", string baldintzaEz = "") =>
             new ElkarrizketaErantzuna { Testua = testua, Hurrengoa = hurrengoa, Ekintza = ekintza ?? new NarratibaEkintza(), Baldintza = baldintza, BaldintzaEz = baldintzaEz };
 
@@ -39,7 +274,26 @@ namespace Eclipse.EditorTresnak
                             E("Commit-a ikusi dut: norbaitek babesa desgaitu zuen 02:43an.", "commit_1", B("irakaslea_lagun"), "dok_commit"),
                         },
                     },
-                    N("bai_1", "Azkenean, profesional bat instalazio honetan! Ikasle guztiek horrela egin beharko lukete...", "bai_2"),
+                    // A14.1: «Bai» erantzunaren ondoren, bi ariketa (iruzkin zuzena aukeratu). Biak zuzen: lehengo bidea (kodea eta helburua).
+                    // Hutsegite bat: erreakzio bereizia eta eraldaketa (lehengo "irakaslea_etsai" gertaera eta borroka, garaitzean kodea lurrean).
+                    N("bai_1", "Azkenean, profesional bat instalazio honetan! Baina hitzak merkeak dira. Froga txiki bat: bi metodo, eta bakoitzari dagokion iruzkina aukeratuko duzu.", "ariketa_1"),
+                    K("ariketa_1", "Lehenengoa. Zer egiten du metodo honek?", IrakasleKodea1,
+                        E("// Arrayko zenbaki guztien batura itzultzen du.", "oker_1a"),
+                        E("// Arrayko zenbakirik handiena itzultzen du.", "zuzen_1"),
+                        E("// Erreaktorea abiarazten du. Seguruenik.", "oker_1b")),
+                    N("zuzen_1", "Hori da! «max» gordetzen du, eta handiagoa aurkitzen duenean ordezkatzen du. Iruzkinak horixe esaten du: ez gehiago, ez gutxiago. Hurrengoa.", "ariketa_2"),
+                    N("oker_1a", "Batura?! Non ikusten duzu batuketa bat? «max» aldagaia da, ez «guztira»! Ez... ez, ez, ez...", "eroa_1", alerta: true),
+                    N("oker_1b", "Erreaktorea?! Metodo honek ez du ezer abiarazten! Zuk ere... zuk ere iruzkin gezurtiak idazten dituzu?!", "eroa_1", alerta: true),
+                    K("ariketa_2", "Bigarrena. ArrayList bat korritzen du. Zer egiten du?", IrakasleKodea2,
+                        E("// Ikasle guztiak zerrendatik ezabatzen ditu.", "oker_2b"),
+                        E("// Zerrendako lehen ikaslearen izena itzultzen du.", "oker_2a"),
+                        E("// Izena zerrendan dagoen ala ez itzultzen du, maiuskulak eta minuskulak bereizi gabe.", "zuzen_2")),
+                    N("zuzen_2", "Zuzena: aurkitzen badu, true; bestela, false. Ikusten? Iruzkin on batek ez du kodea errepikatzen: zertarako den azaltzen du.", "bai_2"),
+                    N("oker_2a", "Lehen ikaslea?! «boolean» bat itzultzen du, ez String bat! Sinadura irakurtzen ere ez dakizu?!", "eroa_1", alerta: true),
+                    N("oker_2b", "Ezabatu?! Ez dago «remove» bakar bat ere! Asmatzen ari zara... ASMATZEN ARI ZARA!", "eroa_1", alerta: true),
+                    N("eroa_1", "Iruzkin oker bat iruzkinik eza baino okerragoa da... Hurrengo garatzaileari gezurra esaten diozu. Erreaktoreari gezurra esaten diozu!", "eroa_2", alerta: true),
+                    N("eroa_2", "Ahotsak berriro... kodeak oihu egiten du... ZUK EZ DAKIZU KODEA IRAKURTZEN!", "", alerta: true,
+                        ekintza: new NarratibaEkintza { Banderak = new[] { "irakaslea_etsai" }, Gertaera = "irakaslea_etsai" }),
                     N("bai_2", "Entzun. Gauean norbaitek ErreaktoreKontrola.java aldatu zuen. Iruzkinik gabe, testik gabe, «konpondu» mezu bakarrarekin.", "bai_3"),
                     N("bai_3", "Zerbitzari-gelako logetan dago froga. Hartu nire sarbide-kodea eta egiaztatu zuk zeuk. Ni hemen geratuko naiz: arbela ez dago amaituta.", "",
                         ekintza: new NarratibaEkintza { Banderak = new[] { "kodea_ezagutzen" }, Dokumentua = "dok_irakaslea_kodea", Helburua = "irakaslea" }),
@@ -80,6 +334,239 @@ namespace Eclipse.EditorTresnak
                         ekintza: B("protokoloa_ezagutzen")),
                     N("zergatik", "Nire ikasleak hemen daude oraindik... nolabait. Sistemaren barruan. Esperimentua gelditzen badugu, haiek ere...", "hasiera", alerta: true),
                     N("java", "Python-ek ez ditu giltzak erabiltzen. Eta erreaktore batek giltzak behar ditu: asko, eta ondo itxita. ...Txantxa bat zen. Gaur ez dago barrerako gogorik.", "hasiera"),
+                }),
+                // ---------- A14.2 (30/11): XANI (fikziozkoa, parodia; ez dagokio inongo pertsona errealari), M3 iparraldeko kontrol gelan ----------
+                // Topaketa: labanarekin hurbiltzen da (XaniKontrola); amaiera guztiek "xani_proba" (terminala erabilgarri).
+                ("xani_m3", XaniIzena, XaniRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    // A14.5: LANA-ren datu-basetik berreskuratutako erregistroek erreaktoreko XML-ra eraman dute HypJo (protokoloa_zero.xml).
+                    N("hasiera", "Ikasle bat... IKASLE BAT! LANA-ren datu-basetik zatoz, ezta? Protocol Zero-ren XML-a nahi duzu! Baina lehenik... non dago XML fitxategia?!", "hypjo_1", alerta: true),
+                    N("hypjo_1", "protokoloa_zero.xml, erregistroek diote zuk daukazula. Lasai... utzi labana hori.", "xani_2", hizlaria: "HypJo"),
+                    N("xani_2", "Java gabe ezin zara hemendik atera! DOM erabili behar duzu! Ez al duzu ezer ikasi?", "hypjo_2", alerta: true),
+                    N("hypjo_2", "PROGRAMATZAILEA NAIZ NI!", "xani_3", hizlaria: "HypJo"),
+                    N("xani_3", "Programatzailea... hi-hi-hi. Denek hori diote, Datu Atzipena gainditu aurretik. Erakutsiko didazu.", "galdera"),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "galdera", Testua = "Terminal hori ikusten duzu? Han dago ikasleak.xml. Javarekin irakurri behar duzu, nire bi galderei erantzunez. Prest?",
+                        Erantzunak = new List<ElkarrizketaErantzuna>
+                        {
+                            E("Bai. Erakutsi XML hori.", "prest"),
+                            E("XML? Gaur egun JSON erabiltzen da.", "json"),
+                            E("Ez daukat denborarik zure jokoetarako.", "denbora"),
+                        },
+                    },
+                    N("prest", "Ondo... ONDO! Terminalera. Eta gogoratu: DocumentBuilder... edo ez. Hi-hi.", "", ekintza: B("xani_proba")),
+                    N("json", "JSON?! Giltzak eta komatxoak, eskemarik gabe! Terminalera, ORAIN!", "", alerta: true, ekintza: B("xani_proba")),
+                    N("denbora", "Denbora? Hemen ez dago denborarik. Erreaktorea bezala. Terminalera, ikaslea!", "", alerta: true, ekintza: B("xani_proba")),
+                }),
+                ("xani_2", XaniIzena, XaniRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    N("hasiera", "Zertan zaude? TERMINALERA! ikasleak.xml ez da bere kabuz irakurtzen!", "", alerta: true),
+                }),
+                // Terminaleko proba (XaniTerminala, XANI hizlari): bi galdera; hutsegiteak hasierara (barre eta berriro); biak zuzen: eroaldia eta
+                // "xani_etsai" gertaera (IrakasleEtsaia: aizkora hartu eta buruzagi txikia).
+                ("xani_terminala", XaniIzena, XaniRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    K("hasiera", "Lehen galdera: zein metodok itzultzen ditu «ikaslea» elementu guztiak?", XaniKodea1,
+                        E("`getElementById", "oker_1a"),
+                        E("`getElementsByTagName", "zuzen_1"),
+                        E("`findAllXML", "oker_1b")),
+                    N("oker_1a", "ById?! XML honek ez du id atributurik! Eta Element bakarra itzultzen du, ez NodeList bat! Berriz!", "hasiera", alerta: true),
+                    N("oker_1b", "findAllXML! Hi-hi-hi! Metodo hori zure ametsetan bakarrik dago! Berriz!", "hasiera"),
+                    N("zuzen_1", "...Zuzena. Kasualitatea izango zen. Bigarrena!", "galdera_2"),
+                    K("galdera_2", "Bigarren galdera: zer idazten du kode honek kontsolan?", XaniKodea2,
+                        E("`izena · taldea", "oker_2a"),
+                        E("`NullPointerException", "oker_2b"),
+                        E("`HypJo · 2AG3", "zuzen_2")),
+                    N("oker_2a", "Etiketen izenak?! getTextContent-ek edukia itzultzen du, ez etiketa! Hasieratik, BERRIZ!", "hasiera", alerta: true),
+                    N("oker_2b", "Hi-hi... Nire kodean bai, beti. Baina zurean ez: elementu guztiak badaude! Hasieratik!", "hasiera"),
+                    N("zuzen_2", "HypJo... 2AG3. Zuzena. Zu... zuk... EZINEZKOA DA!", "eroa_2", alerta: true),
+                    N("eroa_2", "NIRE JAVA KODEA GAINDITU DUZU! Ikasle batek!", "eroa_3", alerta: true),
+                    N("eroa_3", "XML-A EZ ZENUEN HAIN AZKAR IRAKURRI BEHAR!", "", alerta: true,
+                        ekintza: new NarratibaEkintza { Banderak = new[] { "xani_etsai" }, Gertaera = "xani_etsai" }),
+                }),
+                // ---------- A14.5 (30/11): Java azterketa finala (M1, ikasgelako terminala; Iruzkieta lagun edo garaituta) ----------
+                // Lau galdera (hiru ariketa, hirugarrena bi urratsetan): okerrek azalpena eta galdera bera berriz; amaieran injekzioaren arrastoa
+                // (sarbide-erregistroak) eta lotura M2-rekin. Banderak: java_azterketa_eginda (helburua "azterketa", NA_-ko gertaera).
+                ("java_azterketa", AzterketaIzena, AzterketaRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    N("hasiera", "AZTERKETA FINALA · JAVA. Hiru ariketa: kode-zatiak zuzendu. Erantzun okerrek ez dute puntu-kenketarik: azalpena eta berriz saiatu.", "a1"),
+                    K("a1", "1. ariketa. Metodoak salbuespen bat jaurtitzen du (ikus 5. lerroa). Zein zatik ordezkatzen du for begizta osoa?", JavaKodea1,
+                        E("`ikasleak.removeIf(izena -> izena.isBlank());", "a1_zuzen"),
+                        E("`try { /* for berbera */ } catch (Exception e) { }", "a1_oker_a"),
+                        E("`ikasleak.clear();", "a1_oker_b")),
+                    N("a1_zuzen", "Zuzena. removeIf-ek zerrenda modu seguruan aldatzen du (Iterator.remove() ere balio du). foreach batean zerrenda bera aldatzeak salbuespena eragiten du.", "a2"),
+                    N("a1_oker_a", "Salbuespena isilarazi? Begizta lehen ezabaketan gelditzen da, eta akatsa ezkutatuta geratzen da. Gainera, catch hutsik bat... ez, mesedez. Berriz.", "a1", alerta: true),
+                    N("a1_oker_b", "clear()-ek ikasle GUZTIAK kentzen ditu, ez izenik gabekoak bakarrik. Ikasgela hutsik geratu da. Berriz.", "a1", alerta: true),
+                    K("a2", "2. ariketa. notaZuzena(-5) eta notaZuzena(42) true dira. Zein da itzuli behar den baldintza?", JavaKodea2,
+                        E("`return nota >= 0 && nota <= 10;", "a2_zuzen"),
+                        E("`return nota > 0 && nota < 10;", "a2_oker_a"),
+                        E("`return nota == 10;", "a2_oker_b")),
+                    N("a2_zuzen", "Zuzena. || erabiliz, edozein zenbakik betetzen du bi baldintzetako bat. && behar da: biak batera.", "a3"),
+                    N("a2_oker_a", "Gertu, baina 0 eta 10 kanpoan geratzen dira. Iruzkinak «biak barne» dio: >= eta <= behar dira. Berriz.", "a2", alerta: true),
+                    N("a2_oker_b", "Denok hamarreko bat? Irakasle guztien ametsa... baina 7,5 ere nota baliozkoa da. Berriz.", "a2", alerta: true),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "a3", Kodea = JavaKodea3, Jarraitu = "a3_galdera", Ekintza = new NarratibaEkintza(),
+                        Testua = "3. ariketa: saioa hasteko metodoa (JDBC). Norbaitek erabiltzaile gisa  ' OR '1'='1' --  idatzi zuen eta pasahitzik gabe sartu zen. Begiratu zer kontsulta sortzen den.",
+                    },
+                    K("a3_galdera", "Hiru konponbide proposatu dira. Zein da zuzena?", JavaKodea3Aukerak,
+                        E("`A · erabiltzailea.replace(\"'\", \"\")", "a3_oker_a"),
+                        E("`B · kon.prepareStatement(\"... izena = ? AND pasahitza_hash = ?\")", "a3_zuzen"),
+                        E("`C · (...).toUpperCase()", "a3_oker_c")),
+                    N("a3_zuzen", "Zuzena. PreparedStatement-ek SQL agindua aurretik prestatzen du, eta ? bakoitza balio gisa bidaltzen da, inoiz ez SQL kode gisa.", "a4"),
+                    N("a3_oker_a", "Komatxoak kenduta, O'Connor izeneko ikaslea ezin da sartu, eta etxeko iragazkiek beti dute zuloren bat. Ez asmatu iragazkirik: parametroak erabili. Berriz.", "a3_galdera", alerta: true),
+                    N("a3_oker_c", "Letra larriz idatzitako injekzioa injekzioa da oraindik: ' OR '1'='1' --  bera da. Berriz.", "a3_galdera", alerta: true),
+                    K("a4", "Azken zatia: nola lotzen dira datuak ? parametroekin?", JavaKodea4,
+                        E("`ps.setString(1, erabiltzailea); ps.setString(2, h);", "a4_zuzen"),
+                        E("`ps.setString(0, erabiltzailea); ps.setString(1, h);", "a4_oker_a"),
+                        E("`ps.executeQuery(erabiltzailea + h);", "a4_oker_b")),
+                    N("a4_oker_a", "JDBC-n parametroak 1etik hasten dira, ez 0tik. SQLException bat, eta saioa itxita. Berriz.", "a4", alerta: true),
+                    N("a4_oker_b", "Berriz kateatzen? PreparedStatement batean executeQuery(String) deitzeak SQLException jaurtitzen du... eta irakasleari bihotzekoa. Berriz.", "a4", alerta: true),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "a4_zuzen", Kodea = JavaKodeaKonparaketa, Jarraitu = "aurkikuntza_1", Ekintza = new NarratibaEkintza(),
+                        Testua = "AZTERKETA GAINDITUTA. Statement-ekin, erabiltzaileak idatzitakoa SQL kodearen parte bihurtzen da. PreparedStatement-ekin, datuak datuak dira.",
+                    },
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "aurkikuntza_1", Kodea = SarbideLoga, Jarraitu = "aurkikuntza_2", Alerta = true, Ekintza = new NarratibaEkintza(),
+                        Testua = "ABISUA: kode bera ECLIPSE-ren datu-base zerbitzarian dago, produkzioan. Sarbide-erregistroak egiaztatzen... Bat-etortzeak aurkitu dira.",
+                    },
+                    N("aurkikuntza_2", "Ez da ariketa bat... Norbaitek akats hau erabili zuen! 03:12an sartu zen, eta minutu batean esperimentuen erregistroak aldatu zituen.", "aurkikuntza_3", hizlaria: "HypJo"),
+                    N("aurkikuntza_3", "Datu-basearen arduraduna: LANA irakaslea (Datu-baseak, 2AG3). Azken kokapena: ENERGIA SEKTOREA, kontrol gela.", "", alerta: true,
+                        ekintza: new NarratibaEkintza { Banderak = new[] { "java_azterketa_eginda" }, Dokumentua = "dok_sql_erregistroa" }),
+                }),
+                // ---------- A14.5: LANA (M2, energia kontrol gela; fikziozkoa, parodia) ----------
+                // Azalpena (injekzioa, baimen gehiegi, osotasuna, Protocol Zero) eta lau galdera (PRIMARY KEY, INNER JOIN/FK, pribilegio minimoa,
+                // ROLLBACK). Okerrak banderekin pilatzen dira (LanaOker): 2.a haserre-oihua, 3.a eraldaketa ("lana_etsai"). ≤ 2 akats: aliatua.
+                ("lana_m2", LanaIzena, LanaRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    N("hasiera", "Ez hurbildu! ...Zu? 2AG3ko ikasle bat? Begiratu hau: esperimentuen taula osoa aldatuta! NORK EGIN DU KONTSULTA HAU?!", "hypjo_1", alerta: true),
+                    N("hypjo_1", "Lasai! Java azterketan ikusi dut: saioa hasteko kodeak erabiltzailearen testua SQL kontsultan kateatzen zuen.", "lana_2", hizlaria: "HypJo"),
+                    N("lana_2", "Kateatu... Bai. Norbaitek  ' OR '1'='1' --  idatzi zuen erabiltzaile gisa. Baldintza beti egia bihurtu zen, eta «--» ikurrak gainerakoa iruzkin bihurtu zuen. Pasahitzik gabe sartu zen.", "lana_3"),
+                    N("lana_3", "Baina injekzio batek ez du instalazio osoa kontrolatzen: kontu horrek egin dezakeena bakarrik egin dezake. Arazoa: eclipse_app kontuak baimen GUZTIAK zituen. SELECT, UPDATE, DELETE... taula guztietan!", "lana_4", alerta: true),
+                    N("lana_4", "Horrela aldatu zituzten esperimentuen erregistroak. 004 esperimentua «EGONKORRA» agertzen da orain, eta Protocol Zero-ren parametroak desagertu dira. Datuen osotasuna galduta! Ezin naiz ezertaz fidatu!", "lana_5", alerta: true),
+                    N("lana_5", "...Itxaron. Ikasle bat zara, ezta? Lau galdera. Ondo erantzuten badituzu, elkarrekin konponduko dugu. Gaizki... ez dakit zer egingo dudan. Benetan, ez dakit.", "g1"),
+                    K("g1", "Lehenengoa. esperimentuak taulan bi errenkadak id = 4 dute. Zer falta zen taulan?", "",
+                        E("PRIMARY KEY bat id zutabean: balio bakarra eta ez-nulua.", "g1_zuzen"),
+                        E("Ezer ez. DELETE FROM esperimentuak; eta berriz hasi.", "g1_oker_a"),
+                        E("id zutabea VARCHAR bihurtu: testuak ez dira errepikatzen.", "g1_oker_b")),
+                    N("g1_zuzen", "BAI! Gako nagusiak bikoiztuak eragozten ditu. Ikusten? Ez da hain zaila! Ai, poztu egin nauzu!", "g2"),
+                    LanaOker("g1_oker_a", "WHERE GABE DELETE BAT?! BURUA GALDU DUZU?! Taula osoa ezabatuko zenuke, froga guztiekin!", "g2", "haserre_g2"),
+                    LanaOker("g1_oker_b", "Testuak ez direla errepikatzen?! Idatzi «HypJo» bi aldiz eta kito! PRIMARY KEY BAT JARTZEA HAIN ZAILA AL DA?!", "g2", "haserre_g2"),
+                    K("g2", "Bigarrena. Zer itzultzen du kontsulta honek?",
+                        "SELECT e.izena, z.abizena\n  FROM esperimentuak e\n  INNER JOIN zientzialariak z ON e.zientzialari_id = z.id;",
+                        E("Zientzialari bat duten esperimentuak bakarrik, bere zientzialariaren abizenarekin.", "g2_zuzen"),
+                        E("Bi taulen errenkada guztiak, denak denekin konbinatuta.", "g2_oker_a"),
+                        E("Ezer ez: JOIN batek WHERE bat behar du beti.", "g2_oker_b")),
+                    N("g2_zuzen", "Zuzena! INNER JOIN-ek bat datozenak bakarrik itzultzen ditu. Eta zientzialari_id kanpo-gako bat da: FOREIGN KEY batek zientzialariak taularekin lotzen du.", "g3"),
+                    LanaOker("g2_oker_a", "Hori CROSS JOIN bat da! Biderkadura kartesiarra! Mila esperimentu bider mila zientzialari: zerbitzaria negarrez dago!", "g3", "haserre_g3"),
+                    LanaOker("g2_oker_b", "ON-ek egiten du lotura, ez WHERE-k! Nork irakatsi dizu hori?! Ez esan... ez esan ni izan nintzela.", "g3", "haserre_g3"),
+                    K("g3", "Hirugarrena. eclipse_app aplikazioak saioak egiaztatu eta esperimentuak irakurri baino ez du behar. Zer baimen eman behar zitzaizkion?", "",
+                        E("SELECT bakarrik, behar dituen tauletan: pribilegio minimoa.", "g3_zuzen"),
+                        E("ALL PRIVILEGES, etorkizunean zerbait behar badu ere.", "g3_oker_a"),
+                        E("root kontua bera: errazagoa da denontzat.", "g3_oker_b")),
+                    N("g3_zuzen", "Horixe! Kontu bakoitzak behar duena bakarrik. Irakurtzeko baimena besterik ez balu, injekzioak ezin izango zuen ezer aldatu.", "g4"),
+                    LanaOker("g3_oker_a", "Horixe bera egin zuten! Eta orain esperimentu guztiak aldatuta daude! «Etorkizunean»?! Etorkizuna orain da, eta txarra da!", "g4", "haserre_g4"),
+                    LanaOker("g3_oker_b", "Root?! Denontzat?! Eta pasahitza «1234», ezta? Ez erantzun. EZ ERANTZUN.", "g4", "haserre_g4"),
+                    K("g4", "Laugarrena. Zer gertatzen da ROLLBACK egitean?",
+                        "START TRANSACTION;\nUPDATE esperimentuak SET emaitza = 'AMAITUTA' WHERE zientzialari_id = 3;\n-- ERROREA: zerbitzaria berrabiarazi da\nROLLBACK;",
+                        E("Transakzioko aldaketak desegiten dira: COMMIT gabe, ez da ezer gordetzen.", "g4_zuzen"),
+                        E("UPDATE-a berriz exekutatzen da, badaezpada.", "g4_oker_a"),
+                        E("Datu-base osoa ezabatzen da, hutsetik hasteko.", "g4_oker_b")),
+                    N("g4_zuzen", "ZUZENA! Transakzio batean, dena ala ezer ez. Horrela ez dira datuak erdizka aldatuta geratzen.", "amaiera"),
+                    LanaOker("g4_oker_a", "Berriz?! ROLLBACK ez da «berriz saiatu» botoia! Desegin egiten du!", "amaiera", "haserre_amaiera"),
+                    LanaOker("g4_oker_b", "Ezabatu?! Hori DROP DATABASE da, eta inork ez du hori idatziko nire aurrean. INORK!", "amaiera", "haserre_amaiera"),
+                    N("haserre_g2", "PreparedStatement erabili behar zenuten! ...Ez, ez zen zuretzat. Arnasa. Hurrengoa.", "g2", alerta: true),
+                    N("haserre_g3", "Bi akats! BI! NORK EGIN DU KONTSULTA HAU?! ...Lasai nago. LASAI NAGO. Hurrengoa.", "g3", alerta: true),
+                    N("haserre_g4", "Bi akats... Nire datu-basea bezala: osotasunik gabe. Azkena. AZKENA!", "g4", alerta: true),
+                    N("haserre_amaiera", "Bi akats. Ados. Ados... Ez naiz eroriko. Gaur ez.", "amaiera", alerta: true),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "amaiera", Testua = "Lau galdera... Bukatu dugu.", Ekintza = new NarratibaEkintza(),
+                        Erantzunak = new List<ElkarrizketaErantzuna>
+                        {
+                            E("Eskerrik asko, LANA. Elkarrekin konponduko dugu.", "lagun_1", baldintzaEz: "lana_oker_1"),
+                            E("Hurrengoan hobeto egingo dut.", "lagun_2", baldintza: "lana_oker_1"),
+                        },
+                    },
+                    N("lagun_1", "Azkenean, SQL dakien ikasle bat! Terminal horretan dago gorabehera. Babeskopia egiaztatua daukagu: konpon dezagun... transakzio batean!", "",
+                        ekintza: B("lana_lagun")),
+                    N("lagun_2", "Ez zara perfektua, baina hemen zaude, eta hori zerbait da. Terminala hor dago. Eta oraingoan, mesedez... WHERE-arekin.", "",
+                        ekintza: B("lana_lagun")),
+                    N("eroa_1", "Backup bat... BACKUP BAT?! Nork egiaztatu du?! Datuak ustelduta... ni ere ustelduta... ROLLBACK! ROLLBACK EGIN BEHAR DUT!", "eroa_2", alerta: true),
+                    N("eroa_2", "EZIN DA DESEGIN! COMMIT EGINDA DAGO! COMMIT EGINDA!", "", alerta: true,
+                        ekintza: new NarratibaEkintza { Banderak = new[] { "lana_etsai" }, Gertaera = "lana_etsai" }),
+                }),
+                // LANA aliatua (lana_lagun ondoren): laburpena, pista eta, gorabehera konpondu ondoren, XML-aren lotura (M3, XANI).
+                ("lana_2", LanaIzena, LanaRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "hasiera", Testua = "Zer behar duzu? Datu-basea ez da bere kabuz konponduko.", Ekintza = new NarratibaEkintza(),
+                        Erantzunak = new List<ElkarrizketaErantzuna>
+                        {
+                            E("Zer gertatu zen zehazki?", "laburpena"),
+                            E("Nola konpon dezaket?", "pista", baldintzaEz: "db_azterketa_eginda"),
+                            E("Erregistroak berreskuratu ditugu!", "xml", baldintza: "db_azterketa_eginda"),
+                            E("Bukatu.", ""),
+                        },
+                    },
+                    N("laburpena", "SQL injekzioa saioa hasteko kodean, eta baimen gehiegi zituen kontu bat. Injekzioa atea izan zen; baimenak, giltza guztiak.", "hasiera"),
+                    N("pista", "Hiru urrats: aurkitu aldatutako erregistroak, lotu zientzialari eta sektoreekin JOIN batekin, eta berreskuratu babeskopiatik transakzio batean. WHERE-arekin!", "hasiera"),
+                    N("xml", "Bai! Baina Protocol Zero-ren parametroak ez daude datu-basean: erreaktoreko XML dokumentuetan daude. XANI-k zaintzen ditu... Kontuz harekin: XML-arekin obsesionatuta dago.", "hasiera"),
+                }),
+                // ---------- A14.5: datu-basearen gorabehera (M2, LANA-ren ondoko terminala; LANA lagun edo garaituta egon arte blokeatuta) ----------
+                // Hiru urrats: aldatutako erregistroak identifikatu, JOIN bidez lotu eta babeskopiatik transakzio batean berreskuratu. Okerrak: azalpena eta
+                // urrats bera. Amaieran: erregistroen zati bat berreskuratuta eta XML-aren lotura (M3). Bandera: db_azterketa_eginda (helburua "datubasea").
+                ("db_azterketa", DbIzena, DbRola, "hasiera", new List<ElkarrizketaNodoa>
+                {
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "hasiera", Kodea = DbEskema, Jarraitu = "p1", Ekintza = new NarratibaEkintza(),
+                        Testua = "GORABEHERA #2711 · Esperimentuen erregistroak aldatuta (eclipse_app, 11-27 03:13). Babeskopia egiaztatua: babeskopia.esperimentuak (11-26 23:00, SHA-256 ondo).",
+                    },
+                    K("p1", "1. urratsa: aurkitu erasotzaileak aldatutako erregistroak. Zein kontsulta?", DbP1,
+                        E("`A · SELECT * FROM esperimentuak;", "p1_oker_a"),
+                        E("`B · SELECT ... WHERE aldatzailea = 'eclipse_app' AND aldatua >= ...", "p1_zuzen"),
+                        E("`C · DELETE FROM esperimentuak WHERE aldatzailea = 'eclipse_app';", "p1_oker_c")),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "p1_zuzen", Kodea = DbP1Emaitza, Jarraitu = "p2", Ekintza = new NarratibaEkintza(),
+                        Testua = "3 errenkada. Babeskopian, 004 eta 012 ARRISKUTSUA ziren, eta 007 AKTIBOA. Norbaitek arriskua ezkutatu zuen.",
+                    },
+                    N("p1_oker_a", "1 337 412 errenkada begiz irakurriko dituzu? Iragazi WHERE batekin: kontua eta ordua.", "p1", alerta: true),
+                    N("p1_oker_c", "Identifikatu, ez ezabatu! Frogak suntsituko zenituzke. Eta transakziorik gabe, gainera.", "p1", alerta: true),
+                    K("p2", "2. urratsa: lotu aldatutako esperimentuak beren zientzialari eta sektorearekin. Zer doa hutsunean?", DbP2,
+                        E("`e.zientzialari_id = z.id", "p2_zuzen"),
+                        E("`e.id = z.id", "p2_oker_a"),
+                        E("`1 = 1", "p2_oker_b")),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "p2_zuzen", Kodea = DbP2Emaitza, Jarraitu = "p3", Ekintza = new NarratibaEkintza(),
+                        Testua = "Kanpo-gakoak lotu ditu. 004 eta 012: Erreaktorea sektorea. Protocol Zero erreaktorearena da.",
+                    },
+                    N("p2_oker_a", "Esperimentu baten id-a zientzialari baten id-arekin? Zenbaki berdinak, gauza desberdinak. Erabili kanpo-gakoa: zientzialari_id.", "p2", alerta: true),
+                    N("p2_oker_b", "1 = 1 injekzioaren trikimailu bera da. Errenkada guztiak guztiekin: biderkadura kartesiarra.", "p2", alerta: true),
+                    K("p3", "3. urratsa: berreskuratu erregistroak babeskopia egiaztatutik, modu seguruan. Zein script?", DbP3,
+                        E("`A · DELETE FROM esperimentuak; INSERT ... SELECT * FROM babeskopia...", "p3_oker_a"),
+                        E("`B · START TRANSACTION; UPDATE ... JOIN babeskopia ... WHERE ...; COMMIT;", "p3_zuzen"),
+                        E("`C · UPDATE esperimentuak SET emaitza = 'ARRISKUTSUA';", "p3_oker_c")),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "p3_zuzen", Kodea = DbP3Emaitza, Jarraitu = "aurkikuntza", Ekintza = new NarratibaEkintza(),
+                        Testua = "TRANSAKZIOA ONDO: 3 errenkada berreskuratuta, COMMIT. Baina 004 eta 012 esperimentuen parametroak ez daude babeskopian ere.",
+                    },
+                    N("p3_oker_a", "WHERE gabe DELETE bat, eta transakziorik gabe: INSERT-ak huts egiten badu, taula hutsik geratzen da. Gainera, 23:00etik aurrerako aldaketa zuzenak galduko lirateke.", "p3", alerta: true),
+                    N("p3_oker_c", "WHERE gabe UPDATE: 1 337 412 esperimentu ARRISKUTSUA. Paranoia ez da berreskurapena.", "p3", alerta: true),
+                    new ElkarrizketaNodoa
+                    {
+                        Id = "aurkikuntza", Kodea = DbOharra, Jarraitu = "hypjo", Alerta = true, Ekintza = new NarratibaEkintza(),
+                        Testua = "Datu-basean ez dago Protocol Zero-ren egia. Erreaktoreko XML dokumentuetan dago, eta XANI irakasleak zaintzen ditu.",
+                    },
+                    N("hypjo", "XML... Datu Atzipena... Erreaktorera, beraz. Eta oraingoan ez dut inor kateatzen utziko.", "", hizlaria: "HypJo",
+                        ekintza: new NarratibaEkintza { Banderak = new[] { "db_azterketa_eginda" }, Dokumentua = "dok_db_berreskurapena" }),
                 }),
                 // ---------- A11 (28/11): 1. misioa (Laborategia) ----------
                 ("olano_m1", "Dr. Miren Olano", "Ikertzailea · 2AG3 Garapen Laborategia", "hasiera", new List<ElkarrizketaNodoa>
@@ -268,6 +755,23 @@ namespace Eclipse.EditorTresnak
                 "Commit-a nik egin nuen. Ziurtagiri bat eman zidaten, eta agindu bat: «babestu esperimentua, edozein preziotan».\n\n"
                 + "Ez nuen iruzkinik idatzi. Ez nekien zer idatzi.\n\nBarkatu, Iruzkieta irakaslea. Zuk arrazoi zenuen.",
                 "Agintaritzak agindu zuen 02:43ko commit-a.", B("ikaslea07_egia")));
+            // ---------- A14.5: Java azterketaren ondoren (M1) eta datu-basearen berreskurapenaren ondoren (M2) ----------
+            l.Add(D("dok_sql_erregistroa", "sarbide_erregistroak · 2026-11-27 (esportazioa)", "ECLIPSE-DB (automatikoa)", "27/11 · 03:13", DokumentuMota.Erregistroa,
+                "03:12:41  saioa hasi · erabiltzailea: ' OR '1'='1' --   · ONARTUA (eclipse_app kontua)\n"
+                + "03:13:02  UPDATE esperimentuak SET emaitza = ...   · 3 errenkada (004, 007, 012)\n"
+                + "03:13:05  DELETE FROM sarbide_erregistroak ...      · UKATUA (baimenik ez)\n\n"
+                + "Saioa hasteko kodeak erabiltzailearen testua SQL kontsultan kateatzen zuen (Statement). Erasotzaileak WHERE baldintza beti egia "
+                + "bihurtu zuen eta pasahitzik gabe sartu zen. eclipse_app kontuak esperimentuak aldatzeko baimena zuen.\n\n"
+                + "Arduraduna: LANA irakaslea (Datu-baseak, 2AG3) · Energia sektorea.",
+                "Norbaitek SQL injekzioa erabili zuen datu-basean: esperimentuen erregistroak aldatu ziren (LANA, Energia sektorea)."));
+            l.Add(D("dok_db_berreskurapena", "Gorabehera #2711 · Berreskurapen-txostena", "LANA / ECLIPSE-DB", "27/11", DokumentuMota.Txostena,
+                "1. Aldatutako erregistroak: 004, 007 eta 012 (eclipse_app, 03:13).\n"
+                + "2. JOIN: 004 eta 012 Erreaktorea sektoreko esperimentuak dira (Dr. Olano); 007 Laborategiakoa (Dr. Zabala).\n"
+                + "3. Berreskurapena babeskopia egiaztatutik (11-26 23:00), transakzio batean: 3 errenkada, COMMIT ondo.\n\n"
+                + "Galduta: 004 eta 012 esperimentuen Protocol Zero parametroak. Babeskopiak ere ez ditu.\n"
+                + "Oharra (babeskopia, id = 4): «Ikus erreaktoreko dokumentazioa: /erreaktorea/protokoloa_zero.xml · Arduraduna: XANI».\n\n"
+                + "Neurriak: PreparedStatement saioa hasteko kodean; eclipse_app kontuari SELECT bakarrik; transakzioak berreskurapenetan.",
+                "Protocol Zero-ren parametroak erreaktoreko XML dokumentuetan daude (XANI, Datu Atzipena)."));
             // A11.11: artxiboko metadatuak (kodea, saila, gaia, segurtasun-maila).
             var meta = new (string Id, string Kodea, string Saila, string Gaia, DokumentuMaila Maila)[]
             {
@@ -284,6 +788,8 @@ namespace Eclipse.EditorTresnak
                 ("dok_arana_egunkaria", "ECL-NRG-L01", "Energia sektorea · L. Arana", "Egunkari pertsonala", DokumentuMaila.Pertsonala),
                 ("dok_protocol_zero", "AGT-PZ-000", "Agintaritza (kanpokoa)", "Protokolo Zeroaren zehaztapena", DokumentuMaila.Sailkatua),
                 ("dok_ikaslea07_azkena", "ECL-2AG3-007", "2AG3 · ikaslea07", "Azken erregistroa", DokumentuMaila.Pertsonala),
+                ("dok_sql_erregistroa", "ECL-DB-2711", "Datu-baseak · Segurtasuna", "Sarbide-erregistroak: SQL injekzioa", DokumentuMaila.Barnekoa),
+                ("dok_db_berreskurapena", "ECL-DB-2711-B", "Datu-baseak · LANA", "Esperimentuen berreskurapena", DokumentuMaila.Konfidentziala),
             };
             foreach ((string id, string kodea, string saila, string gaia, DokumentuMaila maila) in meta)
             {

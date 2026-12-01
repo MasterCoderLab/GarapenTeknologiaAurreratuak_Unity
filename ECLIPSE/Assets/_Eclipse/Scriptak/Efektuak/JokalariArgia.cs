@@ -14,6 +14,9 @@ namespace Eclipse.Efektuak
     /// A12.12 (<see cref="PertsonaiArgiak"/>): betegarriak pertsonaiak bakarrik argitzen ditu (lehen hormak eta zorua ere bai) eta indartsuagoa da;
     /// hurbilen dauden lau pertsonaiek betegarri bana (aurretik) eta ertz-argi bana (atzetik eta goitik) dute, pertsonaiak bakarrik argituta;
     /// elkarrizketetan kasko-argia leuntzen da (aurpegiak ez erre).
+    /// A14.4: hiru modu (AUKERAK, <see cref="KaskoArgiModua"/>): automatikoa (<see cref="KaskoArgiLogika"/>, inguruaren argitasuna
+    /// <see cref="InguruArgitasuna"/>-rekin), eskuzkoa eta itzalita. Itxura: cookie propioa (erdigune leuna, eraztun ahula), ertz leunagoak,
+    /// pizte/itzaltze leunak eta gainazal hurbiletan intentsitate txikiagoa (metalen distira proportzionatua, hormaren aurrean ez erre).
     /// </summary>
     public sealed class JokalariArgia : MonoBehaviour
     {
@@ -42,7 +45,56 @@ namespace Eclipse.Efektuak
         private readonly List<(Transform Bularra, float Distantzia)> _hautagaiak = new List<(Transform, float)>();
         private float _hurrengoBilaketa;
 
-        public bool Piztuta => _fokua != null && _fokua.enabled;
+        /// <summary>A14.4: fokuaren itxura (A8: 62°/26°, 16 m, 5,5).</summary>
+        public const float KonoKanpo = 58f;
+        public const float KonoBarne = 14f;
+        public const float Irismena = 18f;
+        public const float Intentsitatea = 6.2f;
+
+        /// <summary>A14.4: pizte- eta itzaltze-denborak (s, eskalatu gabeak).</summary>
+        public const float PizteDenbora = 0.22f;
+        public const float ItzaltzeDenbora = 0.3f;
+
+        /// <summary>A14.4: gainazal hurbiletan (hormak, metalak) intentsitatearen gutxienekoa eta distantzia (m) noiztik.</summary>
+        public const float HurbilGutxienez = 0.35f;
+        public const float HurbilHasiera = 1.6f;
+
+        /// <summary>A14.4: inguruaren neurketa-tartea (s).</summary>
+        public const float NeurketaTartea = 0.2f;
+
+        public const string CookieBidea = "Argiak/T_KaskoArgia_Cookie";
+
+        /// <summary>
+        /// A14.4: HypJo-ren bizkar-argia (HypJo bakarrik, kameraren eta bizkarraren artean, goitik): hirugarren pertsonan bizkarra irakurgarri
+        /// ilunean (A14.4 neurketa, gela propio ilunean, kamera-ikuspegia: lehen mediana 0,004; 4,0-rekin 0,016 eta p90 0,12, ingurunea aldatu gabe
+        /// 0,009). Kasko-argiarekin osoa, itzalita % 60.
+        /// </summary>
+        public const float BizkarIntentsitatea = 4.0f;
+        public const float BizkarItzalita = 0.6f;
+        public const float BizkarIrismena = 3.2f;
+
+        private KaskoArgiLogika _logika;
+        private readonly List<Light> _ingurukoak = new List<Light>();
+        private readonly Color[] _lanTaula = new Color[5];
+        private float _hurrengoArgiBilaketa;
+        private float _hurrengoNeurketa;
+        private float _argitasuna;
+        private float _piztea;
+        private float _hurbilFaktorea = 1f;
+        private Light _bizkarra;
+        private int _markatuak;
+        private float _hurrengoMarkaketa;
+
+        /// <summary>Erabaki logikoa (piztuta edo pizten); fokua itzaltzen ari den bitartean false.</summary>
+        public bool Piztuta => _logika != null && _logika.Piztuta;
+
+        /// <summary>A14.4: azken neurketako inguruaren argitasuna (kasko-argia kanpo).</summary>
+        public float Argitasuna => _argitasuna;
+
+        /// <summary>A14.4: 0 (itzalita) … 1 (guztiz piztuta), trantsizioa barne.</summary>
+        public float Piztea => _piztea;
+
+        public KaskoArgiLogika Logika => _logika;
 
         public static JokalariArgia Gehitu(EsploratzaileKontrola kontrola)
         {
@@ -62,15 +114,17 @@ namespace Eclipse.Efektuak
             _fokua = new GameObject("KaskoArgia") { layer = 2 }.AddComponent<Light>();
             _fokua.transform.SetParent(transform, false);
             _fokua.type = LightType.Spot;
-            _fokua.color = new Color(0.86f, 0.94f, 1f);
-            _fokua.intensity = 5.5f;
-            _fokua.range = 16f;
-            _fokua.spotAngle = 62f;
-            _fokua.innerSpotAngle = 26f;
+            // A14.4: LED zuri apur bat hotza (lehen urdinagoa), konoa estuago eta barnekoa askoz txikiago: ertz leunak, cookie-ak forma ematen dio.
+            _fokua.color = new Color(0.9f, 0.95f, 1f);
+            _fokua.intensity = Intentsitatea;
+            _fokua.range = Irismena;
+            _fokua.spotAngle = KonoKanpo;
+            _fokua.innerSpotAngle = KonoBarne;
             _fokua.shadows = LightShadows.Soft;
-            _fokua.shadowStrength = 0.85f;
+            _fokua.shadowStrength = 0.9f;
             _fokua.shadowNearPlane = 0.2f;
             _fokua.renderMode = LightRenderMode.ForcePixel;
+            _fokua.cookie = Resources.Load<Texture2D>(CookieBidea);
 
             Camera kamera = kontrola.Kamera;
             _betegarria = new GameObject("KameraBetegarria") { layer = 2 }.AddComponent<Light>();
@@ -107,33 +161,103 @@ namespace Eclipse.Efektuak
             }
 
             PertsonaiArgiak.Markatu(kontrola.gameObject);
+            _markatuak = PertsonaiArgiak.MarkatuJokalaria(kontrola.gameObject);
+            _bizkarra = new GameObject("HypJo_BizkarArgia") { layer = 2 }.AddComponent<Light>();
+            _bizkarra.transform.SetParent(transform, false);
+            _bizkarra.type = LightType.Point;
+            _bizkarra.color = new Color(0.62f, 0.74f, 0.92f);
+            _bizkarra.range = BizkarIrismena;
+            _bizkarra.intensity = 0f;
+            _bizkarra.shadows = LightShadows.None;
+            PertsonaiArgiak.JokalariaBakarrik(_bizkarra);
+            ArgiakBilatu();
+            _argitasuna = NeurtuOrain();
+            _logika = new KaskoArgiLogika(Jokoa.JokoAukerak.KaskoArgia, _argitasuna);
+            _piztea = _logika.Piztuta ? 1f : 0f;
+            Debug.Log($"{Marka}_MODUA {KaskoArgiLogika.Izena(_logika.Modua)} argitasuna {_argitasuna:0.000} → {(_logika.Piztuta ? "piztuta" : "itzalita")}"
+                      + $" cookie {(_fokua.cookie != null ? "bai" : "EZ")}");
             Kokatu();
         }
 
+        /// <summary>Inguruko argiak (denbora errealekoak eta mistoak, ingurunea argitzen dutenak), 2 s-ro berritua.</summary>
+        private void ArgiakBilatu()
+        {
+            _ingurukoak.Clear();
+            foreach (Light a in FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+            {
+                if (a != _fokua && a != _betegarria && InguruArgitasuna.Kontuan(a, transform))
+                {
+                    _ingurukoak.Add(a);
+                }
+            }
+
+            _hurrengoArgiBilaketa = Time.unscaledTime + 2f;
+        }
+
+        private float NeurtuOrain() => InguruArgitasuna.Neurtu(transform.position + Vector3.up * 1.3f, _ingurukoak, _lanTaula, out _, out _);
+
         private void Update()
         {
-            if (Hud.JokoMenua.PausanDago || _fokua == null)
+            if (Hud.JokoMenua.PausanDago || _fokua == null || _logika == null)
             {
                 return;
             }
 
-            bool tekla = Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame;
-            bool mandoa = Gamepad.current != null && Gamepad.current.dpad.up.wasPressedThisFrame;
-            if (tekla || mandoa)
+            // A14.4: modua AUKERAK-etik (jokoan bertan aldatu daiteke).
+            if (_logika.Modua != Jokoa.JokoAukerak.KaskoArgia)
             {
-                Piztu(!Piztuta);
+                _logika.ModuaEzarri(Jokoa.JokoAukerak.KaskoArgia);
+                Debug.Log($"{Marka}_MODUA {KaskoArgiLogika.Izena(_logika.Modua)} → {(_logika.Piztuta ? "piztuta" : "itzalita")}");
             }
+
+            if (Time.unscaledTime >= _hurrengoArgiBilaketa)
+            {
+                ArgiakBilatu();
+            }
+
+            if (Time.unscaledTime >= _hurrengoNeurketa)
+            {
+                float dt = NeurketaTartea + Mathf.Max(0f, Time.unscaledTime - _hurrengoNeurketa);
+                _hurrengoNeurketa = Time.unscaledTime + NeurketaTartea;
+                _argitasuna = NeurtuOrain();
+                if (_logika.Eguneratu(dt, _argitasuna))
+                {
+                    Debug.Log($"{Marka}_AUTO_{(_logika.Piztuta ? "PIZTUTA" : "ITZALITA")} argitasuna {_argitasuna:0.000}");
+                }
+            }
+
+            // A13.1: F edo gurutzea ↓ (Sarrera.Kontrolak; panel bat irekita dagoenean ez).
+            if (Sarrera.Kontrolak.Sakatu(Sarrera.Ekintza.KaskoArgia))
+            {
+                Sakatu();
+            }
+        }
+
+        /// <summary>Tekla/mandoa: moduaren arabera txandakatu edo (itzalitan) oharra.</summary>
+        private void Sakatu()
+        {
+            if (!_logika.Sakatu())
+            {
+                Borroka.BorrokaHud.MezuaErakutsi("KASKO-ARGIA DESGAITUTA  ·  AUKERAK");
+                Debug.Log($"{Marka}_DESGAITUTA");
+                return;
+            }
+
+            bool auto = _logika.Modua == KaskoArgiModua.Automatikoa;
+            Borroka.BorrokaHud.MezuaErakutsi((_logika.Piztuta ? "KASKO-ARGIA PIZTUTA" : "KASKO-ARGIA ITZALITA") + (auto ? "  ·  ESKUZ" : string.Empty));
+            Debug.Log($"{Marka}_{(_logika.Piztuta ? "PIZTUTA" : "ITZALITA")}{(auto ? " (automatikoa gainidatzita)" : string.Empty)}");
         }
 
         /// <summary>A12.12: elkarrizketan kasko-argia leundu (<see cref="PertsonaiArgiak.ElkarrizketaKaskoa"/>), elkarrizketa-argiak ordezkatzen du.</summary>
         public void Elkarrizketa(bool aktibo) => _kaskoHelburua = aktibo ? PertsonaiArgiak.ElkarrizketaKaskoa : 1f;
 
+        /// <summary>Kanpotik (probak, QA): egoera hau eskuz ezarri (automatikoan gainidatzita; itzalitan ez da pizten).</summary>
         public void Piztu(bool piztu)
         {
-            _fokua.enabled = piztu;
-            _betegarria.enabled = piztu;
-            Borroka.BorrokaHud.MezuaErakutsi(piztu ? "KASKO-ARGIA PIZTUTA" : "KASKO-ARGIA ITZALITA");
-            Debug.Log($"{Marka}_{(piztu ? "PIZTUTA" : "ITZALITA")}");
+            if (_logika != null && _logika.Piztuta != piztu)
+            {
+                Sakatu();
+            }
         }
 
         private void LateUpdate() => Kokatu();
@@ -156,9 +280,65 @@ namespace Eclipse.Efektuak
             _fokua.transform.position = bularra + aurrera * FokuAurrerapena(bularra, aurrera, FokuAurrera, Physics.DefaultRaycastLayers);
             _fokua.transform.rotation = kamera != null ? kamera.transform.rotation : transform.rotation;
             // A12.12: elkarrizketan jokoa gelditzen da (timeScale): denbora eskalatu gabea.
-            _kaskoBiderkatzailea = Mathf.MoveTowards(_kaskoBiderkatzailea, _kaskoHelburua, Time.unscaledDeltaTime / 0.35f);
-            _fokua.intensity = _kaskoOinarria * _kaskoBiderkatzailea;
+            float dt = Time.unscaledDeltaTime;
+            _kaskoBiderkatzailea = Mathf.MoveTowards(_kaskoBiderkatzailea, _kaskoHelburua, dt / 0.35f);
+            // A14.4: pizte/itzaltze leunak (smoothstep) eta gainazal hurbilean intentsitate txikiagoa (distira ez erre).
+            bool piztu = _logika != null && _logika.Piztuta;
+            _piztea = Mathf.MoveTowards(_piztea, piztu ? 1f : 0f, dt / (piztu ? PizteDenbora : ItzaltzeDenbora));
+            float kurba = _piztea * _piztea * (3f - 2f * _piztea);
+            float hurbilHelburua = HurbilFaktorea(_fokua.transform.position, _fokua.transform.forward);
+            _hurbilFaktorea = Mathf.MoveTowards(_hurbilFaktorea, hurbilHelburua, dt * 2.5f);
+            _fokua.intensity = _kaskoOinarria * _kaskoBiderkatzailea * kurba * _hurbilFaktorea;
+            _fokua.enabled = _piztea > 0.001f;
+            _betegarria.intensity = BetegarriIntentsitatea * kurba;
+            _betegarria.enabled = _piztea > 0.001f;
+            BizkarArgia(kamera, kurba);
             PertsonaiBetegarriak(kamera);
+        }
+
+        /// <summary>A14.4: HypJo-ren bizkar-argia: bularraren atzean kamerarantz 1,1 m eta 0,5 m gorago; lehen pertsonan itzalita.</summary>
+        private void BizkarArgia(Camera kamera, float kurba)
+        {
+            if (_bizkarra == null)
+            {
+                return;
+            }
+
+            if (Time.unscaledTime >= _hurrengoMarkaketa)
+            {
+                // Armak eta bisualak alda daitezke (fusila, katana): errendatzaile berriak HypJo-ren geruzan.
+                _hurrengoMarkaketa = Time.unscaledTime + 1f;
+                int n = GetComponentsInChildren<Renderer>(true).Length;
+                if (n != _markatuak)
+                {
+                    _markatuak = PertsonaiArgiak.MarkatuJokalaria(gameObject);
+                }
+            }
+
+            bool hirugarrena = _kontrola != null && _kontrola.HirugarrenPertsona && kamera != null;
+            _bizkarra.enabled = hirugarrena;
+            if (!hirugarrena)
+            {
+                return;
+            }
+
+            Vector3 bularra = transform.position + Vector3.up * 1.35f;
+            Vector3 kamerara = kamera.transform.position - bularra;
+            kamerara.y = 0f;
+            kamerara = kamerara.sqrMagnitude > 1e-4f ? kamerara.normalized : -transform.forward;
+            _bizkarra.transform.position = bularra + kamerara * 1.1f + Vector3.up * 0.5f;
+            _bizkarra.intensity = BizkarIntentsitatea * Mathf.Lerp(BizkarItzalita, 1f, kurba);
+        }
+
+        /// <summary>
+        /// A14.4: fokuaren aurrean gainazal bat <see cref="HurbilHasiera"/> baino hurbilago badago, intentsitatea jaitsi (0,35 m-ra
+        /// <see cref="HurbilGutxienez"/>): hormaren edo metalaren aurrean argi-gunea eta islak ez dira erretzen.
+        /// </summary>
+        public static float HurbilFaktorea(Vector3 jatorria, Vector3 norabidea)
+        {
+            return Physics.Raycast(jatorria, norabidea, out RaycastHit jo, HurbilHasiera, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                ? Mathf.Lerp(HurbilGutxienez, 1f, Mathf.InverseLerp(0.35f, HurbilHasiera, jo.distance))
+                : 1f;
         }
 
         /// <summary>

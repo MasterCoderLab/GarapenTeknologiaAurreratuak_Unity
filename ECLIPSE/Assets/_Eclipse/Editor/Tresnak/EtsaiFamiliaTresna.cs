@@ -40,6 +40,8 @@ namespace Eclipse.EditorTresnak
         {
             bool azkarra = f == EtsaiFamilia.Azkarra;
             bool ustela = f == EtsaiFamilia.SoldaduUstela;
+            // A14.2: XANI: aizkora (Sword_Attack 0,72: beherakoa n 0,30 → 0,64 s, aizkora goian abisu gisa); kolpe-erreakzio laburra.
+            bool xani = f == EtsaiFamilia.Xani;
             AnimUmeDef[] mugimendua = ustela
                 ? new[]
                 {
@@ -74,15 +76,15 @@ namespace Eclipse.EditorTresnak
                         {
                             new AnimEgoeraDef { Izena = "Mugimendua", Parametroa = "Abiadura", OinIK = true, Kokapena = new Vector3(300f, 0f), Umeak = mugimendua },
                             // Soldadu ustela: Sword_Attack (goitik beherako kolpea, fusilarekin kulata-kolpe gisa): beherakoa n 0,30 → 0,84 abiaduran 0,55 s.
-                            new AnimEgoeraDef { Izena = "Eraso", Klipa = ustela ? "Sword_Attack" : "Zombie_Scratch", Abiadura = ustela ? 0.84f : azkarra ? 2f : 1f, Kokapena = new Vector3(560f, 0f) },
-                            new AnimEgoeraDef { Izena = "Kaltea", Klipa = azkarra || ustela ? "Hit_Chest" : "Hit_Knockback", Kokapena = new Vector3(560f, 120f) },
+                            new AnimEgoeraDef { Izena = "Eraso", Klipa = ustela || xani ? "Sword_Attack" : "Zombie_Scratch", Abiadura = xani ? 0.72f : ustela ? 0.84f : azkarra ? 2f : 1f, Kokapena = new Vector3(560f, 0f) },
+                            new AnimEgoeraDef { Izena = "Kaltea", Klipa = azkarra || ustela || xani ? "Hit_Chest" : "Hit_Knockback", Kokapena = new Vector3(560f, 120f) },
                             new AnimEgoeraDef { Izena = "Hil", Klipa = "Death01", Kokapena = new Vector3(300f, 240f) },
                         },
                         Trantsizioak = new[]
                         {
                             new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Eraso", Baldintzak = T("Eraso"), Iraupena = 0.1f },
                             // Zombie_Scratch-en bigarren atzaparkada (n 0,67) ez da logikan kontatzen: lehenago irten (n 0,75).
-                            new AnimTrantsizioDef { Nondik = "Eraso", Nora = "Mugimendua", Irteera = ustela ? 0.62f : 0.75f, Iraupena = 0.2f },
+                            new AnimTrantsizioDef { Nondik = "Eraso", Nora = "Mugimendua", Irteera = ustela || xani ? 0.62f : 0.75f, Iraupena = 0.2f },
                             new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Kaltea", Baldintzak = T("Kaltea"), Iraupena = 0.05f },
                             new AnimTrantsizioDef { Nondik = "Kaltea", Nora = "Mugimendua", Irteera = 0.85f, Iraupena = 0.15f },
                             new AnimTrantsizioDef { Nondik = AnimatorEraikitzailea.Any, Nora = "Hil", Baldintzak = B("Hilda", true), Iraupena = 0.1f },
@@ -197,7 +199,7 @@ namespace Eclipse.EditorTresnak
             {
                 Dictionary<string, AnimationClip> klipak = JokalariBisualTresna.UalKlipak();
                 GameObject oinarria = AssetDatabase.LoadAssetAtPath<GameObject>(Oinarria) ?? throw new InvalidOperationException($"Ez dago {Oinarria}");
-                foreach (EtsaiFamilia f in new[] { EtsaiFamilia.Infektatua, EtsaiFamilia.Azkarra, EtsaiFamilia.SoldaduUstela })
+                foreach (EtsaiFamilia f in new[] { EtsaiFamilia.Infektatua, EtsaiFamilia.Azkarra, EtsaiFamilia.SoldaduUstela, EtsaiFamilia.Xani })
                 {
                     string ac = $"{Karpeta}/AC_Etsaia_{f}.controller";
                     if (AnimatorEraikitzailea.Egiaztatu(ac, Definizioa(f), k => klipak.TryGetValue(k, out AnimationClip c) ? c : null, aplikatu, out AnimatorController _))

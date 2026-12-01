@@ -1,0 +1,2292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 072834d416bf68959af9e7bb1741a2c4, type: 3}
+  m_Name: TK_Mision01_Laborategia
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Misioak.TalkaOsagarriak
+  _eszena: Mision01_Laborategia
+  _sinadura: F2037F6BC5D46ECCC4185A6F4CECC348BA11223F
+  _elementuak:
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896334, y: 1.0654216, z: 64.05907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896332, y: -0.4595784, z: 65.93407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896332, y: 2.7154217, z: 65.93407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.908833, y: 1.1904216, z: 67.20907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 7.805126, y: 1.0654216, z: 52.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 9.680126, y: -0.4595784, z: 52.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 9.680126, y: 2.7154217, z: 52.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biltegia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 10.963021, y: 1.1904216, z: 52.341324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602153, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biologia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 75.28697, y: 1.1904216, z: 11.408665}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602333, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biologia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 76.56986, y: -0.4595784, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biologia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 76.56986, y: 2.7154217, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Biologia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 78.44486, y: 1.0654216, z: 11.396333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.58489984, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 52.341164, y: 1.1904216, z: 64.04092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 52.353664, y: -0.4595784, z: 65.31592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 52.353664, y: 2.7154217, z: 65.31592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 52.353664, y: 1.0654216, z: 67.19092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 60.286976, y: 1.1904216, z: 82.658676}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.56020373, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 61.56987, y: -0.4595784, z: 82.646324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 61.56987, y: 2.7154217, z: 82.646324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 63.44487, y: 1.0654216, z: 82.646324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 56.555122, y: 1.0654216, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 58.430122, y: -0.4595784, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 58.430122, y: 2.7154217, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 59.713017, y: 1.1904216, z: 63.59132}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602115, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 67.80512, y: 1.0654216, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 69.68012, y: -0.4595784, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 69.68012, y: 2.7154217, z: 63.603664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Borroka/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 70.96301, y: 1.1904216, z: 63.591324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602153, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 11.396333, y: 1.0654216, z: 4.0590744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5848994, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 11.396332, y: -0.4595784, z: 5.9340744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 11.396332, y: 2.7154217, z: 5.9340744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 11.408831, y: 1.1904216, z: 7.2090745}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.55989933, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 4.036977, y: 1.1904216, z: 11.4086685}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602266, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 5.319872, y: -0.4595784, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 5.319872, y: 2.7154217, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Esnatzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 7.194872, y: 1.0654216, z: 11.396333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.58489984, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 48.896328, y: 1.0654216, z: 4.0590744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 48.896328, y: -0.4595784, z: 5.9340744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 48.896328, y: 2.7154217, z: 5.9340744}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 48.90883, y: 1.1904216, z: 7.2090745}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5599022, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 33.591164, y: 1.1904216, z: 4.0409245}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 33.603664, y: -0.4595784, z: 5.3159246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 33.603664, y: 2.7154217, z: 5.3159246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 33.603664, y: 1.0654216, z: 7.1909246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 45.286976, y: 1.1904216, z: 11.408668}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602285, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 46.56987, y: -0.4595784, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 46.56987, y: 2.7154217, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Harrera/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 48.44487, y: 1.0654216, z: 11.396333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.58489984, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Irteera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 82.78697, y: 1.1904216, z: 86.408676}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.56020373, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Irteera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 84.06986, y: -0.4595784, z: 86.396324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Irteera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 84.06986, y: 2.7154217, z: 86.396324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Irteera/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 85.94486, y: 1.0654216, z: 86.396324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 78.896324, y: 1.0654216, z: 22.809072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 78.896324, y: -0.4595784, z: 24.684072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 78.896324, y: 2.7154217, z: 24.684072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 78.90883, y: 1.1904216, z: 25.959072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 74.841156, y: 1.1904216, z: 22.790924}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 74.85366, y: -0.4595784, z: 24.065924}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 74.85366, y: 2.7154217, z: 24.065924}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 74.85366, y: 1.0654216, z: 25.940924}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 75.28697, y: 1.1904216, z: 26.408669}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602285, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 76.56986, y: -0.4595784, z: 26.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 76.56986, y: 2.7154217, z: 26.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 78.44486, y: 1.0654216, z: 26.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 75.30512, y: 1.0654216, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 77.18012, y: -0.4595784, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 77.18012, y: 2.7154217, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J4/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 78.46301, y: 1.1904216, z: 22.341328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.56022483, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 41.396328, y: 1.0654216, z: 64.05907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 41.396328, y: -0.4595784, z: 65.93407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 41.396328, y: 2.7154217, z: 65.93407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 41.40883, y: 1.1904216, z: 67.20907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 37.34116, y: 1.1904216, z: 64.04092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.55989456, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 37.353664, y: -0.4595784, z: 65.31592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 37.353664, y: 2.7154217, z: 65.31592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J5/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 37.353664, y: 1.0654216, z: 67.19092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 82.341156, y: 1.1904216, z: 97.79092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 82.35366, y: -0.4595784, z: 99.06592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 82.35366, y: 2.7154217, z: 99.06592}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 82.35366, y: 1.0654216, z: 100.94092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 82.80512, y: 1.0654216, z: 97.35366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 84.68012, y: -0.4595784, z: 97.35366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 84.68012, y: 2.7154217, z: 97.35366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/J6/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 85.96301, y: 1.1904216, z: 97.34131}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.56020385, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 71.396324, y: 1.0654216, z: 97.80907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 71.396324, y: -0.4595784, z: 99.68407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 71.396324, y: 2.7154217, z: 99.68407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 71.40882, y: 1.1904216, z: 100.95907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.559906, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 60.305122, y: 1.0654216, z: 93.60366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 62.180122, y: -0.4595784, z: 93.60366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 62.180122, y: 2.7154217, z: 93.60366}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Kontrola/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 63.463017, y: 1.1904216, z: 93.59132}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602115, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 59.841164, y: 1.1904216, z: 4.0409245}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 59.853664, y: -0.4595784, z: 5.3159246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 59.853664, y: 2.7154217, z: 5.3159246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 59.853664, y: 1.0654216, z: 7.1909246}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 60.286976, y: 1.1904216, z: 11.40867}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.56022376, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 61.56987, y: -0.4595784, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 61.56987, y: 2.7154217, z: 11.396332}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Lab1/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 63.44487, y: 1.0654216, z: 11.396333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.58489984, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 63.896328, y: 1.0654216, z: 22.809072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849037, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 63.896328, y: -0.4595784, z: 24.684072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849037, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 63.896328, y: 2.7154217, z: 24.684072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849037, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 63.908825, y: 1.1904216, z: 25.959072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 41.091164, y: 1.1904216, z: 30.290922}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 41.103664, y: -0.4595784, z: 31.565922}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 41.103664, y: 2.7154217, z: 31.565922}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.5849005, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 41.103664, y: 1.0654216, z: 33.44092}
+    Biraketa: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    Tamaina: {x: 0.58490026, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 56.536976, y: 1.1904216, z: 52.65867}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602152, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 57.81987, y: -0.4595784, z: 52.646328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 57.81987, y: 2.7154217, z: 52.646328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 59.69487, y: 1.0654216, z: 52.646328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 45.305122, y: 1.0654216, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 47.180122, y: -0.4595784, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 47.180122, y: 2.7154217, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__003
+    Mota: 0
+    Kokapena: {x: 48.463017, y: 1.1904216, z: 22.341322}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602153, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__004
+    Mota: 0
+    Kokapena: {x: 60.305122, y: 1.0654216, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__004
+    Mota: 0
+    Kokapena: {x: 62.180122, y: -0.4595784, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__004
+    Mota: 0
+    Kokapena: {x: 62.180122, y: 2.7154217, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Hormak/WallIntersection__004
+    Mota: 0
+    Kokapena: {x: 63.463017, y: 1.1904216, z: 22.341324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602191, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__000
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 46.324997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__001
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 52.299995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__002
+    Mota: 1
+    Kokapena: {x: 48.81666, y: 1.7249999, z: 46.324997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__003
+    Mota: 1
+    Kokapena: {x: 48.81666, y: 1.7249999, z: 52.299995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__004
+    Mota: 1
+    Kokapena: {x: 56.18333, y: 1.7249999, z: 46.324997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__005
+    Mota: 1
+    Kokapena: {x: 56.18333, y: 1.7249999, z: 52.299995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__006
+    Mota: 1
+    Kokapena: {x: 63.549995, y: 1.7249999, z: 46.324997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__007
+    Mota: 1
+    Kokapena: {x: 63.549995, y: 1.7249999, z: 52.299995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__008
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 25.7}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__009
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 32.441666}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__010
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 39.183334}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__011
+    Mota: 1
+    Kokapena: {x: 41.449997, y: 1.7249999, z: 45.925}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__012
+    Mota: 1
+    Kokapena: {x: 44.424995, y: 1.7249999, z: 25.7}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__013
+    Mota: 1
+    Kokapena: {x: 44.424995, y: 1.7249999, z: 32.441666}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__014
+    Mota: 1
+    Kokapena: {x: 44.424995, y: 1.7249999, z: 39.183334}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__015
+    Mota: 1
+    Kokapena: {x: 44.424995, y: 1.7249999, z: 45.925}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 3.4499998, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__016
+    Mota: 1
+    Kokapena: {x: 48.949997, y: 2.5249999, z: 33.949997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 5.0499997, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__017
+    Mota: 1
+    Kokapena: {x: 48.949997, y: 2.5249999, z: 41.049995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 5.0499997, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__018
+    Mota: 1
+    Kokapena: {x: 56.049995, y: 2.5249999, z: 33.949997}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 5.0499997, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__019
+    Mota: 1
+    Kokapena: {x: 56.049995, y: 2.5249999, z: 41.049995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.14, y: 5.0499997, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__025
+    Mota: 1
+    Kokapena: {x: 41.699997, y: 3.75, z: 37.499996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__026
+    Mota: 1
+    Kokapena: {x: 41.699997, y: 3.75, z: 44.999996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__027
+    Mota: 1
+    Kokapena: {x: 63.29999, y: 3.75, z: 31.874998}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__028
+    Mota: 1
+    Kokapena: {x: 63.29999, y: 3.75, z: 50.624996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__029
+    Mota: 1
+    Kokapena: {x: 52.499996, y: 3.75, z: 22.949999}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/LabNagusia/Propak/PF_Zutabea__030
+    Mota: 1
+    Kokapena: {x: 48.749996, y: 3.75, z: 52.049995}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.225, y: 7.5, z: 0}
+    Norabidea: 1
+    KameraEz: 1
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896334, y: 1.0654216, z: 30.30907}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896332, y: -0.4595784, z: 32.18407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.7, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.896332, y: 2.7154217, z: 32.18407}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5849004, y: 0.45000002, z: 3.15}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 18.908833, y: 1.1904216, z: 33.459072}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.5598984, y: 2.6, z: 0.59999996}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 7.786977, y: 1.1904216, z: 41.40867}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.560219, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 9.069872, y: -0.4595784, z: 41.396328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 9.069872, y: 2.7154217, z: 41.396328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 10.944872, y: 1.0654216, z: 41.396328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 4.055127, y: 1.0654216, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5848985, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 5.930127, y: -0.4595784, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 5.930127, y: 2.7154217, z: 22.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Mantentzea/Hormak/WallIntersection__002
+    Mota: 0
+    Kokapena: {x: 7.213022, y: 1.1904216, z: 22.341328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.56022483, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 63.460663, y: 0.33117014, z: 86.15688}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 63.454353, y: 1.1645033, z: 86.15688}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 63.432846, y: 1.9978366, z: 86.15688}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 63.460663, y: 0.33117014, z: 90.0931}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 63.454353, y: 1.1645033, z: 90.0931}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Borroka_Kontrola/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 63.432846, y: 1.9978366, z: 90.0931}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362173}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 14.976026, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 14.976026, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3412903, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 14.976026, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 4.074487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 19.050512, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 19.050512, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3412903, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 19.050512, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 4.074487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 23.124998, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 23.124998, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3412903, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 23.124998, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 4.074487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__003/Wall1
+    Mota: 0
+    Kokapena: {x: 27.199486, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__003/Wall2
+    Mota: 0
+    Kokapena: {x: 27.199486, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3412903, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__003/Wall3
+    Mota: 0
+    Kokapena: {x: 27.199486, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 4.074487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__004/Wall1
+    Mota: 0
+    Kokapena: {x: 31.273972, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__004/Wall2
+    Mota: 0
+    Kokapena: {x: 31.273972, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3412903, y: 0.83333325, z: 4.0744867}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Harrera/Hodia/Profile1__004/Wall3
+    Mota: 0
+    Kokapena: {x: 31.273972, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 4.074487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 7.2106647, y: 0.33117014, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 7.204355, y: 1.1645033, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 7.182852, y: 1.9978366, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429692, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 7.2106647, y: 0.33117014, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 7.204355, y: 1.1645033, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Esnatzea_Mantentzea/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 7.182852, y: 1.9978366, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429692, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 50.91752, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 50.91752, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 50.91752, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 54.374996, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 54.374996, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 54.374996, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 57.832474, y: 0.33117014, z: 4.039334}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 57.832474, y: 1.1645033, z: 4.0456433}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_Lab1/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 57.832474, y: 1.9978366, z: 4.0671473}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429773, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 48.460663, y: 0.33117014, z: 13.417521}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 48.454353, y: 1.1645033, z: 13.417521}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 48.432846, y: 1.9978366, z: 13.417521}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 48.460663, y: 0.33117014, z: 16.875}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 48.454353, y: 1.1645033, z: 16.875}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 48.432846, y: 1.9978366, z: 16.875}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 48.460663, y: 0.33117014, z: 20.332478}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 48.454353, y: 1.1645033, z: 20.332478}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Harrera_LabNagusia/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 48.432846, y: 1.9978366, z: 20.332478}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.4574776}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 78.460655, y: 0.33117014, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 78.454346, y: 1.1645033, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 78.432846, y: 1.9978366, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 78.460655, y: 0.33117014, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 78.454346, y: 1.1645033, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Biologia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 78.432846, y: 1.9978366, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.936216}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 78.460655, y: 0.33117014, z: 29.90689}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 78.454346, y: 1.1645033, z: 29.90689}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 78.432846, y: 1.9978366, z: 29.90689}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 78.460655, y: 0.33117014, z: 33.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 78.454346, y: 1.1645033, z: 33.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_Zerbitzariak/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 78.432846, y: 1.9978366, z: 33.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 82.448975, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 82.448975, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 82.448975, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 86.46938, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 86.46938, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 86.46938, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 90.48979, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 90.48979, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J4_itsua_6/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 90.48979, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 4.0204053}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 35.273968, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.574487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 35.273968, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 35.273968, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 31.699484, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.574487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 31.699484, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 31.699484, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 28.124996, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.574487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 28.124996, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 28.124996, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__003/Wall1
+    Mota: 0
+    Kokapena: {x: 24.55051, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.574487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__003/Wall2
+    Mota: 0
+    Kokapena: {x: 24.55051, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__003/Wall3
+    Mota: 0
+    Kokapena: {x: 24.55051, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__004/Wall1
+    Mota: 0
+    Kokapena: {x: 20.976025, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.574487}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__004/Wall2
+    Mota: 0
+    Kokapena: {x: 20.976025, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Biltegia/Hodia/Profile1__004/Wall3
+    Mota: 0
+    Kokapena: {x: 20.976025, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.5744872}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 43.41752, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 43.41752, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 43.41752, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 46.874996, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 46.874996, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 46.874996, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 50.332474, y: 0.33117014, z: 64.03933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 50.332474, y: 1.1645033, z: 64.04563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129015, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J5_Borroka/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 50.332474, y: 1.9978366, z: 64.06714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429698, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 85.960655, y: 0.33117014, z: 95.33247}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 85.954346, y: 1.1645033, z: 95.33247}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 85.932846, y: 1.9978366, z: 95.33247}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 85.960655, y: 0.33117014, z: 91.87499}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 85.954346, y: 1.1645033, z: 91.87499}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 85.932846, y: 1.9978366, z: 91.87499}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 85.960655, y: 0.33117014, z: 88.41752}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 85.954346, y: 1.1645033, z: 88.41752}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_J6_Irteera/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 85.932846, y: 1.9978366, z: 88.41752}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.4574769}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 74.90688, y: 0.33117014, z: 97.78933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.9362178}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 74.90688, y: 1.1645033, z: 97.79563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34128642, y: 0.83333325, z: 3.936218}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 74.90688, y: 1.9978366, z: 97.81714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429326, y: 0.83333325, z: 3.936218}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 78.8431, y: 0.33117014, z: 97.78933}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.32867497, y: 0.83333325, z: 3.9362178}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 78.8431, y: 1.1645033, z: 97.79563}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34128642, y: 0.83333325, z: 3.936218}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Kontrola_J6/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 78.8431, y: 1.9978366, z: 97.81714}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429326, y: 0.83333325, z: 3.936218}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 63.460663, y: 0.33117014, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 63.454353, y: 1.1645033, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 63.432846, y: 1.9978366, z: 14.906891}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 63.460663, y: 0.33117014, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 63.454353, y: 1.1645033, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Lab1_LabNagusia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 63.432846, y: 1.9978366, z: 18.84311}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 59.710663, y: 0.33117014, z: 56.156887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 59.704353, y: 1.1645033, z: 56.156887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 59.682846, y: 1.9978366, z: 56.156887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 59.710663, y: 0.33117014, z: 60.093105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 59.704353, y: 1.1645033, z: 60.093105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_Borroka/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 59.682846, y: 1.9978366, z: 60.093105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 65.91752, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 65.91752, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 65.91752, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 69.37499, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 69.37499, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 69.37499, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 72.83247, y: 0.33117014, z: 22.789333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 72.83247, y: 1.1645033, z: 22.79564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.4574783}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_LabNagusia_J4/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 72.83247, y: 1.9978366, z: 22.817144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.4574785}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 10.960664, y: 0.33117014, z: 44.906887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 10.954354, y: 1.1645033, z: 44.906887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 10.932851, y: 1.9978366, z: 44.906887}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 10.960664, y: 0.33117014, z: 48.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867044, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 10.954354, y: 1.1645033, z: 48.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3412895, y: 0.83333325, z: 3.9362166}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_Biltegia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 10.932851, y: 1.9978366, z: 48.843105}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.38429633, y: 0.83333325, z: 3.9362164}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 20.99065, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 20.99065, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 20.99065, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 24.59439, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 24.59439, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 24.59439, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 28.198128, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 28.198128, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 28.198128, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__003/Wall1
+    Mota: 0
+    Kokapena: {x: 31.801868, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__003/Wall2
+    Mota: 0
+    Kokapena: {x: 31.801868, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__003/Wall3
+    Mota: 0
+    Kokapena: {x: 31.801868, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__004/Wall1
+    Mota: 0
+    Kokapena: {x: 35.405605, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__004/Wall2
+    Mota: 0
+    Kokapena: {x: 35.405605, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__004/Wall3
+    Mota: 0
+    Kokapena: {x: 35.405605, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__005/Wall1
+    Mota: 0
+    Kokapena: {x: 39.009346, y: 0.33117014, z: 30.289333}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.3286711, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__005/Wall2
+    Mota: 0
+    Kokapena: {x: 39.009346, y: 1.1645033, z: 30.29564}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.34129208, y: 0.83333325, z: 3.6037395}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Mantentzea_LabNagusia/Hodia/Profile1__005/Wall3
+    Mota: 0
+    Kokapena: {x: 39.009346, y: 1.9978366, z: 30.317144}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.38429892, y: 0.83333325, z: 3.6037397}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__000/Wall1
+    Mota: 0
+    Kokapena: {x: 70.960655, y: 0.33117014, z: 52.37585}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__000/Wall2
+    Mota: 0
+    Kokapena: {x: 70.954346, y: 1.1645033, z: 52.37585}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__000/Wall3
+    Mota: 0
+    Kokapena: {x: 70.932846, y: 1.9978366, z: 52.37585}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__001/Wall1
+    Mota: 0
+    Kokapena: {x: 70.960655, y: 0.33117014, z: 56.249996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__001/Wall2
+    Mota: 0
+    Kokapena: {x: 70.954346, y: 1.1645033, z: 56.249996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__001/Wall3
+    Mota: 0
+    Kokapena: {x: 70.932846, y: 1.9978366, z: 56.249996}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__002/Wall1
+    Mota: 0
+    Kokapena: {x: 70.960655, y: 0.33117014, z: 60.12414}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.32867432, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__002/Wall2
+    Mota: 0
+    Kokapena: {x: 70.954346, y: 1.1645033, z: 60.12414}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.34128562, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Pasilloa_Zerbitzariak_Borroka/Hodia/Profile1__002/Wall3
+    Mota: 0
+    Kokapena: {x: 70.932846, y: 1.9978366, z: 60.12414}
+    Biraketa: {x: -0, y: -0, z: -0, w: 1}
+    Tamaina: {x: 0.3842926, y: 0.83333325, z: 3.874144}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 67.78697, y: 1.1904216, z: 48.90867}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5602152, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 69.06986, y: -0.4595784, z: 48.896328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 69.06986, y: 2.7154217, z: 48.896328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849006, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__000
+    Mota: 0
+    Kokapena: {x: 70.94486, y: 1.0654216, z: 48.896328}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    Tamaina: {x: 0.5849008, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 75.30512, y: 1.0654216, z: 37.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.58490044, y: 3.75, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 77.18012, y: -0.4595784, z: 37.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.7, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 77.18012, y: 2.7154217, z: 37.353664}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5849008, y: 0.45000002, z: 3.1578953}
+    Norabidea: 0
+    KameraEz: 0
+  - Iturria: Sektorea1/Geometria/Zerbitzariak/Hormak/WallIntersection__001
+    Mota: 0
+    Kokapena: {x: 78.46301, y: 1.1904216, z: 37.341324}
+    Biraketa: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    Tamaina: {x: 0.5602153, y: 2.6, z: 0.5921054}
+    Norabidea: 0
+    KameraEz: 0

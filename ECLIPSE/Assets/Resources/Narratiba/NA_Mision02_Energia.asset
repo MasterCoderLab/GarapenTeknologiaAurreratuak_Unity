@@ -134,9 +134,11 @@ MonoBehaviour:
     JatorrizkoId: IRTEERA
     Kolorea: {r: 0.45, g: 0.95, b: 0.6, a: 1}
   _faseak:
-  - Deskribapena: Aurkitu bizirik dagoen ingeniaria energia kontrol gelan eta berrezarri hiru energia-puntuak
+  - Deskribapena: 'Kontrol gelan: hitz egin ingeniariarekin eta LANA-rekin, konpondu datu-basea eta berrezarri hiru energia-puntuak'
     Helburuak:
     - arana
+    - lana
+    - datubasea
     - fusibleak1
     - fusibleak2
     - pasabidea
@@ -144,7 +146,13 @@ MonoBehaviour:
     Helburuak:
     - sarea
   _ezkutatu: []
-  _piezak: []
+  _piezak:
+  - Izena: DB_Gorabehera_Terminala
+    Aurrefab: {fileID: 629919579589934125, guid: 5845583f37f4eb993852ac1a4a884ac3, type: 3}
+    Lekua: {x: 64.9, y: 0, z: 70.6}
+    Yaw: 180
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
   _testuak: []
   _dokumentuak:
   - Id: dok_posta_agintaritza
@@ -189,6 +197,19 @@ MonoBehaviour:
     Lekua: {x: 58.1, y: 0, z: 65.6}
     Yaw: 0
     GaraipenHelburua: 
+  - Izena: LANA
+    Elkarrizketa: lana_m2
+    Ondorengoa: lana_2
+    OndorengoBandera: lana_lagun
+    EzkutatuBandera: lana_etsai
+    Erradioa: 2.4
+    Esleitu: 0
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 7939927578539599336, guid: 5155a03524fc3c0f8853f886bfef44af, type: 3}
+    Lekua: {x: 65.5, y: 0, z: 68.5}
+    Yaw: 225
+    GaraipenHelburua: lana
   _baldintzak: []
   _gertaerak:
   - Abiarazlea: hasiera
@@ -207,6 +228,30 @@ MonoBehaviour:
     Atzerapena: 1
     Ahotsa: 
     Mezua: Sorgailu nagusia martxan
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: bandera:lana_lagun
+    Atzerapena: 0
+    Ahotsa: 
+    Mezua: 
+    Helburua: lana
+    Bandera: 
+  - Abiarazlea: bandera:lana_garaituta
+    Atzerapena: 0
+    Ahotsa: 
+    Mezua: 
+    Helburua: lana
+    Bandera: 
+  - Abiarazlea: bandera:db_azterketa_eginda
+    Atzerapena: 0
+    Ahotsa: 
+    Mezua: 
+    Helburua: datubasea
+    Bandera: 
+  - Abiarazlea: helburua:datubasea
+    Atzerapena: 1.5
+    Ahotsa: 
+    Mezua: "ERREGISTROAK BERRESKURATUTA  \xB7  Protocol Zero-ren parametroak erreaktoreko XML dokumentuetan daude (XANI)"
     Helburua: 
     Bandera: 
   _seinaleKartela: {fileID: 3340066709343007793, guid: 46b5b8e0675e67e43848f76ad25ee90a, type: 3}

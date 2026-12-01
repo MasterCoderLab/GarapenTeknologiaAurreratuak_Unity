@@ -6,6 +6,7 @@ namespace Eclipse.Jokoa
     /// <summary>
     /// Jokoaren aukerak (A7), PlayerPrefs-en gordeta (Unity-ren ohiko bidea, plataformaren araberakoa): bolumen orokorra, musika, efektuak,
     /// kameraren sentikortasuna, pantaila osoa/leihoa, bereizmena eta kalitate grafikoa. Aplikatu(): balioak motorrari ezarri.
+    /// A13.1: mandoaren sentikortasuna (horizontala eta bertikala), makila bakoitzaren zona hila eta bibrazioa.
     /// Musika = giro-iturriak (GiroSoinua); efektuak = gainerako AudioSource-ak (oinarrizko bolumena gordeta, behin bakarrik eskalatuta).
     /// QA (Editorean bakarrik, build-etik kanpo): QA saio batean edo batch moduan, aukerak memorian, saio bakoitza balio lehenetsiekin hasita;
     /// erabiltzailearen PlayerPrefs-ak ez dira ez irakurtzen ez idazten (QaBiltegiaAktibo).
@@ -21,8 +22,31 @@ namespace Eclipse.Jokoa
 
         public static float Efektuak { get => Lortu("Efektuak", 1f); set => Ezarri("Efektuak", Mathf.Clamp01(value)); }
 
-        /// <summary>Kameraren sentikortasun-biderkatzailea (0,3–2).</summary>
+        /// <summary>Kameraren sentikortasun-biderkatzailea saguarekin (0,3–2). A13.1: mandoak bereak ditu (horizontala eta bertikala).</summary>
         public static float Sentikortasuna { get => Lortu("Sentikortasuna", 1f); set => Ezarri("Sentikortasuna", Mathf.Clamp(value, 0.3f, 2f)); }
+
+        /// <summary>A13.1: mandoaren eskuineko makila, sentikortasun horizontala (0,3–2,5).</summary>
+        public static float MandoSentikortasunaH { get => Lortu("MandoSentH", 1f); set => Ezarri("MandoSentH", Mathf.Clamp(Mathf.Round(value * 10f) / 10f, 0.3f, 2.5f)); }
+
+        /// <summary>A13.1: mandoaren eskuineko makila, sentikortasun bertikala (0,3–2,5).</summary>
+        public static float MandoSentikortasunaV { get => Lortu("MandoSentV", 1f); set => Ezarri("MandoSentV", Mathf.Clamp(Mathf.Round(value * 10f) / 10f, 0.3f, 2.5f)); }
+
+        /// <summary>A13.1: ezkerreko makilaren zona hila (mugimendua).</summary>
+        public static float EzkerZonaHila
+        {
+            get => Lortu("EzkerZonaHila", Sarrera.KontrolLogika.ZonaHilLehenetsia);
+            set => Ezarri("EzkerZonaHila", Mathf.Clamp(Mathf.Round(value * 100f) / 100f, Sarrera.KontrolLogika.ZonaHilMin, Sarrera.KontrolLogika.ZonaHilMax));
+        }
+
+        /// <summary>A13.1: eskuineko makilaren zona hila (kamera).</summary>
+        public static float EskuinZonaHila
+        {
+            get => Lortu("EskuinZonaHila", Sarrera.KontrolLogika.ZonaHilLehenetsia);
+            set => Ezarri("EskuinZonaHila", Mathf.Clamp(Mathf.Round(value * 100f) / 100f, Sarrera.KontrolLogika.ZonaHilMin, Sarrera.KontrolLogika.ZonaHilMax));
+        }
+
+        /// <summary>A13.1: mandoaren bibrazioaren intentsitatea (0 = itzalita, 1 = osoa).</summary>
+        public static float Bibrazioa { get => Lortu("Bibrazioa", 0.8f); set => Ezarri("Bibrazioa", Mathf.Clamp01(Mathf.Round(value * 10f) / 10f)); }
 
         public static bool PantailaOsoa { get => LortuOsoa("PantailaOsoa", 1) == 1; set => EzarriOsoa("PantailaOsoa", value ? 1 : 0); }
 
@@ -57,6 +81,13 @@ namespace Eclipse.Jokoa
 
         public const float DistiraMin = -0.6f;
         public const float DistiraMax = 1.2f;
+
+        /// <summary>A14.4: kasko-argiaren modua (automatikoa lehenetsita; eskuzkoa = A8–A13ko portaera; itzalita).</summary>
+        public static Eclipse.Efektuak.KaskoArgiModua KaskoArgia
+        {
+            get => (Eclipse.Efektuak.KaskoArgiModua)Mathf.Clamp(LortuOsoa("KaskoArgia", (int)Eclipse.Efektuak.KaskoArgiModua.Automatikoa), 0, 2);
+            set => EzarriOsoa("KaskoArgia", (int)value);
+        }
 
         private static float Lortu(string gakoa, float lehenetsia)
         {

@@ -138,7 +138,9 @@ namespace Eclipse.Hud
         private void EszenaBerria(Modua m)
         {
             _modua = m;
-            _iluntzeAlfa = m != Modua.Bat ? 1f : 0f;
+            // A13.2: esklusaz iristean iluntze laburra bakarrik (ez pantaila beltz luzerik).
+            float? esklusa = MisioTrantsizioa.IluntzeHasieraHartu();
+            _iluntzeAlfa = m != Modua.Bat ? esklusa ?? 1f : 0f;
             _pausan = false;
             _garaipena = false;
             Time.timeScale = 1f;
@@ -169,12 +171,12 @@ namespace Eclipse.Hud
                 _iluntzeOihala.enabled = _iluntzeAlfa > 0.001f;
             }
 
+            // A13.1: Input System-eko ekintzak (Sarrera.Kontrolak): pausa Esc / Options, atzera Esc / ○.
             Keyboard teklatua = Keyboard.current;
-            Gamepad mandoa = Gamepad.current;
             bool esc = teklatua != null && teklatua.escapeKey.wasPressedThisFrame;
-            bool start = mandoa != null && mandoa.startButton.wasPressedThisFrame;
-            bool atzera = esc || (mandoa != null && mandoa.buttonEast.wasPressedThisFrame);
-            if (_modua == Modua.Misioa && (start || (esc && !_hudIrekita)) && _atzera == null)
+            bool start = Sarrera.Kontrolak.SakatuMandoarekin(Sarrera.Ekintza.Pausa);
+            bool atzera = Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelAtzera);
+            if (_modua == Modua.Misioa && (start || (esc && !_hudIrekita)) && _atzera == null && !MisioTrantsizioa.Aktiboa)
             {
                 if (_pausan)
                 {
@@ -199,14 +201,37 @@ namespace Eclipse.Hud
                 }
             }
 
-            // Teklatua/mandoa: hautapenik ez badago, lehen botoia hautatu (nabigazioa beti dabil).
+            // Teklatua/mandoa: hautapenik ez badago, lehen botoia hautatu (nabigazioa beti dabil). A13.1: mandoa erabiltzean beti.
+            Gamepad mandoa = Gamepad.current;
             if (_botoiak.Count > 0 && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null
-                && ((mandoa != null && mandoa.leftStick.ReadValue().sqrMagnitude > 0.2f) || (teklatua != null && (teklatua.downArrowKey.wasPressedThisFrame || teklatua.upArrowKey.wasPressedThisFrame))))
+                && (Sarrera.Kontrolak.MandoModuan || (mandoa != null && mandoa.leftStick.ReadValue().sqrMagnitude > 0.2f)
+                    || (teklatua != null && (teklatua.downArrowKey.wasPressedThisFrame || teklatua.upArrowKey.wasPressedThisFrame))))
             {
-                Button lehena = _botoiak.Find(b => b != null && b.interactable);
+                Button lehena = _hautatzekoa != null && _hautatzekoa.interactable ? _hautatzekoa : _botoiak.Find(b => b != null && b.interactable);
                 if (lehena != null)
                 {
                     EventSystem.current.SetSelectedGameObject(lehena.gameObject);
+                }
+            }
+
+            // A13.1: AUKERAK-eko fitxak: L1 / R1 (mandoa) edo Tab (teklatua).
+            if ((Pantaila == "Aukerak" || Pantaila == "Kontrolak") && _aukeraItzuli != null
+                && (Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaAurrekoa) || Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.PanelFitxaHurrengoa)
+                    || (teklatua != null && teklatua.tabKey.wasPressedThisFrame)))
+            {
+                JokoAukerak.Gorde();
+                AukerakPantaila(_aukeraItzuli, Pantaila == "Aukerak" ? 1 : 0);
+            }
+
+            HautapenaNabarmendu();
+
+            // A13.1: menuetan kurtsorea ezkutuan mandoarekin nabigatzean (sagua mugitzean berriro agertzen da).
+            if (_panela != null && Cursor.lockState == CursorLockMode.None)
+            {
+                bool ikusgai = !Sarrera.Kontrolak.MandoModuan;
+                if (Cursor.visible != ikusgai)
+                {
+                    Cursor.visible = ikusgai;
                 }
             }
         }
@@ -256,8 +281,8 @@ namespace Eclipse.Hud
                     Kargatu(HasierakoEszena());
                 }
             });
-            Botoia(p, "AUKERAK", 2, () => AukerakPantaila(HasieraPantaila));
-            Botoia(p, "KONTROLAK", 3, () => KontrolakPantaila(HasieraPantaila));
+            Botoia(p, "AUKERAK", 2, () => AukerakPantaila(HasieraPantaila, 0));
+            Botoia(p, "KONTROLAK", 3, () => AukerakPantaila(HasieraPantaila, 1));
             Botoia(p, "IRTEN", 4, Irten);
             Testua(p, "ECLIPSE · DAM 2AG3 · Tolosaldea LHII · 2026", 16, new Vector2(0.5f, 0.04f), HudKoloreak.Grisa);
             Hautatu(gordea != null && !osatuta ? jarraitu : _botoiak[1]);
@@ -305,8 +330,8 @@ namespace Eclipse.Hud
             Testua(p, MisioIzena(SceneManager.GetActiveScene().name), 24, new Vector2(0.5f, 0.73f), HudKoloreak.Ziana);
             Botoia(p, "JARRAITU", 0, Jarraitu);
             Botoia(p, "PARTIDA GORDE", 1, () => BorrokaMezua(JokoGordetzailea.Instantzia.OraingoaGorde() ? "PARTIDA GORDETA" : "EZIN IZAN DA GORDE"));
-            Botoia(p, "AUKERAK", 2, () => AukerakPantaila(PausaPantaila));
-            Botoia(p, "KONTROLAK", 3, () => KontrolakPantaila(PausaPantaila));
+            Botoia(p, "AUKERAK", 2, () => AukerakPantaila(PausaPantaila, 0));
+            Botoia(p, "KONTROLAK", 3, () => AukerakPantaila(PausaPantaila, 1));
             Botoia(p, "MISIOA BERRABIARAZI", 4, () => Baieztapena("Misioa hasieratik berrabiarazi? (azken gordeketa mantentzen da)", () => Kargatu(SceneManager.GetActiveScene().name), PausaPantaila));
             Botoia(p, "MENU NAGUSIRA", 5, () => Baieztapena("Menu nagusira itzuli? Gorde gabeko aurrerapena galduko da.", () => Kargatu(HasieraEszena), PausaPantaila));
             Hautatu(_botoiak[0]);
@@ -413,15 +438,90 @@ namespace Eclipse.Hud
             Debug.Log($"{Marka}_ESTATISTIKAK puntuak {e.Logika.Puntuak}, hilketak {e.Logika.Hilketak}, konboa x{e.Logika.KonboMax}, misioak {e.Logika.Misioak}, nukleoak {saioa.DatuNukleoak}/{saioa.NukleoakGuztira} (bildumak {osatuak}), denbora {e.DenboraTestua}, heriotzak {e.Heriotzak}");
         }
 
-        private void AukerakPantaila(System.Action itzuli)
+        private System.Action _aukeraItzuli;
+        private Button _hautatzekoa;
+        private GameObject _nabarmendua;
+
+        /// <summary>
+        /// A13.1: hautatutako botoia (teklatuarekin edo mandoarekin nabigatzean) argi ikusteko: ertz ziana (Outline) eta fondo argiagoa.
+        /// Lehen tindua fondo ilunaren gainean biderkatzen zen eta ia ez zen ikusten.
+        /// </summary>
+        private void HautapenaNabarmendu()
         {
-            RectTransform p = PantailaSortu("Aukerak", _modua == Modua.Hasiera ? 0.84f : 0.88f);
+            GameObject h = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (h == _nabarmendua)
+            {
+                return;
+            }
+
+            Nabarmendu(_nabarmendua, false);
+            _nabarmendua = h != null && _oihala != null && h.transform.IsChildOf(_oihala.transform) ? h : null;
+            Nabarmendu(_nabarmendua, true);
+        }
+
+        private static void Nabarmendu(GameObject o, bool bai)
+        {
+            if (o == null || !o.TryGetComponent(out Image irudia))
+            {
+                return;
+            }
+
+            if (!o.TryGetComponent(out Outline ertza))
+            {
+                if (!bai)
+                {
+                    return;
+                }
+
+                ertza = o.AddComponent<Outline>();
+                ertza.effectColor = new Color(0.35f, 0.9f, 1f, 0.95f);
+                ertza.effectDistance = new Vector2(3f, -3f);
+                ertza.useGraphicAlpha = false;
+            }
+
+            ertza.enabled = bai;
+        }
+
+        /// <summary>
+        /// AUKERAK, bi fitxatan (A13.1): 0 OROKORRAK (soinua, A/B aukerak, distira, pantaila eta kalitatea) eta 1 KONTROLAK (saguaren eta
+        /// mandoaren sentikortasuna, makilen zona hilak eta bibrazioa, eta bi atal bereizi: PC — TEKLATUA ETA SAGUA eta PS5 — DUALSENSE MANDOA,
+        /// benetako loturekin eta PlayStation-en ikonoekin). Fitxak: L1 / R1, Tab edo klik.
+        /// </summary>
+        private void AukerakPantaila(System.Action itzuli, int fitxa)
+        {
+            _aukeraItzuli = itzuli;
+            RectTransform p = PantailaSortu(fitxa == 1 ? "Kontrolak" : "Aukerak", _modua == Modua.Hasiera ? 0.9f : 0.93f);
             _atzera = () =>
             {
                 JokoAukerak.Gorde();
+                _aukeraItzuli = null;
                 itzuli();
             };
-            Izenburua(p, "AUKERAK", 72, new Vector2(0.5f, 0.86f), HudKoloreak.Zuria);
+            Izenburua(p, "AUKERAK", 62, new Vector2(0.5f, 0.94f), HudKoloreak.Zuria);
+            Button orokorrak = FitxaBotoia(p, "OROKORRAK", 0.41f, fitxa == 0, () => AukerakPantaila(itzuli, 0));
+            Button kontrolak = FitxaBotoia(p, "KONTROLAK", 0.59f, fitxa == 1, () => AukerakPantaila(itzuli, 1));
+            Sarrera.KontrolLaguntza aurrekoa = Sarrera.KontrolLaguntza.Sortu(p, "FitxaAurrekoa", 18, HudKoloreak.Grisa, TextAnchor.MiddleRight);
+            aurrekoa.Ezarri("@PanelFitxaAurrekoa");
+            Ainguratu(aurrekoa, new Vector2(0.318f, 0.872f));
+            Sarrera.KontrolLaguntza hurrengoa = Sarrera.KontrolLaguntza.Sortu(p, "FitxaHurrengoa", 18, HudKoloreak.Grisa, TextAnchor.MiddleLeft);
+            hurrengoa.Ezarri("@PanelFitxaHurrengoa", "<Keyboard>/tab");
+            Ainguratu(hurrengoa, new Vector2(0.682f, 0.872f));
+            _hautatzekoa = null;
+            if (fitxa == 1)
+            {
+                KontrolakFitxa(p);
+            }
+            else
+            {
+                OrokorrakFitxa(p);
+            }
+
+            Botoia(p, "ATZERA", 6, _atzera, 0.048f);
+            Hautatu(_hautatzekoa != null ? _hautatzekoa : fitxa == 1 ? kontrolak : orokorrak);
+        }
+
+        private void OrokorrakFitxa(RectTransform p)
+        {
             int lerroa = 0;
             Aukera(p, lerroa++, "BOLUMEN OROKORRA", () => $"{Mathf.RoundToInt(JokoAukerak.Orokorra * 100)} %", d => JokoAukerak.Orokorra += d * 0.1f);
             Aukera(p, lerroa++, "MUSIKA ETA GIROA", () => $"{Mathf.RoundToInt(JokoAukerak.Musika * 100)} %", d => JokoAukerak.Musika += d * 0.1f);
@@ -434,7 +534,6 @@ namespace Eclipse.Hud
             Aukera(p, lerroa++, "IBILERA (A/B)", () => JokoAukerak.IbileraB ? "B · ERRITMO NATURALA" : "A · LEHENGOA", _ => JokoAukerak.IbileraB = !JokoAukerak.IbileraB);
             // A11.12: ahotsak A/B (B: Piper + HiTZ/Aholab, elkarrizketak barne; A: espeak-ng eta marmarra). Hurrengo ahotsetik aurrera.
             Aukera(p, lerroa++, "AHOTSAK (A/B)", () => JokoAukerak.AhotsakPiper ? "B · PIPER (HITZ)" : "A · ESPEAK", _ => JokoAukerak.AhotsakPiper = !JokoAukerak.AhotsakPiper);
-            Aukera(p, lerroa++, "KAMERAREN SENTIKORTASUNA", () => $"{JokoAukerak.Sentikortasuna:0.0}", d => JokoAukerak.Sentikortasuna += d * 0.1f);
             // A9: distira (gela ilunetan ikusgarritasuna); 0 = diseinatutako giroa.
             Aukera(p, lerroa++, "DISTIRA", () => JokoAukerak.Distira == 0f ? "0 (LEHENETSIA)" : JokoAukerak.Distira.ToString("+0.00;-0.00", System.Globalization.CultureInfo.InvariantCulture),
                 d =>
@@ -442,6 +541,9 @@ namespace Eclipse.Hud
                     JokoAukerak.Distira += d * 0.15f;
                     Efektuak.PostProzesua.DistiraEguneratu();
                 });
+            // A14.4: kasko-argia: automatikoa (ilunegi dagoenean), eskuzkoa (F / gurutzea ↓) edo itzalita.
+            Aukera(p, lerroa++, "KASKO-ARGIA", () => Efektuak.KaskoArgiLogika.Izena(JokoAukerak.KaskoArgia),
+                d => JokoAukerak.KaskoArgia = Efektuak.KaskoArgiLogika.Hurrengoa(JokoAukerak.KaskoArgia, d));
             Aukera(p, lerroa++, "PANTAILA", () => JokoAukerak.PantailaOsoa ? "PANTAILA OSOA" : "LEIHOA", _ => JokoAukerak.PantailaOsoa = !JokoAukerak.PantailaOsoa);
             Resolution[] bereizmenak = Screen.resolutions;
             Aukera(p, lerroa++, "BEREIZMENA", () =>
@@ -458,50 +560,173 @@ namespace Eclipse.Hud
             });
             Aukera(p, lerroa++, "KALITATE GRAFIKOA", () => QualitySettings.names[Mathf.Clamp(JokoAukerak.Kalitatea, 0, QualitySettings.names.Length - 1)].ToUpperInvariant(),
                 d => JokoAukerak.Kalitatea = Mathf.Clamp(JokoAukerak.Kalitatea + d, 0, QualitySettings.names.Length - 1));
-            Botoia(p, "ATZERA", 6, _atzera, 0.12f);
-            Hautatu(_botoiak[0]);
         }
 
-        private void KontrolakPantaila(System.Action itzuli)
+        /// <summary>
+        /// A13.1: KONTROLAK fitxa. Goian doikuntzak (bi zutabe), mandoaren egoera, eta behean bi atal bereizi: PC — TEKLATUA ETA SAGUA eta
+        /// PS5 — DUALSENSE MANDOA. Lerro bakoitzaren ikonoak Sarrera.KontrolTaula-tik eta jokoak erabiltzen dituen ekintzetatik datoz.
+        /// </summary>
+        private void KontrolakFitxa(RectTransform p)
         {
-            RectTransform p = PantailaSortu("Kontrolak", _modua == Modua.Hasiera ? 0.84f : 0.88f);
-            _atzera = itzuli;
-            Izenburua(p, "KONTROLAK", 72, new Vector2(0.5f, 0.86f), HudKoloreak.Zuria);
-            // A9: taularen atzean panel iluna: erdiko zutabea menuko tankearen distiraren gainean irakurgarri.
-            Image taulaFondoa = _fabrika.Irudia("TaulaFondoa", p, _fabrika.Karratua, new Color(0.01f, 0.02f, 0.03f, 0.8f));
-            HudFabrika.Kokatu(taulaFondoa.rectTransform, new Vector2(0.515f, 0.486f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600f, 690f));
-            string[,] taula =
-            {
-                { "EKINTZA", "TEKLATUA ETA SAGUA", "MANDOA (XBOX / XINPUT)" },
-                { "Mugitu", "W A S D", "Ezkerreko makila" },
-                { "Begiratu", "Sagua", "Eskuineko makila" },
-                { "Korrika", "Shift", "LB / L3" },
-                { "Makurtu", "Ctrl", "B" },
-                { "Jauzi", "Zuriunea", "A" },
-                { "Apuntatu", "Eskuin-klika", "LT" },
-                { "Tiro", "Ezker-klika", "RT" },
-                { "Birkargatu", "R", "X" },
-                { "Arma aldatu (EMP / fusila)", "1 · 2 · Q · gurpila", "RB · Gurutzea →" },
-                { "Erabili (terminalak)", "E", "Y" },
-                { "Mapa / Inbentarioa", "M / Tab", "View / Gurutzea ↓" },
-                { "Kamera (1. / 3. pertsona)", "V", "—" },
-                { "Kasko-argia", "F", "Gurutzea ↑" },
-                { "Pausa · Atzera", "Esc", "Start · B" },
-            };
-            for (int i = 0; i < taula.GetLength(0); i++)
-            {
-                // A9: 16 lerro (arma-aldaketa barne): tarte estuagoa, oharraren eta ATZERA botoiaren gainetik.
-                float y = 0.775f - i * 0.0385f;
-                Color k = i == 0 ? HudKoloreak.Ziana : HudKoloreak.Zuria;
-                FontStyle e = i == 0 ? FontStyle.Bold : FontStyle.Normal;
-                Testua(p, taula[i, 0], 23, new Vector2(0.27f, y), k, e);
-                Testua(p, taula[i, 1], 23, new Vector2(0.52f, y), k, e);
-                Testua(p, taula[i, 2], 23, new Vector2(0.76f, y), k, e);
-            }
+            System.Globalization.CultureInfo ic = System.Globalization.CultureInfo.InvariantCulture;
+            AukeraTxikia(p, 0.05f, 0.812f, "SAGUAREN SENTIKORTASUNA", () => JokoAukerak.Sentikortasuna.ToString("0.0", ic), d => JokoAukerak.Sentikortasuna += d * 0.1f);
+            AukeraTxikia(p, 0.05f, 0.772f, "MANDOA: SENTIKORTASUN HORIZONTALA", () => JokoAukerak.MandoSentikortasunaH.ToString("0.0", ic), d => JokoAukerak.MandoSentikortasunaH += d * 0.1f);
+            AukeraTxikia(p, 0.05f, 0.732f, "MANDOA: SENTIKORTASUN BERTIKALA", () => JokoAukerak.MandoSentikortasunaV.ToString("0.0", ic), d => JokoAukerak.MandoSentikortasunaV += d * 0.1f);
+            AukeraTxikia(p, 0.53f, 0.812f, "EZKERREKO MAKILA: ZONA HILA", () => $"{Mathf.RoundToInt(JokoAukerak.EzkerZonaHila * 100)} %", d => JokoAukerak.EzkerZonaHila += d * 0.01f);
+            AukeraTxikia(p, 0.53f, 0.772f, "ESKUINEKO MAKILA: ZONA HILA", () => $"{Mathf.RoundToInt(JokoAukerak.EskuinZonaHila * 100)} %", d => JokoAukerak.EskuinZonaHila += d * 0.01f);
+            AukeraTxikia(p, 0.53f, 0.732f, "BIBRAZIOA", () => JokoAukerak.Bibrazioa <= 0f ? "ITZALITA" : $"{Mathf.RoundToInt(JokoAukerak.Bibrazioa * 100)} %",
+                d =>
+                {
+                    JokoAukerak.Bibrazioa += d * 0.1f;
+                    Sarrera.Kontrolak.BibrazioProba();
+                });
+            Text egoera = Testua(p, Sarrera.Kontrolak.MandoEgoera(), 18, new Vector2(0.5f, 0.693f), HudKoloreak.Grisa);
+            egoera.rectTransform.sizeDelta = new Vector2(1700f, 28f);
+            KontrolAtala(p, "PC — TEKLATUA ETA SAGUA", 0.035f, 0.485f, Sarrera.GailuMota.Teklatua);
+            KontrolAtala(p, "PS5 — DUALSENSE MANDOA", 0.515f, 0.965f, Sarrera.GailuMota.Mandoa);
+            Text oharra = Testua(p, "Parada: blokeatu kolpea iristear dagoela · kontraerasoa: eraso paradaren ondoren.  Panel taktila eta bibrazioa: DualSense USB bidez "
+                                    + "(Linux-en udev araua behar da; bestela L1 / R1 mapan).", 15, new Vector2(0.5f, 0.107f), HudKoloreak.Grisa);
+            oharra.rectTransform.sizeDelta = new Vector2(1780f, 24f);
+        }
 
-            Testua(p, "Mandoa Unity Input System-en bidez: teklatua eta sagua probatuta; mandoa ez da fisikoki probatu.", 18, new Vector2(0.5f, 0.145f), HudKoloreak.Grisa);
-            Botoia(p, "ATZERA", 6, _atzera, 0.08f);
-            Hautatu(_botoiak[0]);
+        /// <summary>A13.1: kontrol-atal bat (PC edo PS5): goiburua eta lerroak, ikonoak gailu-mota finkoarekin.</summary>
+        private void KontrolAtala(RectTransform p, string izenburua, float x0, float x1, Sarrera.GailuMota mota)
+        {
+            const float Goia = 0.668f;
+            const float Behea = 0.135f;
+            const float Goiburua = 40f;
+            bool ps5 = mota == Sarrera.GailuMota.Mandoa;
+            Image fondoa = _fabrika.Irudia($"Atala_{mota}", p, _fabrika.Karratua, new Color(0.012f, 0.03f, 0.045f, 0.9f));
+            fondoa.rectTransform.anchorMin = new Vector2(x0, Behea);
+            fondoa.rectTransform.anchorMax = new Vector2(x1, Goia);
+            fondoa.rectTransform.offsetMin = Vector2.zero;
+            fondoa.rectTransform.offsetMax = Vector2.zero;
+            Image goiburua = _fabrika.Irudia("Goiburua", fondoa.transform, _fabrika.Karratua, ps5 ? new Color(0.05f, 0.16f, 0.32f, 0.95f) : new Color(0.05f, 0.17f, 0.22f, 0.95f));
+            goiburua.rectTransform.anchorMin = new Vector2(0f, 1f);
+            goiburua.rectTransform.anchorMax = new Vector2(1f, 1f);
+            goiburua.rectTransform.pivot = new Vector2(0.5f, 1f);
+            goiburua.rectTransform.offsetMin = new Vector2(0f, -Goiburua);
+            goiburua.rectTransform.offsetMax = Vector2.zero;
+            Text titulua = _fabrika.Testua("Titulua", goiburua.transform, 23, HudKoloreak.Zuria, TextAnchor.MiddleLeft, FontStyle.Bold, true);
+            titulua.text = izenburua;
+            HudFabrika.Bete(titulua.rectTransform);
+            titulua.rectTransform.offsetMin = new Vector2(18f, 0f);
+            Image marra = _fabrika.Irudia("Marra", goiburua.transform, _fabrika.Karratua, ps5 ? new Color(0.45f, 0.62f, 1f) : HudKoloreak.Ziana);
+            marra.rectTransform.anchorMin = new Vector2(0f, 0f);
+            marra.rectTransform.anchorMax = new Vector2(0f, 1f);
+            marra.rectTransform.pivot = new Vector2(0f, 0.5f);
+            marra.rectTransform.sizeDelta = new Vector2(5f, 0f);
+            marra.rectTransform.anchoredPosition = Vector2.zero;
+
+            // Lerroak: goiburuaren azpiko eremua (aingura erlatiboak, edozein bereizmenetan atalaren barruan).
+            var eremua = (RectTransform)_fabrika.Elementua("Lerroak", fondoa.transform);
+            eremua.anchorMin = Vector2.zero;
+            eremua.anchorMax = Vector2.one;
+            eremua.offsetMin = new Vector2(0f, 6f);
+            eremua.offsetMax = new Vector2(0f, -Goiburua - 4f);
+            IReadOnlyList<Sarrera.KontrolLerroa> lerroak = Sarrera.KontrolTaula.Lerroak;
+            int n = lerroak.Count;
+            for (int i = 0; i < n; i++)
+            {
+                float goia = 1f - (float)i / n;
+                float behea = 1f - (float)(i + 1) / n;
+                var lerroa = (RectTransform)_fabrika.Elementua($"Lerroa_{i:00}", eremua);
+                lerroa.anchorMin = new Vector2(0f, behea);
+                lerroa.anchorMax = new Vector2(1f, goia);
+                lerroa.offsetMin = Vector2.zero;
+                lerroa.offsetMax = Vector2.zero;
+                if (i % 2 == 1)
+                {
+                    Image zerrenda = _fabrika.Irudia("Zerrenda", lerroa, _fabrika.Karratua, new Color(1f, 1f, 1f, 0.035f));
+                    HudFabrika.Bete(zerrenda.rectTransform);
+                    zerrenda.rectTransform.offsetMin = new Vector2(4f, 0f);
+                    zerrenda.rectTransform.offsetMax = new Vector2(-4f, 0f);
+                }
+
+                Text izena = _fabrika.Testua("Ekintza", lerroa, 18, HudKoloreak.Zuria, TextAnchor.MiddleLeft);
+                izena.text = lerroak[i].Izena;
+                izena.rectTransform.anchorMin = new Vector2(0f, 0f);
+                izena.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                izena.rectTransform.offsetMin = new Vector2(18f, 0f);
+                izena.rectTransform.offsetMax = Vector2.zero;
+                Sarrera.KontrolLaguntza ikonoak = Sarrera.KontrolLaguntza.Sortu(lerroa, "Loturak", 18, HudKoloreak.Ziana, TextAnchor.MiddleLeft);
+                ikonoak.Behartu(mota);
+                ikonoak.Ezarri(ps5 ? lerroak[i].Ps5 : lerroak[i].Pc);
+                var irt = (RectTransform)ikonoak.transform;
+                irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
+                irt.pivot = new Vector2(0f, 0.5f);
+                irt.anchoredPosition = Vector2.zero;
+            }
+        }
+
+        private Button FitxaBotoia(RectTransform p, string testua, float x, bool aktiboa, System.Action ekintza)
+        {
+            Image fondoa = _fabrika.Irudia($"Fitxa_{testua}", p, _fabrika.Karratua, aktiboa ? new Color(0.06f, 0.2f, 0.27f, 0.95f) : new Color(0.03f, 0.08f, 0.11f, 0.75f));
+            fondoa.raycastTarget = true;
+            HudFabrika.Kokatu(fondoa.rectTransform, new Vector2(x, 0.872f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300f, 52f));
+            var botoia = fondoa.gameObject.AddComponent<Button>();
+            ColorBlock k = botoia.colors;
+            k.highlightedColor = new Color(0.55f, 0.9f, 1f);
+            k.selectedColor = new Color(0.55f, 0.9f, 1f);
+            k.pressedColor = new Color(0.3f, 0.7f, 0.85f);
+            botoia.colors = k;
+            botoia.onClick.AddListener(() =>
+            {
+                if (!aktiboa)
+                {
+                    JokoAukerak.Gorde();
+                    ekintza();
+                }
+            });
+            Image marra = _fabrika.Irudia("Marra", fondoa.transform, _fabrika.Karratua, aktiboa ? HudKoloreak.Ziana : new Color(0.25f, 0.4f, 0.48f, 0.6f));
+            HudFabrika.Kokatu(marra.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(300f, aktiboa ? 4f : 2f));
+            Text t = _fabrika.Testua("Testua", fondoa.transform, 26, aktiboa ? HudKoloreak.Zuria : HudKoloreak.Grisa, TextAnchor.MiddleCenter, FontStyle.Bold);
+            t.text = testua;
+            HudFabrika.Bete(t.rectTransform);
+            _botoiak.Add(botoia);
+            return botoia;
+        }
+
+        /// <summary>A13.1: aukera-lerro trinkoa (KONTROLAK fitxan, bi zutabetan): izena, &lt; balioa &gt;.</summary>
+        private void AukeraTxikia(RectTransform p, float x0, float y, string izena, System.Func<string> balioa, System.Action<int> aldatu)
+        {
+            Text izenT = _fabrika.Testua("Izena", p, 20, HudKoloreak.Zuria, TextAnchor.MiddleLeft, FontStyle.Bold);
+            izenT.text = izena;
+            HudFabrika.Kokatu(izenT.rectTransform, new Vector2(x0, y), new Vector2(0f, 0.5f), Vector2.zero, new Vector2(500f, 32f));
+            Text balioT = _fabrika.Testua("Balioa", p, 21, HudKoloreak.Ziana, TextAnchor.MiddleCenter);
+            balioT.text = balioa();
+            HudFabrika.Kokatu(balioT.rectTransform, new Vector2(x0 + 0.33f, y), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150f, 32f));
+            foreach ((string sinboloa, float dx, int d) in new[] { ("<", 0.285f, -1), (">", 0.375f, 1) })
+            {
+                Image f = _fabrika.Irudia($"Aukera_{izena}_{sinboloa}", p, _fabrika.Karratua, new Color(0.03f, 0.08f, 0.11f, 0.75f));
+                f.raycastTarget = true;
+                HudFabrika.Kokatu(f.rectTransform, new Vector2(x0 + dx, y), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 38f));
+                var b = f.gameObject.AddComponent<Button>();
+                ColorBlock k = b.colors;
+                k.highlightedColor = new Color(0.55f, 0.9f, 1f);
+                k.selectedColor = new Color(0.55f, 0.9f, 1f);
+                b.colors = k;
+                b.onClick.AddListener(() =>
+                {
+                    aldatu(d);
+                    balioT.text = balioa();
+                });
+                Text s = _fabrika.Testua("Sinboloa", f.transform, 26, HudKoloreak.Ziana, TextAnchor.MiddleCenter, FontStyle.Bold);
+                s.text = sinboloa;
+                HudFabrika.Bete(s.rectTransform);
+                _botoiak.Add(b);
+                if (_hautatzekoa == null && d > 0)
+                {
+                    _hautatzekoa = b;
+                }
+            }
+        }
+
+        private static void Ainguratu(Sarrera.KontrolLaguntza l, Vector2 aingura)
+        {
+            var rt = (RectTransform)l.transform;
+            rt.anchorMin = rt.anchorMax = aingura;
+            rt.anchoredPosition = Vector2.zero;
         }
 
         private void Baieztapena(string galdera, System.Action bai, System.Action ez)
@@ -616,7 +841,7 @@ namespace Eclipse.Hud
         private void Aukera(RectTransform p, int lerroa, string izena, System.Func<string> balioa, System.Action<int> aldatu)
         {
             // A11: 10 lerro (soinu-bertsioa eta katana-erasoak gehituta): tartea 0,075 → 0,062, azken lerroa (0,20) ATZERA (0,12) botoiaren gainetik.
-            float y = 0.76f - lerroa * 0.052f; // A11.12: 12 lerro (IBILERA eta AHOTSAK A/B gehituta)
+            float y = 0.79f - lerroa * 0.052f; // A13.1: fitxen azpian; A14.4: 12 lerro (kasko-argia), azkena 0,218-an, ATZERA-ren gainetik
             Text izenT = Testua(p, izena, 26, new Vector2(0.36f, y), HudKoloreak.Zuria, FontStyle.Bold);
             izenT.alignment = TextAnchor.MiddleLeft;
             Text balioT = Testua(p, balioa(), 26, new Vector2(0.64f, y), HudKoloreak.Ziana);

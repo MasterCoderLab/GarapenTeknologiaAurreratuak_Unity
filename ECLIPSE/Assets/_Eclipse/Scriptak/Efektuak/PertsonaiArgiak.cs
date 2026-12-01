@@ -61,6 +61,42 @@ namespace Eclipse.Efektuak
             argia.GetUniversalAdditionalLightData().renderingLayers = Geruza;
         }
 
+        /// <summary>A14.4: HypJo bakarrik (rendering-layer bit 2, "Light Layer 2"): bizkar-argia (ez ingurunea, ez beste pertsonaiak).</summary>
+        public const uint JokalariGeruza = 1u << 2;
+
+        /// <summary>A14.4: jokalariaren errendatzaileei HypJo-ren geruza gehitu (pertsonaiena eta Default mantenduta). Itzultzen du kopurua.</summary>
+        public static int MarkatuJokalaria(GameObject jokalaria)
+        {
+            if (jokalaria == null)
+            {
+                return 0;
+            }
+
+            int n = 0;
+            foreach (Renderer r in jokalaria.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is SkinnedMeshRenderer || r is MeshRenderer)
+                {
+                    r.renderingLayerMask = r.renderingLayerMask | Geruza | JokalariGeruza;
+                    n++;
+                }
+            }
+
+            return n;
+        }
+
+        /// <summary>A14.4: argi bat HypJo bakarrik argitzeko (Light eta URP-ren datuak, biak).</summary>
+        public static void JokalariaBakarrik(Light argia)
+        {
+            if (argia == null)
+            {
+                return;
+            }
+
+            argia.renderingLayerMask = (int)JokalariGeruza;
+            argia.GetUniversalAdditionalLightData().renderingLayers = JokalariGeruza;
+        }
+
         /// <summary>URP-k argiarentzat erabiltzen dituen rendering-layer-ak (probetarako eta diagnostikorako).</summary>
         public static uint UrpGeruzak(Light argia) => argia != null ? (uint)argia.GetUniversalAdditionalLightData().renderingLayers : 0u;
 

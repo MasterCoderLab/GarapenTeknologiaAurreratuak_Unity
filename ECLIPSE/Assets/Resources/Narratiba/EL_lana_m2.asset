@@ -1,0 +1,766 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_lana_m2
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: lana_m2
+  Hizlaria: LANA
+  Rola: "Irakaslea  \xB7  Datu-baseak (2AG3)"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: 'Ez hurbildu! ...Zu? 2AG3ko ikasle bat? Begiratu hau: esperimentuen taula osoa aldatuta! NORK EGIN DU KONTSULTA HAU?!'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: hypjo_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: hypjo_1
+    Hizlaria: HypJo
+    Testua: 'Lasai! Java azterketan ikusi dut: saioa hasteko kodeak erabiltzailearen testua SQL kontsultan kateatzen zuen.'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: lana_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lana_2
+    Hizlaria: 
+    Testua: "Kateatu... Bai. Norbaitek  ' OR '1'='1' --  idatzi zuen erabiltzaile gisa. Baldintza beti egia bihurtu zen, eta \xAB--\xBB ikurrak gainerakoa iruzkin bihurtu zuen. Pasahitzik gabe sartu zen."
+    Kodea: 
+    Alerta: 0
+    Jarraitu: lana_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lana_3
+    Hizlaria: 
+    Testua: 'Baina injekzio batek ez du instalazio osoa kontrolatzen: kontu horrek egin dezakeena bakarrik egin dezake. Arazoa: eclipse_app kontuak baimen GUZTIAK zituen. SELECT, UPDATE, DELETE... taula guztietan!'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: lana_4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lana_4
+    Hizlaria: 
+    Testua: "Horrela aldatu zituzten esperimentuen erregistroak. 004 esperimentua \xABEGONKORRA\xBB agertzen da orain, eta Protocol Zero-ren parametroak desagertu dira. Datuen osotasuna galduta! Ezin naiz ezertaz fidatu!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: lana_5
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lana_5
+    Hizlaria: 
+    Testua: ...Itxaron. Ikasle bat zara, ezta? Lau galdera. Ondo erantzuten badituzu, elkarrekin konponduko dugu. Gaizki... ez dakit zer egingo dudan. Benetan, ez dakit.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: g1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g1
+    Hizlaria: 
+    Testua: Lehenengoa. esperimentuak taulan bi errenkadak id = 4 dute. Zer falta zen taulan?
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: 'PRIMARY KEY bat id zutabean: balio bakarra eta ez-nulua.'
+      Hurrengoa: g1_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Ezer ez. DELETE FROM esperimentuak; eta berriz hasi.
+      Hurrengoa: g1_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: 'id zutabea VARCHAR bihurtu: testuak ez dira errepikatzen.'
+      Hurrengoa: g1_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g1_zuzen
+    Hizlaria: 
+    Testua: BAI! Gako nagusiak bikoiztuak eragozten ditu. Ikusten? Ez da hain zaila! Ai, poztu egin nauzu!
+    Kodea: 
+    Alerta: 0
+    Jarraitu: g2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g1_oker_a
+    Hizlaria: 
+    Testua: WHERE GABE DELETE BAT?! BURUA GALDU DUZU?! Taula osoa ezabatuko zenuke, froga guztiekin!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g2
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g2
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g1_oker_b
+    Hizlaria: 
+    Testua: "Testuak ez direla errepikatzen?! Idatzi \xABHypJo\xBB bi aldiz eta kito! PRIMARY KEY BAT JARTZEA HAIN ZAILA AL DA?!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g2
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g2
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g2
+    Hizlaria: 
+    Testua: Bigarrena. Zer itzultzen du kontsulta honek?
+    Kodea: "SELECT e.izena, z.abizena\n  FROM esperimentuak e\n  INNER JOIN zientzialariak z ON e.zientzialari_id = z.id;"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Zientzialari bat duten esperimentuak bakarrik, bere zientzialariaren abizenarekin.
+      Hurrengoa: g2_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Bi taulen errenkada guztiak, denak denekin konbinatuta.
+      Hurrengoa: g2_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: 'Ezer ez: JOIN batek WHERE bat behar du beti.'
+      Hurrengoa: g2_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g2_zuzen
+    Hizlaria: 
+    Testua: 'Zuzena! INNER JOIN-ek bat datozenak bakarrik itzultzen ditu. Eta zientzialari_id kanpo-gako bat da: FOREIGN KEY batek zientzialariak taularekin lotzen du.'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: g3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g2_oker_a
+    Hizlaria: 
+    Testua: 'Hori CROSS JOIN bat da! Biderkadura kartesiarra! Mila esperimentu bider mila zientzialari: zerbitzaria negarrez dago!'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g3
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g3
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g2_oker_b
+    Hizlaria: 
+    Testua: ON-ek egiten du lotura, ez WHERE-k! Nork irakatsi dizu hori?! Ez esan... ez esan ni izan nintzela.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g3
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g3
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g3
+    Hizlaria: 
+    Testua: Hirugarrena. eclipse_app aplikazioak saioak egiaztatu eta esperimentuak irakurri baino ez du behar. Zer baimen eman behar zitzaizkion?
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: 'SELECT bakarrik, behar dituen tauletan: pribilegio minimoa.'
+      Hurrengoa: g3_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: ALL PRIVILEGES, etorkizunean zerbait behar badu ere.
+      Hurrengoa: g3_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: 'root kontua bera: errazagoa da denontzat.'
+      Hurrengoa: g3_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g3_zuzen
+    Hizlaria: 
+    Testua: Horixe! Kontu bakoitzak behar duena bakarrik. Irakurtzeko baimena besterik ez balu, injekzioak ezin izango zuen ezer aldatu.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: g4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g3_oker_a
+    Hizlaria: 
+    Testua: "Horixe bera egin zuten! Eta orain esperimentu guztiak aldatuta daude! \xABEtorkizunean\xBB?! Etorkizuna orain da, eta txarra da!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g4
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g4
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g3_oker_b
+    Hizlaria: 
+    Testua: "Root?! Denontzat?! Eta pasahitza \xAB1234\xBB, ezta? Ez erantzun. EZ ERANTZUN."
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: g4
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_g4
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g4
+    Hizlaria: 
+    Testua: Laugarrena. Zer gertatzen da ROLLBACK egitean?
+    Kodea: 'START TRANSACTION;
+
+      UPDATE esperimentuak SET emaitza = ''AMAITUTA'' WHERE zientzialari_id = 3;
+
+      -- ERROREA: zerbitzaria berrabiarazi da
+
+      ROLLBACK;'
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: 'Transakzioko aldaketak desegiten dira: COMMIT gabe, ez da ezer gordetzen.'
+      Hurrengoa: g4_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: UPDATE-a berriz exekutatzen da, badaezpada.
+      Hurrengoa: g4_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Datu-base osoa ezabatzen da, hutsetik hasteko.
+      Hurrengoa: g4_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g4_zuzen
+    Hizlaria: 
+    Testua: ZUZENA! Transakzio batean, dena ala ezer ez. Horrela ez dira datuak erdizka aldatuta geratzen.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: amaiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g4_oker_a
+    Hizlaria: 
+    Testua: "Berriz?! ROLLBACK ez da \xABberriz saiatu\xBB botoia! Desegin egiten du!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: amaiera
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_amaiera
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: g4_oker_b
+    Hizlaria: 
+    Testua: Ezabatu?! Hori DROP DATABASE da, eta inork ez du hori idatziko nire aurrean. INORK!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Barkatu, LANA...
+      Hurrengoa: amaiera
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak:
+        - lana_oker_1
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Barkatu... berriz ere.
+      Hurrengoa: haserre_amaiera
+      Baldintza: lana_oker_1
+      BaldintzaEz: lana_oker_2
+      Ekintza:
+        Banderak:
+        - lana_oker_2
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: LASAI, LANA! BACKUP BAT DAUKAGU!
+      Hurrengoa: eroa_1
+      Baldintza: lana_oker_2
+      BaldintzaEz: 
+      Ekintza:
+        Banderak:
+        - lana_oker_3
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: haserre_g2
+    Hizlaria: 
+    Testua: PreparedStatement erabili behar zenuten! ...Ez, ez zen zuretzat. Arnasa. Hurrengoa.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: g2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: haserre_g3
+    Hizlaria: 
+    Testua: Bi akats! BI! NORK EGIN DU KONTSULTA HAU?! ...Lasai nago. LASAI NAGO. Hurrengoa.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: g3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: haserre_g4
+    Hizlaria: 
+    Testua: 'Bi akats... Nire datu-basea bezala: osotasunik gabe. Azkena. AZKENA!'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: g4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: haserre_amaiera
+    Hizlaria: 
+    Testua: Bi akats. Ados. Ados... Ez naiz eroriko. Gaur ez.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: amaiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: amaiera
+    Hizlaria: 
+    Testua: Lau galdera... Bukatu dugu.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: Eskerrik asko, LANA. Elkarrekin konponduko dugu.
+      Hurrengoa: lagun_1
+      Baldintza: 
+      BaldintzaEz: lana_oker_1
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: Hurrengoan hobeto egingo dut.
+      Hurrengoa: lagun_2
+      Baldintza: lana_oker_1
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lagun_1
+    Hizlaria: 
+    Testua: 'Azkenean, SQL dakien ikasle bat! Terminal horretan dago gorabehera. Babeskopia egiaztatua daukagu: konpon dezagun... transakzio batean!'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - lana_lagun
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: lagun_2
+    Hizlaria: 
+    Testua: Ez zara perfektua, baina hemen zaude, eta hori zerbait da. Terminala hor dago. Eta oraingoan, mesedez... WHERE-arekin.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - lana_lagun
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_1
+    Hizlaria: 
+    Testua: Backup bat... BACKUP BAT?! Nork egiaztatu du?! Datuak ustelduta... ni ere ustelduta... ROLLBACK! ROLLBACK EGIN BEHAR DUT!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_2
+    Hizlaria: 
+    Testua: EZIN DA DESEGIN! COMMIT EGINDA DAGO! COMMIT EGINDA!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - lana_etsai
+      Helburua: 
+      Dokumentua: 
+      Gertaera: lana_etsai

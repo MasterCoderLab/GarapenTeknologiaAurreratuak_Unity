@@ -20,6 +20,7 @@ MonoBehaviour:
   - Id: hasiera
     Hizlaria: 
     Testua: Nor zara zu? Ez, ez esan... Zuk ukitu duzu Java kodea? Erreaktorearen kontrol-sisteman akats larria gertatu da!
+    Kodea: 
     Alerta: 0
     Jarraitu: okerrena
     Erantzunak: []
@@ -31,6 +32,7 @@ MonoBehaviour:
   - Id: okerrena
     Hizlaria: 
     Testua: Eta okerrena badakizu zein den? Kodeak ez dauka iruzkinik! Hiru mila lerro, eta iruzkin bakar bat ere ez!
+    Kodea: 
     Alerta: 0
     Jarraitu: galdera
     Erantzunak: []
@@ -42,6 +44,7 @@ MonoBehaviour:
   - Id: galdera
     Hizlaria: 
     Testua: 'Esadazu egia: zuk normalean iruzkinak idazten dituzu?'
+    Kodea: 
     Alerta: 0
     Jarraitu: 
     Erantzunak:
@@ -92,7 +95,134 @@ MonoBehaviour:
       Gertaera: 
   - Id: bai_1
     Hizlaria: 
-    Testua: Azkenean, profesional bat instalazio honetan! Ikasle guztiek horrela egin beharko lukete...
+    Testua: 'Azkenean, profesional bat instalazio honetan! Baina hitzak merkeak dira. Froga txiki bat: bi metodo, eta bakoitzari dagokion iruzkina aukeratuko duzu.'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: ariketa_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: ariketa_1
+    Hizlaria: 
+    Testua: Lehenengoa. Zer egiten du metodo honek?
+    Kodea: "public int handiena(int[] zenbakiak) {\n    int max = zenbakiak[0];\n    for (int z : zenbakiak) {\n        if (z > max) {\n            max = z;\n        }\n    }\n    return max;\n}"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: // Arrayko zenbaki guztien batura itzultzen du.
+      Hurrengoa: oker_1a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: // Arrayko zenbakirik handiena itzultzen du.
+      Hurrengoa: zuzen_1
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: // Erreaktorea abiarazten du. Seguruenik.
+      Hurrengoa: oker_1b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zuzen_1
+    Hizlaria: 
+    Testua: "Hori da! \xABmax\xBB gordetzen du, eta handiagoa aurkitzen duenean ordezkatzen du. Iruzkinak horixe esaten du: ez gehiago, ez gutxiago. Hurrengoa."
+    Kodea: 
+    Alerta: 0
+    Jarraitu: ariketa_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_1a
+    Hizlaria: 
+    Testua: "Batura?! Non ikusten duzu batuketa bat? \xABmax\xBB aldagaia da, ez \xABguztira\xBB! Ez... ez, ez, ez..."
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_1b
+    Hizlaria: 
+    Testua: Erreaktorea?! Metodo honek ez du ezer abiarazten! Zuk ere... zuk ere iruzkin gezurtiak idazten dituzu?!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: ariketa_2
+    Hizlaria: 
+    Testua: Bigarrena. ArrayList bat korritzen du. Zer egiten du?
+    Kodea: "public boolean badago(ArrayList<String> ikasleak, String izena) {\n    for (String ikaslea : ikasleak) {\n        if (ikaslea.equalsIgnoreCase(izena)) {\n            return true;\n        }\n    }\n    return false;\n}"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: // Ikasle guztiak zerrendatik ezabatzen ditu.
+      Hurrengoa: oker_2b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: // Zerrendako lehen ikaslearen izena itzultzen du.
+      Hurrengoa: oker_2a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: // Izena zerrendan dagoen ala ez itzultzen du, maiuskulak eta minuskulak bereizi gabe.
+      Hurrengoa: zuzen_2
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zuzen_2
+    Hizlaria: 
+    Testua: 'Zuzena: aurkitzen badu, true; bestela, false. Ikusten? Iruzkin on batek ez du kodea errepikatzen: zertarako den azaltzen du.'
+    Kodea: 
     Alerta: 0
     Jarraitu: bai_2
     Erantzunak: []
@@ -101,9 +231,59 @@ MonoBehaviour:
       Helburua: 
       Dokumentua: 
       Gertaera: 
+  - Id: oker_2a
+    Hizlaria: 
+    Testua: "Lehen ikaslea?! \xABboolean\xBB bat itzultzen du, ez String bat! Sinadura irakurtzen ere ez dakizu?!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_2b
+    Hizlaria: 
+    Testua: "Ezabatu?! Ez dago \xABremove\xBB bakar bat ere! Asmatzen ari zara... ASMATZEN ARI ZARA!"
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_1
+    Hizlaria: 
+    Testua: Iruzkin oker bat iruzkinik eza baino okerragoa da... Hurrengo garatzaileari gezurra esaten diozu. Erreaktoreari gezurra esaten diozu!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_2
+    Hizlaria: 
+    Testua: Ahotsak berriro... kodeak oihu egiten du... ZUK EZ DAKIZU KODEA IRAKURTZEN!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - irakaslea_etsai
+      Helburua: 
+      Dokumentua: 
+      Gertaera: irakaslea_etsai
   - Id: bai_2
     Hizlaria: 
     Testua: "Entzun. Gauean norbaitek ErreaktoreKontrola.java aldatu zuen. Iruzkinik gabe, testik gabe, \xABkonpondu\xBB mezu bakarrarekin."
+    Kodea: 
     Alerta: 0
     Jarraitu: bai_3
     Erantzunak: []
@@ -115,6 +295,7 @@ MonoBehaviour:
   - Id: bai_3
     Hizlaria: 
     Testua: 'Zerbitzari-gelako logetan dago froga. Hartu nire sarbide-kodea eta egiaztatu zuk zeuk. Ni hemen geratuko naiz: arbela ez dago amaituta.'
+    Kodea: 
     Alerta: 0
     Jarraitu: 
     Erantzunak: []
@@ -127,6 +308,7 @@ MonoBehaviour:
   - Id: batzuetan_1
     Hizlaria: 
     Testua: Batzuetan?! Kodea ez da zuretzat bakarrik idazten. Bihar beste norbaitek irakurriko du... edo erreaktore batek exekutatuko du!
+    Kodea: 
     Alerta: 0
     Jarraitu: batzuetan_2
     Erantzunak: []
@@ -138,6 +320,7 @@ MonoBehaviour:
   - Id: batzuetan_2
     Hizlaria: 
     Testua: "Proba txiki bat. Zer egiten du metodo honek?\n\n    public void abiaraziErreaktorea()"
+    Kodea: 
     Alerta: 0
     Jarraitu: 
     Erantzunak:
@@ -168,6 +351,7 @@ MonoBehaviour:
   - Id: batzuetan_3
     Hizlaria: 
     Testua: Hori uste zenuen, ezta? Barruan Protokolo Zeroa desgaitzen du! Horregatik behar dira iruzkinak.
+    Kodea: 
     Alerta: 0
     Jarraitu: bai_2
     Erantzunak: []
@@ -180,6 +364,7 @@ MonoBehaviour:
   - Id: batzuetan_4
     Hizlaria: 
     Testua: HORI DA! Ikusten? Iruzkinik gabe, inork ez daki ezer. Zuk ulertu duzu, behintzat.
+    Kodea: 
     Alerta: 0
     Jarraitu: bai_2
     Erantzunak: []
@@ -191,6 +376,7 @@ MonoBehaviour:
   - Id: ez_1
     Hizlaria: 
     Testua: Inoiz... ez?
+    Kodea: 
     Alerta: 1
     Jarraitu: ez_2
     Erantzunak: []
@@ -202,6 +388,7 @@ MonoBehaviour:
   - Id: ez_2
     Hizlaria: 
     Testua: Zu zara! Zuk idatzi duzu kode hori! Erreaktorea, nire ikasleak, esperimentua... dena zure erruz!
+    Kodea: 
     Alerta: 1
     Jarraitu: ez_3
     Erantzunak: []
@@ -213,6 +400,7 @@ MonoBehaviour:
   - Id: ez_3
     Hizlaria: 
     Testua: Ahotsak entzuten ditut... kodeak hitz egiten dit... IRUZKINIK GABE! IRUZKINIK GABE!
+    Kodea: 
     Alerta: 1
     Jarraitu: 
     Erantzunak: []
@@ -225,6 +413,7 @@ MonoBehaviour:
   - Id: commit_1
     Hizlaria: 
     Testua: 'Ikusi duzu zuk ere? Orduan ez nago zoratuta... Bai: norbaitek esperimentua jarri zuen erreaktorearen segurtasunaren aurretik.'
+    Kodea: 
     Alerta: 0
     Jarraitu: bai_3
     Erantzunak: []

@@ -26,6 +26,10 @@ namespace Eclipse.Npc
             ("Arana", "Construction_Female_01"),
             ("Lasa", "Medical_Male_01"),
             ("Iruzkieta", "Medical_Male_03"),
+            // A14.2: XANI (fikziozkoa): Medical_Male_02 bata zuri zikinarekin (PF_RB_Xani; infektatua: PF_RB_Xani_Infektatua).
+            ("Xani", "Xani"),
+            // A14.5: LANA (fikziozkoa): Medical_Female_03 jaka urdin-petrolioarekin eta "LANA · DATU-BASEAK" etiketarekin (PF_RB_Lana; infektatua: PF_RB_Lana_Infektatua).
+            ("LANA", "Lana"),
         };
 
         /// <summary>Zientzialari eta teknikari generikoak (izendunekin errepikatu gabe).</summary>

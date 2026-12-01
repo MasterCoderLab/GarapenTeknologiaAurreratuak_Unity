@@ -191,13 +191,18 @@ namespace Eclipse.Misioak
             }
 
             Physics.SyncTransforms();
-            if (!Proba.EsploratzaileKontrola.PosizioaLibre(_spawn.position, out Vector3 posizioa))
+            // A13.2: sarrerako esklusa badago (M2, M3), jokalaria haren ganberan sortzen da (iristean, irteerako pose berean).
+            Vector3 oinak = _spawn.position;
+            Quaternion biraketa = _spawn.rotation;
+            MisioTrantsizioa.SpawnGainidatzi(ref oinak, ref biraketa);
+            if (!Proba.EsploratzaileKontrola.PosizioaLibre(oinak, out Vector3 posizioa))
             {
-                Debug.LogError($"ECL_MISIOA_ERROR {_spawn.position} ez dago libre.");
+                Debug.LogError($"ECL_MISIOA_ERROR {oinak} ez dago libre.");
                 return;
             }
 
-            Proba.EsploratzaileKontrola.Sortu(posizioa, _spawn.rotation);
+            Proba.EsploratzaileKontrola kontrola = Proba.EsploratzaileKontrola.Sortu(posizioa, biraketa);
+            MisioTrantsizioa.JokalariaSortuta(kontrola);
             Debug.Log($"ECL_JOKALARIA_SORTUTA {posizioa} cc={FindAnyObjectByType<CharacterController>() != null} debug={Debug.isDebugBuild}");
         }
 
@@ -206,6 +211,12 @@ namespace Eclipse.Misioak
             if (string.IsNullOrEmpty(_hurrengoEszena))
             {
                 OharraErakutsi("ECLIPSE: instalaziotik ihes egin duzu");
+                return;
+            }
+
+            // A13.2: irteerako esklusa badago, trantsizio fisikoa (karga asinkronoa presio-zikloan). Bestela, lehengo karga.
+            if (MisioTrantsizioa.Kargatu(_hurrengoEszena))
+            {
                 return;
             }
 

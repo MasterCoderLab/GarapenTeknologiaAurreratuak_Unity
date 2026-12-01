@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e08c33bd209a4f0a755b13f1140107, type: 3}
+  m_Name: DOK_dok_sql_erregistroa
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.DokumentuDatuak
+  Id: dok_sql_erregistroa
+  Izenburua: "sarbide_erregistroak \xB7 2026-11-27 (esportazioa)"
+  Egilea: ECLIPSE-DB (automatikoa)
+  Data: "27/11 \xB7 03:13"
+  Mota: 0
+  Testua: "03:12:41  saioa hasi \xB7 erabiltzailea: ' OR '1'='1' --   \xB7 ONARTUA (eclipse_app kontua)\n03:13:02  UPDATE esperimentuak SET emaitza = ...   \xB7 3 errenkada (004, 007, 012)\n03:13:05  DELETE FROM sarbide_erregistroak ...      \xB7 UKATUA (baimenik ez)\n\nSaioa hasteko kodeak erabiltzailearen testua SQL kontsultan kateatzen zuen (Statement). Erasotzaileak WHERE baldintza beti egia bihurtu zuen eta pasahitzik gabe sartu zen. eclipse_app kontuak esperimentuak aldatzeko baimena zuen.\n\nArduraduna: LANA irakaslea (Datu-baseak, 2AG3) \xB7 Energia sektorea."
+  Pista: 'Norbaitek SQL injekzioa erabili zuen datu-basean: esperimentuen erregistroak aldatu ziren (LANA, Energia sektorea).'
+  Ekintza:
+    Banderak: []
+    Helburua: 
+    Dokumentua: 
+    Gertaera: 
+  Kodea: ECL-DB-2711
+  Saila: "Datu-baseak \xB7 Segurtasuna"
+  Gaia: 'Sarbide-erregistroak: SQL injekzioa'
+  Maila: 1
+  Ahotsa: 

@@ -37,6 +37,12 @@ namespace Eclipse.Narratiba
 
         [TextArea(2, 8)] public string Testua = string.Empty;
 
+        /// <summary>
+        /// A14: nodoarekin erakusten den kodea (Java edo XML), kode-panel monospazio batean, koloreztatuta (KodeNabarmentzailea). Hutsik: panelik ez.
+        /// Bloke bat baino gehiago "\n---\n"-rekin bereizten dira (adib. XML dokumentua eta Java kodea).
+        /// </summary>
+        [TextArea(3, 14)] public string Kodea = string.Empty;
+
         /// <summary>Alerta-tonua (laranja/gorria interfazean).</summary>
         public bool Alerta;
 

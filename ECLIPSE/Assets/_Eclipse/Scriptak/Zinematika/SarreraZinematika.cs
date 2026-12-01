@@ -39,6 +39,7 @@ namespace Eclipse.Zinematika
         private Text _izenburua;
         private Text _alerta;
         private Text _saltatu;
+        private Sarrera.KontrolLaguntza _saltatuIkonoak;
         private Text _fitxa;
         private Animator _hypjoAn;
         private bool _saltatuta;
@@ -91,10 +92,8 @@ namespace Eclipse.Zinematika
 
         private void Update()
         {
-            Keyboard t = Keyboard.current;
-            Gamepad m = Gamepad.current;
-            if (!_saltatuta && !Amaituta && ((t != null && (t.escapeKey.wasPressedThisFrame || t.spaceKey.wasPressedThisFrame || t.eKey.wasPressedThisFrame))
-                                            || (m != null && (m.buttonEast.wasPressedThisFrame || m.startButton.wasPressedThisFrame))))
+            // A13.1: Esc / Zuriunea / E edo ○ / Options (Sarrera.Kontrolak).
+            if (!_saltatuta && !Amaituta && Sarrera.Kontrolak.SakatuEdonon(Sarrera.Ekintza.Saltatu))
             {
                 Saltatu();
             }
@@ -354,6 +353,10 @@ namespace Eclipse.Zinematika
         {
             _azpititulua.text = string.Empty;
             _saltatu.enabled = false;
+            if (_saltatuIkonoak != null)
+            {
+                _saltatuIkonoak.gameObject.SetActive(false);
+            }
             yield return Iluntzea(_beltza.color.a, 1f, iluntzea);
             _izenburua.text = "E C L I P S E\n<size=34>P R O T O C O L   Z E R O</size>\n\n<size=26><color=#40D9FF>1. MISIOA  ·  LABORATEGIA</color></size>";
             _izenburua.color = new Color(1f, 1f, 1f, 0f);
@@ -436,6 +439,13 @@ namespace Eclipse.Zinematika
             _saltatu = _f.Testua("Saltatu", o.transform, 20, HudKoloreak.Grisa, TextAnchor.LowerRight);
             _saltatu.text = "[Esc]  Saltatu";
             HudFabrika.Kokatu(_saltatu.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(400f, 40f));
+            // A13.1: laguntza ikonoekin (Esc edo ○); testu zaharra ezkutuan (_saltatu-ren egoera bera jarraitzen du).
+            _saltatu.color = new Color(0f, 0f, 0f, 0f);
+            _saltatuIkonoak = Sarrera.KontrolLaguntza.Sortu(_saltatu.transform, "Ikonoak", 20, HudKoloreak.Grisa, TextAnchor.MiddleRight);
+            _saltatuIkonoak.Ezarri("<Keyboard>/escape", "<Gamepad>/buttonEast", "Saltatu");
+            var srt = (RectTransform)_saltatuIkonoak.transform;
+            srt.anchorMin = srt.anchorMax = new Vector2(1f, 0.5f);
+            srt.anchoredPosition = Vector2.zero;
         }
 
         /// <summary>HypJo-ren erantzuna (testua bakarrik), irratiaren ondoren.</summary>

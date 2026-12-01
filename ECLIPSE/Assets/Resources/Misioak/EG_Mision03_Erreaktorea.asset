@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21bb4868e3fe6cd80a2abab16d847470, type: 3}
+  m_Name: EG_Mision03_Erreaktorea
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Misioak.MisioEtsaiGehigarriak
+  _eszena: Mision03_Erreaktorea
+  _etsaiak:
+  - Taldea: Deskontaminazio_Tunela
+    Lekua: {x: 26, y: 0, z: 39.4}
+    Yaw: 270
+    Aurrefab: Borroka/PF_Etsaia_Infektatua_Aurreratua
+    Intentsitatea: 1
+  - Taldea: Deskontaminazioa
+    Lekua: {x: 37.9, y: 0, z: 42.4}
+    Yaw: 180
+    Aurrefab: Borroka/PF_Etsaia_Azkarra_Aurreratua
+    Intentsitatea: 1
+  - Taldea: J3_Segada
+    Lekua: {x: 48, y: 0, z: 13.1}
+    Yaw: 90
+    Aurrefab: Borroka/PF_Etsaia_Infektatua_Aurreratua
+    Intentsitatea: 2
+  - Taldea: J3_Segada
+    Lekua: {x: 60.5, y: 0, z: 13.1}
+    Yaw: 270
+    Aurrefab: Borroka/PF_Etsaia_Azkarra_Aurreratua
+    Intentsitatea: 2
+  - Taldea: Kontrola2
+    Lekua: {x: 25, y: 0, z: 9.5}
+    Yaw: 45
+    Aurrefab: Borroka/PF_Etsaia_Infektatua_Aurreratua
+    Intentsitatea: 2
+  - Taldea: J5_Segada
+    Lekua: {x: 76.9, y: 0, z: 21}
+    Yaw: 180
+    Aurrefab: Borroka/PF_Munstroa_Creep
+    Intentsitatea: 3
+  - Taldea: J5_Segada
+    Lekua: {x: 88, y: 0, z: 13.1}
+    Yaw: 270
+    Aurrefab: Borroka/PF_Etsaia_Azkarra_Aurreratua
+    Intentsitatea: 3
+  - Taldea: Mantentzea
+    Lekua: {x: 106.9, y: 0, z: 9}
+    Yaw: 0
+    Aurrefab: Borroka/PF_Munstroa_Creep_Bortitza
+    Intentsitatea: 3
+  - Taldea: J4_Atarian
+    Lekua: {x: 76.9, y: 0, z: 63.5}
+    Yaw: 180
+    Aurrefab: Borroka/PF_Munstroa_Creep
+    Intentsitatea: 4
+  - Taldea: J6
+    Lekua: {x: 106.9, y: 0, z: 36.5}
+    Yaw: 180
+    Aurrefab: Borroka/PF_Etsaia_SoldaduUstela
+    Intentsitatea: 4
+  _baliabideak:
+  - Mota: 2
+    Lekua: {x: 34, y: 0, z: 9}
+    Kopurua: 0
+  - Mota: 0
+    Lekua: {x: 34, y: 0, z: 17}
+    Kopurua: 8
+  - Mota: 1
+    Lekua: {x: 75.6, y: 0, z: 45.8}
+    Kopurua: 15
+  - Mota: 0
+    Lekua: {x: 78.2, y: 0, z: 45.8}
+    Kopurua: 8
+  - Mota: 2
+    Lekua: {x: 76.9, y: 0, z: 44.6}
+    Kopurua: 0

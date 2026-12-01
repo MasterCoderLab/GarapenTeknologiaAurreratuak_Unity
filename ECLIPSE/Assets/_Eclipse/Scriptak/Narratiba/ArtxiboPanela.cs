@@ -237,8 +237,7 @@ namespace Eclipse.Narratiba
             Button itxi = OinBotoia(m, "Itxi", "✕  ITXI", new Vector2(Zabalera - 30f - 150f, 26f), 150f, () => Itxi?.Invoke());
             itxi.GetComponent<Image>().color = new Color(0.16f, 0.05f, 0.04f, 1f);
             _laguntza = Testua("Laguntza", m, _testuLetra, 14, Grisa, TextAlignmentOptions.MidlineLeft);
-            _laguntza.text = "TEKLATUA  W/S hautatu · A/D fitxa · PgUp/PgDn edo gurpila korritu · Esc/J itxi\n"
-                             + "MANDOA    ↕ hautatu · LB/RB fitxa · eskuin-makila korritu · B itxi";
+            Laguntza(false);
             _laguntza.lineSpacing = 10f;
             Kokatu(_laguntza.rectTransform, new Vector2(0f, 0f), new Vector2(450f, 18f), new Vector2(980f, 52f), new Vector2(0f, 0f));
 
@@ -332,6 +331,26 @@ namespace Eclipse.Narratiba
         }
 
         /// <summary>Maila larrietan (larrialdia, sailkatua) bandaren kliska (denbora errealean).</summary>
+        private int _laguntzaModua = -1;
+
+        /// <summary>
+        /// A13.1: oineko laguntza azken gailuaren arabera (teklatua edo DualSense). Mandoan: gurutzea ↑ ↓ hautatu, ← → fitxa, eskuineko
+        /// makila korritu, zirkulua itxi eta L1 / R1 datu-panelak (mapa, inbentarioa).
+        /// </summary>
+        public void Laguntza(bool mandoa)
+        {
+            int modua = mandoa ? 1 : 0;
+            if (modua == _laguntzaModua)
+            {
+                return;
+            }
+
+            _laguntzaModua = modua;
+            _laguntza.text = mandoa
+                ? "DUALSENSE  gurutzea ↑↓ hautatu · gurutzea ←→ fitxa · eskuineko makila korritu\nZirkulua itxi · L1 / R1 inbentarioa eta mapa"
+                : "TEKLATUA  W/S hautatu · A/D fitxa · PgUp/PgDn edo gurpila korritu\nEsc / J itxi · M mapa · Tab inbentarioa";
+        }
+
         public void Animatu()
         {
             if (_kliska && _mailaZerrenda.gameObject.activeSelf)

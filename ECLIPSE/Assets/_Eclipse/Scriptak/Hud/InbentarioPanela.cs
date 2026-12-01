@@ -56,8 +56,12 @@ namespace Eclipse.Hud
 
             Testua(f, kaxa, "Azpititulua", "E K I P A M E N D U A   E T A   D A T U A K", 15, HudKoloreak.Ziana, new Vector2(36f, -24f), new Vector2(600f, 20f), FontStyle.Bold);
             Testua(f, kaxa, "Izenburua", "INBENTARIOA", 34, HudKoloreak.Zuria, new Vector2(36f, -44f), new Vector2(600f, 44f), FontStyle.Bold, itzala: true);
-            Text itxi = Testua(f, kaxa, "Itxi", "[Tab] Itxi", 17, HudKoloreak.Grisa, new Vector2(-36f, -34f), new Vector2(300f, 24f), lerrokatzea: TextAnchor.UpperRight);
-            Eskuinera(itxi.rectTransform);
+            // A13.1: itxi eta (mandoan) datu-panelak, ikonoekin azken gailuaren arabera.
+            Sarrera.KontrolLaguntza itxi = Sarrera.KontrolLaguntza.Sortu(kaxa, "Itxi", 17, HudKoloreak.Grisa, TextAnchor.MiddleRight);
+            itxi.Ezarri("@Inbentarioa", "@PanelAtzera", "Itxi", "ps:·", "@PanelFitxaAurrekoa", "@PanelFitxaHurrengoa", "ps:Mapa · artxiboa");
+            var irt = (RectTransform)itxi.transform;
+            irt.anchorMin = irt.anchorMax = new Vector2(1f, 1f);
+            irt.anchoredPosition = new Vector2(-36f, -46f);
 
             Atala(f, kaxa, "ARMAK", -98f);
             _armak[0] = new ArmaTxartela(f, kaxa, new Vector2(36f, -124f), "1", "EMP PISTOLA", "Talka elektromagnetikoa · tiro bakarra · larrialdiko karga",
@@ -228,6 +232,14 @@ namespace Eclipse.Hud
                 _marra = Irudia(f, _fondoa.transform, "Marra", Vector2.zero, new Vector2(4f, H), kolorea);
                 _teklaFondoa = Irudia(f, _fondoa.transform, "Tekla", new Vector2(16f, -14f), new Vector2(30f, 30f), HudKoloreak.ZianIluna);
                 _tekla = Testua(f, _teklaFondoa.transform, "Zenbakia", tekla, 20, HudKoloreak.Zuria, Vector2.zero, new Vector2(30f, 30f), FontStyle.Bold, TextAnchor.MiddleCenter);
+                // A13.1: aukeratzeko kontrola ikonoarekin (1 / 2 teklak edo gurutzea ← / ↑); lauki zaharra ezkutuan.
+                _teklaFondoa.enabled = false;
+                _tekla.enabled = false;
+                Sarrera.KontrolLaguntza glifoa = Sarrera.KontrolLaguntza.Sortu(_teklaFondoa.transform, "Kontrola", 18, HudKoloreak.Zuria, TextAnchor.MiddleLeft);
+                glifoa.Ezarri(tekla == "1" ? "@ArmaEmp" : tekla == "2" ? "@ArmaFusila" : "@ArmaKatana");
+                var grt = (RectTransform)glifoa.transform;
+                grt.anchorMin = grt.anchorMax = new Vector2(0f, 0.5f);
+                grt.anchoredPosition = Vector2.zero;
                 _ikonoa = Irudia(f, _fondoa.transform, "Ikonoa", new Vector2(54f, -6f), new Vector2(226f, 86f), kolorea, ikonoa);
                 _ikonoa.preserveAspect = true;
                 _ikonoa.enabled = ikonoa != null;

@@ -23,6 +23,7 @@ namespace Eclipse.Borroka
 
         private string _eszena;
         private bool _eginda;
+        private NavMeshDataInstance _navMesh;
 
         public static bool Aktibo
         {
@@ -92,14 +93,20 @@ namespace Eclipse.Borroka
                 return;
             }
 
-            bool navMesh = NavMeshKargatu(_eszena);
+            bool navMesh = NavMeshKargatu(_eszena, out _navMesh);
             int sortuak = Aplikatu(gameObject, kontrola, EtsaiKopurua(_eszena), "Borroka/PF_Etsaia_Proba");
             Debug.Log($"{Marka}_OK {_eszena}: arma, NavMesh {(navMesh ? "bai" : "ez")}, {sortuak} etsai");
         }
 
-        /// <summary>Misioaren NavMesh-a Resources/Nabigazioa/NM_&lt;eszena&gt;-tik gehitu (behin). False: ez dago.</summary>
-        public static bool NavMeshKargatu(string eszena)
+        /// <summary>
+        /// Misioaren NavMesh-a Resources/Nabigazioa/NM_&lt;eszena&gt;-tik gehitu (behin). False: ez dago.
+        /// A13.2: <paramref name="instantzia"/> eszenako osagaiak gordetzen du eta OnDestroy-n kentzen du (<see cref="NavMeshKendu"/>):
+        /// lehen ez zen kentzen, eta misioz aldatzean aurreko misioaren NavMesh-a berriaren gainean geratzen zen (etsaiek eta aliatuek
+        /// beste misioaren bideak erabiltzen zituzten, hormak zeharkatuz; Unity-ren «leaked navmesh data» abisua).
+        /// </summary>
+        public static bool NavMeshKargatu(string eszena, out NavMeshDataInstance instantzia)
         {
+            instantzia = default;
             var datuak = Resources.Load<NavMeshData>($"Nabigazioa/NM_{eszena}");
             if (datuak == null)
             {
@@ -107,8 +114,24 @@ namespace Eclipse.Borroka
                 return false;
             }
 
-            NavMesh.AddNavMeshData(datuak);
+            instantzia = NavMesh.AddNavMeshData(datuak);
             return true;
+        }
+
+        /// <summary>A13.2: NavMeshKargatu-k gehitutakoa kendu (eszena deskargatzean); baliogabea bada, ezer ez.</summary>
+        public static void NavMeshKendu(ref NavMeshDataInstance instantzia)
+        {
+            if (instantzia.valid)
+            {
+                NavMesh.RemoveNavMeshData(instantzia);
+            }
+
+            instantzia = default;
+        }
+
+        private void OnDestroy()
+        {
+            NavMeshKendu(ref _navMesh);
         }
 
         /// <summary>Jokalariari arma eta bizitza, eta etsaiak markatzaileetan (jokalaritik urrunenak lehenbizi). Etsai-kopurua itzultzen du.</summary>

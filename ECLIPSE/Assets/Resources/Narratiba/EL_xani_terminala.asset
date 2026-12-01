@@ -1,0 +1,194 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_xani_terminala
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: xani_terminala
+  Hizlaria: XANI
+  Rola: "Irakaslea (ohia)  \xB7  Datu Atzipena eta XML"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: "Lehen galdera: zein metodok itzultzen ditu \xABikaslea\xBB elementu guztiak?"
+    Kodea: "<ikasleak>\n    <ikaslea>\n        <izena>HypJo</izena>\n        <taldea>2AG3</taldea>\n    </ikaslea>\n</ikasleak>\n---\nDocumentBuilder db = DocumentBuilderFactory.newInstance()\n        .newDocumentBuilder();\nDocument doc = db.parse(new File(\"ikasleak.xml\"));\nNodeList ikasleak = doc.______(\"ikaslea\");"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: '`getElementById'
+      Hurrengoa: oker_1a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`getElementsByTagName'
+      Hurrengoa: zuzen_1
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`findAllXML'
+      Hurrengoa: oker_1b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_1a
+    Hizlaria: 
+    Testua: ById?! XML honek ez du id atributurik! Eta Element bakarra itzultzen du, ez NodeList bat! Berriz!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: hasiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_1b
+    Hizlaria: 
+    Testua: findAllXML! Hi-hi-hi! Metodo hori zure ametsetan bakarrik dago! Berriz!
+    Kodea: 
+    Alerta: 0
+    Jarraitu: hasiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zuzen_1
+    Hizlaria: 
+    Testua: ...Zuzena. Kasualitatea izango zen. Bigarrena!
+    Kodea: 
+    Alerta: 0
+    Jarraitu: galdera_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: galdera_2
+    Hizlaria: 
+    Testua: 'Bigarren galdera: zer idazten du kode honek kontsolan?'
+    Kodea: "<ikasleak>\n    <ikaslea>\n        <izena>HypJo</izena>\n        <taldea>2AG3</taldea>\n    </ikaslea>\n</ikasleak>\n---\nElement ikaslea = (Element) ikasleak.item(0);\nString izena = ikaslea.getElementsByTagName(\"izena\")\n        .item(0).getTextContent();\nString taldea = ikaslea.getElementsByTagName(\"taldea\")\n        .item(0).getTextContent();\nSystem.out.println(izena + \" \xB7 \" + taldea);"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: "`izena \xB7 taldea"
+      Hurrengoa: oker_2a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`NullPointerException'
+      Hurrengoa: oker_2b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`HypJo \xB7 2AG3"
+      Hurrengoa: zuzen_2
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_2a
+    Hizlaria: 
+    Testua: Etiketen izenak?! getTextContent-ek edukia itzultzen du, ez etiketa! Hasieratik, BERRIZ!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: hasiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: oker_2b
+    Hizlaria: 
+    Testua: 'Hi-hi... Nire kodean bai, beti. Baina zurean ez: elementu guztiak badaude! Hasieratik!'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: hasiera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: zuzen_2
+    Hizlaria: 
+    Testua: HypJo... 2AG3. Zuzena. Zu... zuk... EZINEZKOA DA!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_2
+    Hizlaria: 
+    Testua: NIRE JAVA KODEA GAINDITU DUZU! Ikasle batek!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: eroa_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: eroa_3
+    Hizlaria: 
+    Testua: XML-A EZ ZENUEN HAIN AZKAR IRAKURRI BEHAR!
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - xani_etsai
+      Helburua: 
+      Dokumentua: 
+      Gertaera: xani_etsai

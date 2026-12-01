@@ -271,6 +271,35 @@ Atribución: «Ahotsak: Maider eta Antton, HiTZ Zentroa – Aholab (UPV/EHU), CC
 - Scripts y copias de trabajo: `~/ECLIPSE_babeskopia/a12_20261128/a12_12/scripts/`.
 - **Mixamo (Mutant), pendiente:** no se ha descargado nada. Cuando se integre, sus archivos irán fuera de Git: según la FAQ de Adobe, no se pueden redistribuir en bruto ni usar para entrenar modelos de IA.
 
+## 3 terdecies. Mando DualSense y esclusas de A13 (29/11/2026): sin terceros nuevos
+
+- **Iconos de control** (`Assets/Resources/Kontrolak/*.png`, 25: ✕ ○ □ △, L1–R3, sticks, cruceta, Options, Create, panel táctil, ratón y tecla): **propios**, dibujados por script con Pillow (`a13_glifoak.py`) con formas geométricas y DejaVu Sans Bold para las letras (licencia Bitstream Vera, ya en §3 nonies: permite incrustarla en imágenes). Son símbolos genéricos dibujados de nuevo, no los gráficos oficiales de Sony; los nombres «PS5» y «DualSense» solo identifican el mando compatible.
+- **Esclusas industriales** (`Assets/Resources/Misioak/PF_Esklusa.prefab`, `Assets/_Eclipse/Datuak/Esklusa/`): **propias**. Mallas generadas por código (`EsklusaTresna`), texturas procedurales (`a13_esklusa_testurak.py`, numpy + Pillow) y materiales URP propios.
+- **Sonidos de las esclusas** (`Assets/Resources/Audioa/A13/Esklusa/*.wav`: denegación, permiso, cerrojos, hidráulica, golpe, presión, ventilador, ciclo completado y alarma): **propios**, sintetizados con numpy (`a13_esklusa_soinuak.py`), sin muestras de terceros.
+- Scripts y copias de trabajo: `~/ECLIPSE_babeskopia/a13_20261129/scripts/`.
+
+## 3 quaterdecies. Ejercicios, XANI, colisiones y linterna de A14 (30/11/2026): sin terceros nuevos
+
+- **XANI** (personaje ficticio, parodia; no imita a ninguna persona real ni su voz): avatar **Rocketbox `Medical_Male_02` (MIT, §3 undecies)** con texturas propias derivadas de la original (`Assets/_Eclipse/Datuak/Pertsonaiak/Xani/Testurak/`: bata blanquecina, rótulo «XANI · DATU ATZIPENA», manchas; versión infectada), hechas con numpy + Pillow (`a14_xani_testurak.py`). Prefabs `Assets/Resources/Pertsonaiak/PF_RB_Xani(_Infektatua)`. Se conserva el aviso MIT de Rocketbox.
+- **Cuchillo, hacha y terminal de XANI** (`Assets/_Eclipse/Datuak/Xani/`, `Assets/Resources/Narratiba/Xani/`): mallas, materiales y prefabs **propios**, generados por código (`XaniTresna`).
+- **Voces nuevas** (11 de Iruzkieta y 20 de XANI, más `Audioa/A14/Xani/Xani_Marmarra.wav`): **Piper** con las voces Maider y Antton (**CC BY 4.0**, misma atribución que §3 decies).
+- **Cookie de la linterna** (`Assets/Resources/Argiak/T_KaskoArgia_Cookie.png`): **propia**, procedural y determinista (`KaskoArgiTresna`).
+- **Colisiones complementarias** (`Assets/Resources/Talkak/TK_*.asset`): datos **propios** (cajas y cápsulas) calculados por `TalkaTresna` a partir de la geometría de las escenas; no copian ni redistribuyen mallas del kit. Los prefabs propios de A11 `PF_PH_Hodia_Luzea/Balbula` (mallas PolyHaven **CC0**, §3 nonies) solo ganan una `CapsuleCollider`.
+- Scripts y copias de trabajo: `~/ECLIPSE_babeskopia/a14_20261130/scripts/`.
+
+## 3 quindecies. Java, bases de datos y XML de A14.5 (30/11/2026): sin terceros nuevos
+
+- **LANA** (profesora ficticia de Datu-baseak, parodia; no imita a ninguna persona real ni su voz): avatar **Rocketbox `Medical_Female_03` (MIT, §3 undecies)** con texturas propias derivadas de la original (`Assets/_Eclipse/Datuak/Pertsonaiak/Lana/Testurak/`: chaqueta petróleo, icono de base de datos, etiqueta «LANA · DATU-BASEAK», manchas; versión infectada con el patrón de daño de A12), hechas con numpy + Pillow (`a145_lana_testurak.py`). Prefabs `Assets/Resources/Pertsonaiak/PF_RB_Lana(_Infektatua)`. Se conserva el aviso MIT de Rocketbox.
+- **XANI (§3 quaterdecies):** texturas regeneradas (v2) solo para girar 180° la etiqueta de la espalda, que salía boca abajo; mismo origen y misma licencia.
+- **Terminales de los exámenes** (`Assets/_Eclipse/Datuak/Azterketak/PF_Azterketa_{Java,DB}.prefab`): reutilizan las mallas y materiales **propios** del terminal de XANI (`LanaTresna`).
+- **Código, esquema y datos de los ejercicios** (Java, SQL, tablas de resultados): **propios** y ficticios (`NarratibaEdukia`).
+- **Voces nuevas** (71 clips: examen de Java, LANA, terminal de BD; y 2 frases de XANI regeneradas): **Piper** con las voces Maider y Antton (**CC BY 4.0**, misma atribución que §3 decies).
+
+## 3 sedecies. Fusil y enemigos de A14.6 (30/11/2026): sin terceros nuevos
+
+- **Enemigos adicionales** (`Assets/Resources/Misioak/EG_*.asset`): datos **propios** (posiciones, grupos e intensidad) que reutilizan los prefabs ya registrados: infectados Rocketbox (MIT, §3 undecies y duodecies), Creep (Asset Store, §3 sexies) y soldado corrompido (modelo del soldado, Asset Store, §3 sexies; sonidos, §3 undecies). No se copia ni se redistribuye ninguna malla.
+- **Recogida del fusil y cajas de recursos:** los componentes y modelos existentes de A8–A9, colocados por código (`FusilKokapena`, `MisioEtsaiGehigarriak`).
+
 ## 4. Escenario (registrado antes de A2; no revisado en esta fecha)
 
 - `Sci Fi Modular Pack` (MagixBox) y `Sci-Fi Old rusty props PBR` (KMProd), de la Unity Asset Store, con los términos del **EULA de la Asset Store**. Están en `Assets/ThirdParty/` y no se publican.

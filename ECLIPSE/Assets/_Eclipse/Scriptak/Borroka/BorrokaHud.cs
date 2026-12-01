@@ -366,16 +366,46 @@ namespace Eclipse.Borroka
         /// <summary>A9: erretikula ikusgai dagoen (probetarako).</summary>
         public bool ErretikulaAktibo => _erretikula != null && _erretikula.gameObject.activeSelf;
 
+        private Sarrera.KontrolLaguntza _armaIkonoak;
+        private Sarrera.KontrolLaguntza _birkargaIkonoak;
+        private Sarrera.GailuMota _erakutsitakoGailua;
+
+        /// <summary>A13.1: "[R] BIRKARGATU" ikonoarekin (testua ezkutuan, BirkargaTestua probetarako berdin geratzen da).</summary>
+        private void BirkargaAbisua(bool ikusgai)
+        {
+            if (_birkarga == null)
+            {
+                return;
+            }
+
+            if (_birkargaIkonoak == null && ikusgai)
+            {
+                _birkargaIkonoak = Sarrera.KontrolLaguntza.Sortu(_birkarga.transform.parent, "Birkarga_Ikonoak", 16, Anbarra, TextAnchor.MiddleLeft, FontStyle.Bold);
+                var brt = (RectTransform)_birkargaIkonoak.transform;
+                brt.anchorMin = brt.anchorMax = _birkarga.rectTransform.anchorMin;
+                brt.pivot = new Vector2(0f, 0.5f);
+                brt.anchoredPosition = _birkarga.rectTransform.anchoredPosition;
+                _birkargaIkonoak.Ezarri("@Birkargatu", "BIRKARGATU");
+            }
+
+            _birkarga.enabled = !ikusgai;
+            if (_birkargaIkonoak != null)
+            {
+                _birkargaIkonoak.gameObject.SetActive(ikusgai);
+            }
+        }
+
         /// <summary>A9: esku artean dagoen arma (etiketa) eta, fusila badu, armen zerrenda. Aldaketa dagoenean bakarrik idazten da.</summary>
         public void ArmaEzarri(ArmaMota aktiboa, bool fusilaDu)
         {
-            if (_armaEtiketa == null || (aktiboa == _erakutsitakoArma && fusilaDu == _erakutsitakoFusila))
+            if (_armaEtiketa == null || (aktiboa == _erakutsitakoArma && fusilaDu == _erakutsitakoFusila && _erakutsitakoGailua == Sarrera.Kontrolak.AzkenGailua))
             {
                 return;
             }
 
             _erakutsitakoArma = aktiboa;
             _erakutsitakoFusila = fusilaDu;
+            _erakutsitakoGailua = Sarrera.Kontrolak.AzkenGailua;
             bool fusila = aktiboa == ArmaMota.Fusila;
             bool katana = aktiboa == ArmaMota.Katana;
             _armaEtiketa.text = katana ? "3   ·   K A T A N A" : fusila ? "2   ·   F U S I L A   ( S C I - F I   A K )" : "1   ·   E M P   P I S T O L A";
@@ -387,6 +417,33 @@ namespace Eclipse.Borroka
             _armaZerrenda.text = $"<color={(emp ? Aktiboa : Bestea)}>[1] EMP</color>     "
                                  + (fusilaDu ? $"<color={(fusila ? Aktiboa : Bestea)}>[2] FUSILA</color>     " : string.Empty)
                                  + $"<color={(katana ? Aktiboa : Bestea)}>[3] KATANA</color>     <color={Bestea}>Q</color>";
+            // A13.1: mandoan, zerrenda bera glifoekin (gurutzea ← ↑ → eta R1); teklatuan, lehengo testua.
+            bool mandoa = Sarrera.Kontrolak.MandoModuan;
+            if (_armaIkonoak == null)
+            {
+                _armaIkonoak = Sarrera.KontrolLaguntza.Sortu(_armaZerrenda.transform.parent, "Arma_Zerrenda_Ikonoak", 16, new Color(0.5f, 0.56f, 0.6f), TextAnchor.MiddleRight);
+                var irt = (RectTransform)_armaIkonoak.transform;
+                irt.anchorMin = irt.anchorMax = _armaZerrenda.rectTransform.anchorMin;
+                irt.pivot = new Vector2(1f, 0.5f);
+                irt.anchoredPosition = _armaZerrenda.rectTransform.anchoredPosition;
+            }
+
+            _armaZerrenda.enabled = !mandoa;
+            _armaIkonoak.gameObject.SetActive(mandoa);
+            if (mandoa)
+            {
+                var zatiak = new System.Collections.Generic.List<string> { "@ArmaEmp", $"<color={(emp ? Aktiboa : Bestea)}>EMP</color>" };
+                if (fusilaDu)
+                {
+                    zatiak.Add("@ArmaFusila");
+                    zatiak.Add($"<color={(fusila ? Aktiboa : Bestea)}>FUSILA</color>");
+                }
+
+                zatiak.Add("@ArmaKatana");
+                zatiak.Add($"<color={(katana ? Aktiboa : Bestea)}>KATANA</color>");
+                zatiak.Add("@ArmaHurrengoa");
+                _armaIkonoak.Ezarri(zatiak.ToArray());
+            }
         }
 
         public void Eguneratu(ArmaLogika arma, BizitzaLogika bizitza, bool apuntatzen)
@@ -433,6 +490,9 @@ namespace Eclipse.Borroka
                     _pipak[i].color = bai ? (!gutxi || arma.Birkargatzen ? Ziana : Anbarra) : new Color(0.1f, 0.2f, 0.25f, 0.55f);
                 }
             }
+
+            // A13.1: birkargatzeko abisua ikonoarekin (R edo □), azken gailuaren arabera; beste egoeretan testua.
+            BirkargaAbisua(_birkarga != null && _birkarga.text == "[R] BIRKARGATU");
 
             if (bizitza != null)
             {
@@ -581,7 +641,8 @@ namespace Eclipse.Borroka
             bool apurtuta = d.Egoera == DefentsaEgoera.Apurtuta;
             _erreserbaBarra.fillAmount = d.EgonkortasunEhunekoa;
             _erreserbaBarra.color = apurtuta ? Gorria : d.EgonkortasunEhunekoa < 0.35f ? Anbarra : Ziana;
-            _birkarga.text = kontra ? "KONTRAERASOA!" : apurtuta ? "GOARDA HAUTSITA" : d.Blokeatzen ? "BLOKEATZEN" : "EZK: ERASO · ESK: BLOKEATU";
+            _birkarga.text = kontra ? "KONTRAERASOA!" : apurtuta ? "GOARDA HAUTSITA" : d.Blokeatzen ? "BLOKEATZEN"
+                : Sarrera.Kontrolak.MandoModuan ? "R2: ERASO · L2: BLOKEATU" : "EZK: ERASO · ESK: BLOKEATU";
             _birkarga.color = kontra ? Color.white : apurtuta ? Gorria : Anbarra;
         }
 

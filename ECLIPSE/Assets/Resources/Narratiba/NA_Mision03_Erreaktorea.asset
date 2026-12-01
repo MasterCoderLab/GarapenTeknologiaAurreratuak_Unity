@@ -123,7 +123,13 @@ MonoBehaviour:
     - egia
     - protokoloa
   _ezkutatu: []
-  _piezak: []
+  _piezak:
+  - Izena: Xani_Terminala
+    Aurrefab: {fileID: 3093342902544428308, guid: 69987a6bf6a2d7b21b937db487241133, type: 3}
+    Lekua: {x: 25.4, y: 0, z: 62.6}
+    Yaw: 90
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
   _testuak: []
   _dokumentuak:
   - Id: dok_protocol_zero
@@ -136,8 +142,24 @@ MonoBehaviour:
     Lekua: {x: 22.69, y: 0, z: 13}
     Yaw: 90
     Erradioa: 1.8
-  _npcak: []
-  _baldintzak: []
+  _npcak:
+  - Izena: XANI
+    Elkarrizketa: xani_m3
+    Ondorengoa: xani_2
+    OndorengoBandera: xani_proba
+    EzkutatuBandera: xani_etsai
+    Erradioa: 2.6
+    Esleitu: 0
+    Rola: 0
+    BilaketaErradioa: 6
+    Aurrefab: {fileID: 8061334144917554103, guid: 824e648156cf0c0a492d18b8452003a5, type: 3}
+    Lekua: {x: 27, y: 0, z: 60}
+    Yaw: 90
+    GaraipenHelburua: 
+  _baldintzak:
+  - Helburua: protokoloa
+    Bandera: xani_garaituta
+    Mezua: "TERMINALA BLOKEATUTA  \xB7  XANI-k ez dizu utziko: gainditu bere Java proba"
   _gertaerak:
   - Abiarazlea: hasiera
     Atzerapena: 3

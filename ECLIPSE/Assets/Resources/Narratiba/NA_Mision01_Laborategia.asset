@@ -141,9 +141,10 @@ MonoBehaviour:
     JatorrizkoId: ITSUA
     Kolorea: {r: 0.25, g: 0.85, b: 1, a: 1}
   _faseak:
-  - Deskribapena: 'Ikertu gertatutakoa: hitz egin 2AG3ko irakaslearekin eta lortu segurtasun-kodea zerbitzarien gelan'
+  - Deskribapena: 'Ikertu gertatutakoa: hitz egin 2AG3ko irakaslearekin, gainditu Java azterketa ikasgelan eta lortu segurtasun-kodea zerbitzarien gelan'
     Helburuak:
     - irakaslea
+    - azterketa
     - kodea
   - Deskribapena: Aktibatu segurtasun-terminala kontrol gelan
     Helburuak:
@@ -170,6 +171,12 @@ MonoBehaviour:
     Aurrefab: {fileID: 8392960212951442067, guid: 389ffbf9ceab37edda85914a46183648, type: 3}
     Lekua: {x: 53.63, y: 0, z: 96.9}
     Yaw: 90
+    Eskala: {x: 1, y: 1, z: 1}
+    Oztopoa: 1
+  - Izena: Java_Azterketa_Terminala
+    Aurrefab: {fileID: 4891012462087658829, guid: 0d32f45ec89041b7cb4f6b8653eff555, type: 3}
+    Lekua: {x: 66.6, y: 0, z: 10.6}
+    Yaw: 180
     Eskala: {x: 1, y: 1, z: 1}
     Oztopoa: 1
   _testuak: []
@@ -275,6 +282,18 @@ MonoBehaviour:
     Atzerapena: 16
     Ahotsa: Audioa/A11/Ahotsak/Ahotsa_M1_Agintaritza
     Mezua: 'AGINTARITZA: segurtasun-kodea zerbitzarien gelan dago'
+    Helburua: 
+    Bandera: 
+  - Abiarazlea: bandera:java_azterketa_eginda
+    Atzerapena: 0
+    Ahotsa: 
+    Mezua: 
+    Helburua: azterketa
+    Bandera: 
+  - Abiarazlea: helburua:azterketa
+    Atzerapena: 1.5
+    Ahotsa: 
+    Mezua: "AZTERKETA GAINDITUTA  \xB7  Norbaitek akats bera erabili zuen ECLIPSE-ren datu-basean (Energia sektorea, LANA)"
     Helburua: 
     Bandera: 
   _seinaleKartela: {fileID: 3340066709343007793, guid: 46b5b8e0675e67e43848f76ad25ee90a, type: 3}

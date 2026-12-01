@@ -4,6 +4,130 @@
 
 ## Ahora
 
+- **A14.6 (30/11/2026): fusil tras las esclusas y aumento de enemigos.** Hecho con QA aislado y **sin commit** (A13–A14.5 tampoco). Punto de recuperación `f1e512fe` / `eclipse-a12.12` sin tocar.
+  - **Fusil (regresión de A13, corregida):** desde las esclusas, M2 y M3 empiezan dentro de la cámara y `FusilaJarri` no encontraba sitio: no había fusil.
+    - Ahora aparece justo al salir por la puerta delantera de la esclusa de entrada (`FusilKokapena`, datos fijos de `MisioTrantsizioak`), si no está ya en el inventario ni en la escena.
+    - Se comprueban suelo (NavMesh), camino desde la puerta, línea de visión y volumen libre (paredes, objetos y colisiones de A14.3).
+    - **Comprobado:** M2 (8,89; 43,13) y M3 (8,89; 39,38); guardar/continuar y morir, antes y después de recogerlo: nunca duplicado; recogido con mando (M2) y teclado (M3); se conserva de M2 a M3 con su munición (30/60).
+  - **Enemigos (A14.6):** marcadores de A12 sin cambios + `Resources/Misioak/EG_*` (`MisioEtsaiGehigarriak`, generado por `MisioEtsaiakTresna`). Ninguna escena tocada.
+
+    | Misión | Antes | Ahora | Dónde |
+    |---|---|---|---|
+    | M1 | 2 | 4 | 2 infectados tras la barrera de salida (inicio narrativo intacto) |
+    | M2 | 5 | 16 | túnel de entrada, emboscada en J3, Fusibleak2, túnel J4–J5, J5, Bobinak y emboscada final antes de la salida |
+    | M3 | 6 | 16 | túnel, Deskontaminazioa, emboscada en J3, Kontrola2, J5 (puerta sur del reactor), Mantentzea y los dos pasillos del jefe (J4, J6) |
+
+    - Sin contar los profesores transformados ni el jefe y sus esbirros.
+    - Familias mezcladas: infectados (recientes y avanzados), rápidos, Creep (normal, rápido, brutal) y soldados corrompidos.
+    - Intensidad 1 → 4 hacia el reactor (en M2, hacia la salida al reactor).
+    - **Recursos:** cada muerte ya deja EMP, a veces balas y botiquín. Además: M2 botiquín en Fusibleak2 y caja (balas, EMP, botiquín) tras la barrera; M3 botiquín + EMP en Kontrola2 y caja en la puerta norte del reactor.
+    - **Respetado:** ningún enemigo cerca de LANA, Arana, Etxeberria, las terminales de examen, XANI, el protocolo ni la arena del jefe (distancias en el test).
+  - **Ajustes tras jugar (bot de mando):** el disparo del fusil alerta a 32 m a través de las paredes y encadenaba grupos.
+    - J3 y J5 de M3 pasan a infectados; el de J5 queda fuera de ese radio.
+    - Se quitan los dos grupos pegados al reactor (norte y este): con ellos se juntaban 7 enemigos en el reactor.
+  - **Comprobado:**
+    - Todos los nuevos aparecen sobre la NavMesh, en volumen libre y con camino completo (los de detrás de las barreras solo al abrirlas).
+    - EditMode 248/250 (2 inconclusos, solo batch; 7 tests nuevos en `A146Tests`).
+    - Bot con mando, sin asistencia ni esquivas:
+      - M2: los 11 nuevos derrotados con 3 muertes; EMP siempre llena.
+      - M3, ruta principal: 5 muertes (el M3 original ya costaba 3, todas en el reactor); aliados combatiendo (100+ impactos).
+      - Mantentzea (opcional, Creep brutal): 3 muertes.
+      - M1: la pareja final, 0 muertes.
+    - Cadena completa M1 → M2 → M3 → jefe → salida → cinemática → victoria → menú.
+    - XANI: su conversación se abre con 0 enemigos en combate a 40 m.
+    - Consola sin errores.
+  - **Limitaciones conocidas:**
+    - En M2 la NavMesh sigue cortada en la barrera Kontrola→J6 aunque se abra (A13): los aliados no te siguen hasta la salida y la emboscada final se lucha sin ellos. Arreglarlo exige rehornear la NavMesh (no hecho).
+    - El bot no esquiva: sus muertes exageran la dificultad.
+  - **Pendiente (Ion):** jugar M2 y M3 y decir si sobran o faltan enemigos (una sola tabla: `MisioEtsaiakTresna.Gehigarriak`); revisión visual (el kit no se captura).
+  - **Guía de revisión:** `docs/qa/A146_berrikuspena.md`.
+- **A14.5 (30/11/2026): Java, bases de datos y XML enlazados en la narrativa.** Hecho con QA aislado y **sin commit** (A13 y A14 tampoco). Punto de recuperación `f1e512fe` / `eclipse-a12.12` sin tocar.
+  - **M1, examen final de Java** (terminal en el aula; solo tras Iruzkieta satisfecho o derrotado; objetivo `azterketa`):
+    - eliges fragmentos: `ArrayList` (`removeIf`), validación (`&&`) e inyección SQL con JDBC (`Statement` concatenado → `PreparedStatement` con `setString(1…)`/`(2…)`); un fallo explica y repite;
+    - al final, el registro de accesos muestra que alguien ya usó `' OR '1'='1' --` contra ECLIPSE-DB → M2.
+  - **M2, LANA** (profesora ficticia de Datu-baseak; Rocketbox `Medical_Female_03` MIT con texturas propias; objetivo `lana`):
+    - explica la inyección, la cuenta `eclipse_app` con todos los permisos, los registros alterados y la integridad perdida, con un impacto realista;
+    - 4 preguntas (PK, INNER JOIN/FK, mínimo privilegio, ROLLBACK); aciertos → alegría; fallos → enfado creciente y gracioso;
+    - 0–2 fallos → aliada; 3 → infectada (sistema de A12, 300 de vida). Derrotarla también completa la misión; guardar/continuar correcto en los tres estados.
+  - **M2, incidencia de BD** (terminal junto a LANA, solo con ella aliada o derrotada; objetivo `datubasea`):
+    - esquema ficticio de 5 tablas; 3 pasos: localizar los registros alterados, `INNER JOIN` y recuperación desde la copia verificada en una transacción; resultados simulados;
+    - se recupera una parte; los datos de Protocol Zero están en `/erreaktorea/protokoloa_zero.xml` (XANI) → M3.
+  - **M3:** solo dos frases de XANI enlazan con la BD y el XML. Lo demás, sin tocar.
+  - **Interfaz y voces:** el panel de código colorea SQL y tablas de resultados; líneas ≤ 76 caracteres; 71 voces Piper nuevas y 2 de XANI regeneradas.
+  - **Herramientas:** `LanaTresna` (nueva), `NarratibaEdukia` y `NarratibaMisioTresna`; idempotentes.
+  - **Corregido durante el QA:**
+    - LANA estaba en una isla de NavMesh (entre una estantería y la pared) y, infectada, no podía moverse → movida a la NavMesh principal;
+    - la terminal de BD se activaba al transformarse LANA → ahora exige aliada o derrotada, como el examen de Java;
+    - las etiquetas de la espalda de LANA y XANI salían boca abajo (UV girada) → texturas regeneradas.
+  - **Comprobado:**
+    - EditMode 241/243 (2 inconclusos, solo batch; 9 tests nuevos);
+    - Play solo con mando virtual: M1 en las dos ramas; M2 con 0, 1, 2 y 3 fallos (los 8 errores), combate real con katana y paradas (5,5 s), terminal bloqueada durante la transformación, examen de BD con fallos, guardar/continuar y recorrido a pie desde la esclusa; esclusa M2→M3;
+    - capturas solo de interfaz y de la sala de pruebas propia;
+    - consola sin errores.
+  - **Incidencia:** Unity se cerró una vez por una consulta mía de QA, no del juego. La copia de escena que dejó (M2 sin cambios) está guardada, sin restaurar, en `~/ECLIPSE_babeskopia/a14_20261130/informes/Backupscenes_crash_20261130/`.
+  - **Encontrado fuera de esta fase (A13):** M2 empieza dentro de la esclusa y el fusil no aparecía (`FusilaJarri` no encontraba sitio). **Corregido en A14.6.**
+  - **Pendiente (Ion):** revisión visual de LANA y las terminales en las misiones; sensación del combate con LANA.
+  - **Guía de revisión:** `docs/qa/A145_berrikuspena.md`.
+- **A14 (30/11/2026): ejercicios de Java, XANI, colisiones y linterna.** Últimos detalles. Hecho con QA aislado y **sin commit** (A13 tampoco está commiteado). Punto de recuperación `f1e512fe` / `eclipse-a12.12` sin tocar.
+  - **A14.1, Iruzkieta (M1):**
+    - al contestar BAI, dos ejercicios: `handiena` (máximo de un array) y `badago` (`ArrayList` + `equalsIgnoreCase`). Tres comentarios cada uno, uno correcto, y una reacción distinta por respuesta;
+    - un fallo → locura → transformación (A11);
+    - panel de código con colores y números de línea; teclado, ratón y DualSense; 11 voces Piper nuevas.
+    - Sin escopeta («no amplíes el alcance»).
+  - **A14.2, XANI (M3, junto a `Kontrola1`, antes del jefe):**
+    - profesor ficticio de Datu Atzipena (Rocketbox MIT con texturas propias), con cuchillo;
+    - conversación al acercarse; terminal con dos preguntas de DOM (`getElementsByTagName`, «HypJo · 2AG3»); los fallos tienen réplica y vuelven al principio;
+    - tras acertar: locura → hacha → minijefe (familia `Xani`, 650 de vida, 20 de daño, aviso rojo + gruñido + silbido, barra de jefe);
+    - el protocolo queda bloqueado hasta derrotarlo; guardar/continuar correcto en los dos estados.
+    - **Equilibrio:** XANI va encorvado y los tajos de katana le dan siempre en la cabeza (×2, como a los infectados de A12, sin cambiar), así que su katana va a ×0,6. Bot: con paradas perfectas, 9,5 s; sin defenderse, HypJo muere en 5,5 s.
+    - **Corrección general:** los ataques encadenados de los enemigos (Eraso → Eraso) no tenían animación, sonido ni aviso. Ahora se reinician (`EtsaiErabakia.ErasoBerria`); comprobado en Azkarra, SoldaduUstela y XANI.
+  - **A14.3, colisiones (M1–M3):**
+    - auditoría numérica en Play: geometría visible frente a colisiones, alcanzable desde el inicio, cuerpo y cámara;
+    - **encontrado:** paneles de los anillos de pasillo 11–14 cm y cámara en `Wall3`; bocas de pasillo (`WallIntersection`) 23–25 cm; columnas finas 18 cm; dos tuberías de A11;
+    - **corrección** sin tocar las escenas: `TalkaTresna` (`ECLIPSE/Talkak`, idempotente) → `Resources/Talkak/TK_*` + `TalkaOsagarriKargatzailea`. Proyección de rayos + rectángulos (huecos libres); cápsulas en las columnas, en la capa Ignore Raycast (A10: sin saltos de cámara); cápsula en las dos tuberías de A11;
+    - **A/B:** los grupos con defectos desaparecen; la superficie transitable baja un 0,8–1,1 %; no cambian las zonas de agacharse ni los puntos clave.
+  - **A14.4, linterna:**
+    - modos AUTOMATIKOA (por defecto) / ESKUZKOA / ITZALITA en AUKERAK; F y cruceta ↓ igual que antes;
+    - automático con histéresis: encender < 0,085 (0,5 s), apagar > 0,20 (2 s), calibrado en 3 688 puntos de M1–M3 (`InguruArgitasuna`);
+    - cookie propia, 58°/14°, 18 m, encendido y apagado suaves, atenuación junto a paredes;
+    - luz de espalda solo para HypJo (capa de renderizado 2); el entorno no cambia.
+  - **Comprobado:**
+    - EditMode 232/234 (2 inconclusos, solo batch; 21 tests nuevos);
+    - Play: las ramas de Iruzkieta y de XANI, combate (bot), A/B de colisiones en las tres misiones, modos de la linterna con teclado y mando virtual;
+    - regresión: esclusa M1→M2 a pie, jefe final (QA) → salida → cinemática → victoria con ○;
+    - consola sin errores; partida real y escenas sin cambios (hashes en el informe).
+  - **Pendiente (Ion):**
+    - revisión visual en las misiones: pasillos, haz de la linterna y XANI (el kit no se captura);
+    - sensación de dificultad de XANI;
+    - DualSense físico y Windows (A13).
+  - **Guía de revisión:** `docs/qa/A14_berrikuspena.md`. Detalle: `~/ECLIPSE_babeskopia/a14_20261130/A14_AURRERAPENA.md`.
+- **A13 (29/11/2026): mando PS5 DualSense y esclusas entre misiones.** Las dos últimas mejoras funcionales. Hecho con QA aislado y **sin commit**; punto de recuperación `f1e512fe` / tag `eclipse-a12.12`, sin tocar.
+  - **A13.1, DualSense:**
+    - **Tabla única de controles** (`Scriptak/Sarrera/KontrolTaula.cs`, lógica pura en `KontrolLogika`) y fachada `Kontrolak` sobre el Input System. Cubre todas las acciones: moverse, cámara, correr, linterna, apuntar, disparar, recargar, armas, ataques y combos de katana, bloqueo, parada y contraataque, puertas, terminales y NPC, respuestas de diálogo, mapa, inventario y archivo, cámara 1.ª/3.ª, menús, pausa, guardar y continuar, cinemáticas y victoria.
+    - **Disposición PS5:** △ usar, ✕ saltar o aceptar, ○ agacharse o volver, □ recargar; L2 apuntar o bloquear, R2 disparar o atacar; L1 correr, R1 siguiente arma; cruceta ← ↑ → para EMP, fusil y katana, y ↓ para la linterna; R3 cámara; Create mapa; panel táctil inventario; Options pausa. Sin conflictos (test).
+    - **Linux:** Fedora no da acceso a `/dev/hidraw*`, así que Unity ve el DualSense como joystick SDL. El puente `DualSenseLinuxZubia` lo convierte en un mando (cruceta leída en bruto; los gatillos esperan al reposo). Con la regla udev opcional (`docs/qa/A13_berrikuspena.md` §2) se usa el HID nativo: vibración por USB y panel táctil. Windows: HID nativo de Unity (pendiente de probar).
+    - **AUKERAK** con pestañas OROKORRAK / KONTROLAK: sensibilidad horizontal y vertical del mando, zona muerta por stick, vibración con prueba, y dos secciones «PC — TEKLATUA ETA SAGUA» y «PS5 — DUALSENSE MANDOA» con los controles reales e iconos propios.
+    - **Avisos del HUD** según el último dispositivo usado (puertas, NPC, diálogos, paneles, recarga, cinemáticas). El teclado y el ratón funcionan igual que antes.
+    - **Corrección:** al saltar el texto de un diálogo con ✕/E, las respuestas no aparecían hasta pulsar ↑↓ (`NarratibaKudeatzailea.IdazketaOsatu`; fallo anterior a A13).
+  - **A13.2, esclusas** M1 → M2 (E-12) y M2 → M3 (E-23):
+    - **Esclusa industrial propia** (`EsklusaTresna`, idempotente; prefab `Resources/Misioak/PF_Esklusa`): dos puertas de dos hojas con cerrojos y barra, indicadores rojo/verde/ámbar, faros, pantallas, rótulos en euskera con el sector siguiente, niebla, luces y sonidos sintetizados.
+    - **Sin tocar las escenas:** `MisioTrantsizioa` coloca las esclusas al cargar la misión, retira la salida antigua y conserva la arquitectura de escenas separadas.
+    - **Flujo:** bloqueada hasta completar los objetivos (△ → denegación y objetivo pendiente en el HUD). △ abre, HypJo entra y la puerta trasera se cierra. Mientras la esclusa cicla (ventilación y presión), la misión siguiente se carga oculta (asíncrona, ≥ 3,2 s). Tras un parpadeo de 0,22 s y un fundido de 0,6 s, HypJo está en la esclusa gemela, en la misma posición relativa y con la misma orientación, y se abre la puerta delantera.
+    - **Estado** según las reglas actuales: el EMP empieza cada misión con 8/24 (A9); el fusil, el inventario y la narrativa pasan por la sesión. JARRAITU, reiniciar y reaparecer empiezan en la esclusa de llegada. La salida final de M3 no cambia.
+    - **Corrección (estabilidad de las transiciones):** `MisioEdukiKargatzailea` registraba el NavMesh de cada misión y no lo quitaba nunca (viene de A4). Al cambiar de misión, el de la anterior quedaba activo sobre la nueva: en M3, el de M2 atravesaba una pared de la sala de inicio. Ahora cada misión quita el suyo al descargarse (`BorrokaDemoa.NavMeshKendu`). M3 tras la esclusa: 2219 vértices, igual que cargada sola; antes se sumaban los 2610 de M2.
+  - **Comprobado** (Pipeline, mando virtual, QA aislado):
+    - mandos simulados: HID USB 19/19, HID Bluetooth 19/19, SDL 18/18, genérico 8/8;
+    - menús y AUKERAK → KONTROLAK con la cruceta;
+    - herramientas idempotentes (iconos: 25 → 0; esclusa: 29 → 0);
+    - **partida con solo el mando:** menú → PARTIDA BERRIA (✕) → intro (○) → M1 (diálogo, terminales, 1 muerte y reaparición) → esclusa M1→M2 a pie (carga 3,19 s, activación 1,30 s) → JARRAITU en M2 (dos veces, tras el apagado) → pasarela agachado (○) → M2 → esclusa M2→M3 a pie (3,20 s / 1,01 s) → pausa → MISIOA BERRABIARAZI → BAI → M3 (97 s) → guardias → salida a la nave → victoria → HASIERARA (✕). Saltar la cinemática final con ○: victoria a los 0,2 s;
+    - **ayudas de QA en esa partida**, declaradas: al jefe lo derrota la herramienta QA (en 843 s el robot solo le quitó 6 de 2200; no esquiva ni para). Tras 7 muertes reales, el robot rellena la vida de HypJo. Para entrar delante de la esclusa bloqueada, QA coloca a HypJo, porque en juego la barrera J6 lo impide antes. Todas las acciones del jugador, con el mando virtual;
+    - esclusa bloqueada (M1, colocando a HypJo delante con QA): denegación y mensaje correctos;
+    - memoria del proceso (RSS) en las transiciones: M1→M2 5388 → 6749 (pico, las dos escenas a la vez) → 5455 MB; M2→M3 5464 → 6786 → 5551 MB. Tras activar la escena queda a +67/+87 MB de antes (`informes/rss_m1m2.csv`, `rss_m2m3.csv`);
+    - EditMode 211/213 (2 inconclusos, solo batch; 15 tests nuevos de A13);
+    - consola sin errores del juego; partida real `6200c874…`, escenas oficiales, datos de luz, `ProjectSettings` y `Packages` sin cambios (hashes).
+  - **Observaciones sin cambiar** (horneado no autorizado): huecos de NavMesh de 0,75 m en las barreras J6 de M1 y M2, horneados con la barrera cerrada (HypJo pasa; los enemigos con NavMesh no). Detalle en `docs/qa/A13_berrikuspena.md` §6.
+  - **Pendiente:** DualSense físico por USB y Bluetooth (Ion), revisión visual de las esclusas en las misiones (kit no capturado) y prueba en Windows.
+  - Detalle en `~/ECLIPSE_babeskopia/a13_20261129/A13_AURRERAPENA.md`; ruta de revisión: `docs/qa/A13_berrikuspena.md`.
 - **A12.12 (29/11/2026): infectados avanzados e iluminación de personajes.** Hecho con QA aislado y **sin commit**. El Mutant de Mixamo sigue pendiente: Mixamo continúa sin sesión.
   - **Infectados avanzados** (variante `Aurreratua` del mismo personal: `Medical_Male_02` y `Medical_Male_04` de la familia Infektatua; `Medical_Female_03` de Azkarra). Los recientes no cambian.
     - Malla deformada y asimétrica, con bultos de hasta ~5 cm: tumor en el trapecio, brazo hinchado, cresta en la columna; los brazos opuestos, más delgados.

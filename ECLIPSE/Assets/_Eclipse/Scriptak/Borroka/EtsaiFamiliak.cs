@@ -11,6 +11,11 @@ namespace Eclipse.Borroka
         Azkarra,
         /// <summary>Soldadu ustela (A12.4): astuna, armadura, zaila etetea.</summary>
         SoldaduUstela,
+        /// <summary>
+        /// A14.2: XANI (irakasle fikziozkoa, eraldatua; buruzagi txikia): aizkora, kolpe astun eta abisatuak (paratu daitezke).
+        /// Enum-aren amaieran: aurrefabrikatuetan serializatutako balioak ez aldatzeko.
+        /// </summary>
+        Xani,
     }
 
     /// <summary>A12.3: familia baten balioak (logika hutsa; EditMode-n probatua). Denborak segundotan, abiadurak m/s-tan.</summary>
@@ -134,6 +139,11 @@ namespace Eclipse.Borroka
             EtsaiFamilia.Infektatua => new EtsaiProfila(110f, 18f, 1.9f, 1.1f, 14f, 1.6f, 1.35f, 0.6f, 0.6f, 1.2f, false, 1.2f, 1f),
             EtsaiFamilia.Azkarra => new EtsaiProfila(60f, 12f, 5.2f, 2.6f, 20f, 1.5f, 0.78f, 0.3f, 0.45f, 1.0f, false, 1.3f, 1f),
             EtsaiFamilia.SoldaduUstela => new EtsaiProfila(240f, 30f, 2.6f, 1.6f, 18f, 1.8f, 1.5f, 0.55f, 0.35f, 3.0f, true, 0.7f, 1.5f),
+            // A14.2: XANI: Sword_Attack 0,72 abiaduran → aizkora-beherakoa n 0,30-ean = 0,64 s (aizkora goian ikusten da: paratzeko denbora);
+            // 650 bizitza (irakaslea 360, nagusia 2200), 20 kalte (5 kolpe jasan daitezke), irismena 2,0 m.
+            // A14.2: XANI-ren jarrera makurrean burua da kolpe-puntutik hurbilen (×2 katanarekin, infektatuetan bezala); katana ×0,6-rekin
+            // parada + kontraerasoaren katea ez da bi ziklotan amaitzen (QA bota: ~3 ziklo perfektu). Tiroak bere horretan (EMP 25, fusila 13).
+            EtsaiFamilia.Xani => new EtsaiProfila(650f, 20f, 2.3f, 1.4f, 18f, 2.0f, 1.35f, 0.64f, 0.6f, 2.5f, false, 0.6f, 1f),
             _ => new EtsaiProfila(100f, 20f, 4.2f, 2.2f, 18f, 1.6f, 1.1f, 0.45f, 0.5f, 0f, false, 1f, 1f),
         };
 
@@ -143,6 +153,7 @@ namespace Eclipse.Borroka
             // A12.11: instalazioko langileen bertsio hondatuak (biolaborategia, mantentzea).
             EtsaiFamilia.Infektatua => new[] { "Medical_Male_04_Infektatua", "Medical_Male_02_Infektatua", "Construction_Male_01_Infektatua" },
             EtsaiFamilia.Azkarra => new[] { "Medical_Female_03_Infektatua" },
+            EtsaiFamilia.Xani => new[] { "Xani_Infektatua" },
             _ => new string[0],
         };
 
@@ -218,6 +229,7 @@ namespace Eclipse.Borroka
             EtsaiFamilia.Infektatua => "Borroka/AC_Etsaia_Infektatua",
             EtsaiFamilia.Azkarra => "Borroka/AC_Etsaia_Azkarra",
             EtsaiFamilia.SoldaduUstela => "Borroka/AC_Etsaia_SoldaduUstela",
+            EtsaiFamilia.Xani => "Borroka/AC_Etsaia_Xani",
             _ => null,
         };
 
@@ -227,6 +239,7 @@ namespace Eclipse.Borroka
             EtsaiFamilia.Infektatua => "Audioa/A12/Infektatua/",
             EtsaiFamilia.Azkarra => "Audioa/A12/Azkarra/",
             EtsaiFamilia.SoldaduUstela => "Audioa/A12/Ustela/",
+            EtsaiFamilia.Xani => "Audioa/A12/Infektatua/",
             _ => null,
         };
     }

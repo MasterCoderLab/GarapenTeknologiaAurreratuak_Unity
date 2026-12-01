@@ -1,0 +1,390 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10bd30e8468dfb28c2b442da981a6d, type: 3}
+  m_Name: EL_java_azterketa
+  m_EditorClassIdentifier: Eclipse.Runtime::Eclipse.Narratiba.ElkarrizketaDatuak
+  Id: java_azterketa
+  Hizlaria: "2AG3 \xB7 AZTERKETA"
+  Rola: "Java azterketa finala  \xB7  Ikasgelako terminala"
+  Hasiera: hasiera
+  Nodoak:
+  - Id: hasiera
+    Hizlaria: 
+    Testua: "AZTERKETA FINALA \xB7 JAVA. Hiru ariketa: kode-zatiak zuzendu. Erantzun okerrek ez dute puntu-kenketarik: azalpena eta berriz saiatu."
+    Kodea: 
+    Alerta: 0
+    Jarraitu: a1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a1
+    Hizlaria: 
+    Testua: 1. ariketa. Metodoak salbuespen bat jaurtitzen du (ikus 5. lerroa). Zein zatik ordezkatzen du for begizta osoa?
+    Kodea: "// Izenik gabeko ikasleak zerrendatik kendu.\npublic void garbitu(ArrayList<String> ikasleak) {\n    for (String izena : ikasleak) {\n        if (izena.isBlank()) {\n            ikasleak.remove(izena);   // ConcurrentModificationException\n        }\n    }\n}"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: '`ikasleak.removeIf(izena -> izena.isBlank());'
+      Hurrengoa: a1_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`try { /* for berbera */ } catch (Exception e) { }'
+      Hurrengoa: a1_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`ikasleak.clear();'
+      Hurrengoa: a1_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a1_zuzen
+    Hizlaria: 
+    Testua: Zuzena. removeIf-ek zerrenda modu seguruan aldatzen du (Iterator.remove() ere balio du). foreach batean zerrenda bera aldatzeak salbuespena eragiten du.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: a2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a1_oker_a
+    Hizlaria: 
+    Testua: Salbuespena isilarazi? Begizta lehen ezabaketan gelditzen da, eta akatsa ezkutatuta geratzen da. Gainera, catch hutsik bat... ez, mesedez. Berriz.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a1_oker_b
+    Hizlaria: 
+    Testua: clear()-ek ikasle GUZTIAK kentzen ditu, ez izenik gabekoak bakarrik. Ikasgela hutsik geratu da. Berriz.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a2
+    Hizlaria: 
+    Testua: 2. ariketa. notaZuzena(-5) eta notaZuzena(42) true dira. Zein da itzuli behar den baldintza?
+    Kodea: "// Nota baliozkoa da 0 eta 10 artean badago (biak barne).\npublic boolean notaZuzena(double nota) {\n    return nota >= 0 || nota <= 10;\n}\n\nnotaZuzena(-5);   // true (okerra!)\nnotaZuzena(42);   // true (okerra!)"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: '`return nota >= 0 && nota <= 10;'
+      Hurrengoa: a2_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`return nota > 0 && nota < 10;'
+      Hurrengoa: a2_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`return nota == 10;'
+      Hurrengoa: a2_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a2_zuzen
+    Hizlaria: 
+    Testua: 'Zuzena. || erabiliz, edozein zenbakik betetzen du bi baldintzetako bat. && behar da: biak batera.'
+    Kodea: 
+    Alerta: 0
+    Jarraitu: a3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a2_oker_a
+    Hizlaria: 
+    Testua: "Gertu, baina 0 eta 10 kanpoan geratzen dira. Iruzkinak \xABbiak barne\xBB dio: >= eta <= behar dira. Berriz."
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a2_oker_b
+    Hizlaria: 
+    Testua: Denok hamarreko bat? Irakasle guztien ametsa... baina 7,5 ere nota baliozkoa da. Berriz.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a3
+    Hizlaria: 
+    Testua: '3. ariketa: saioa hasteko metodoa (JDBC). Norbaitek erabiltzaile gisa  '' OR ''1''=''1'' --  idatzi zuen eta pasahitzik gabe sartu zen. Begiratu zer kontsulta sortzen den.'
+    Kodea: "public boolean sartu(Connection kon, String erabiltzailea, String pasahitza)\n        throws SQLException {\n    String h = hash(pasahitza);\n    String sql = \"SELECT id FROM erabiltzaileak WHERE izena = '\"\n            + erabiltzailea + \"' AND pasahitza_hash = '\" + h + \"'\";\n    Statement st = kon.createStatement();\n    ResultSet rs = st.executeQuery(sql);\n    return rs.next();\n}\n---\n-- erabiltzailea:  ' OR '1'='1' --\nSELECT id FROM erabiltzaileak\n WHERE izena = '' OR '1'='1' -- ' AND pasahitza_hash = '...'"
+    Alerta: 0
+    Jarraitu: a3_galdera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a3_galdera
+    Hizlaria: 
+    Testua: Hiru konponbide proposatu dira. Zein da zuzena?
+    Kodea: "// A\nString sql = \"SELECT id FROM erabiltzaileak WHERE izena = '\"\n    + erabiltzailea.replace(\"'\", \"\")\n    + \"' AND pasahitza_hash = '\" + h + \"'\";\nStatement st = kon.createStatement();\n---\n// B\nPreparedStatement ps = kon.prepareStatement(\n    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\n---\n// C\nString sql = (\"SELECT id FROM erabiltzaileak WHERE izena = '\"\n    + erabiltzailea + \"' AND pasahitza_hash = '\" + h + \"'\").toUpperCase();"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: "`A \xB7 erabiltzailea.replace(\"'\", \"\")"
+      Hurrengoa: a3_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`B \xB7 kon.prepareStatement(\"... izena = ? AND pasahitza_hash = ?\")"
+      Hurrengoa: a3_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: "`C \xB7 (...).toUpperCase()"
+      Hurrengoa: a3_oker_c
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a3_zuzen
+    Hizlaria: 
+    Testua: Zuzena. PreparedStatement-ek SQL agindua aurretik prestatzen du, eta ? bakoitza balio gisa bidaltzen da, inoiz ez SQL kode gisa.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: a4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a3_oker_a
+    Hizlaria: 
+    Testua: 'Komatxoak kenduta, O''Connor izeneko ikaslea ezin da sartu, eta etxeko iragazkiek beti dute zuloren bat. Ez asmatu iragazkirik: parametroak erabili. Berriz.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a3_galdera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a3_oker_c
+    Hizlaria: 
+    Testua: 'Letra larriz idatzitako injekzioa injekzioa da oraindik: '' OR ''1''=''1'' --  bera da. Berriz.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a3_galdera
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a4
+    Hizlaria: 
+    Testua: 'Azken zatia: nola lotzen dira datuak ? parametroekin?'
+    Kodea: "PreparedStatement ps = kon.prepareStatement(\n    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\n// ______\nResultSet rs = ps.executeQuery();\nreturn rs.next();"
+    Alerta: 0
+    Jarraitu: 
+    Erantzunak:
+    - Testua: '`ps.setString(1, erabiltzailea); ps.setString(2, h);'
+      Hurrengoa: a4_zuzen
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`ps.setString(0, erabiltzailea); ps.setString(1, h);'
+      Hurrengoa: a4_oker_a
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    - Testua: '`ps.executeQuery(erabiltzailea + h);'
+      Hurrengoa: a4_oker_b
+      Baldintza: 
+      BaldintzaEz: 
+      Ekintza:
+        Banderak: []
+        Helburua: 
+        Dokumentua: 
+        Gertaera: 
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a4_oker_a
+    Hizlaria: 
+    Testua: JDBC-n parametroak 1etik hasten dira, ez 0tik. SQLException bat, eta saioa itxita. Berriz.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a4_oker_b
+    Hizlaria: 
+    Testua: Berriz kateatzen? PreparedStatement batean executeQuery(String) deitzeak SQLException jaurtitzen du... eta irakasleari bihotzekoa. Berriz.
+    Kodea: 
+    Alerta: 1
+    Jarraitu: a4
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: a4_zuzen
+    Hizlaria: 
+    Testua: AZTERKETA GAINDITUTA. Statement-ekin, erabiltzaileak idatzitakoa SQL kodearen parte bihurtzen da. PreparedStatement-ekin, datuak datuak dira.
+    Kodea: "// OKERRA: Statement. Erabiltzailearen testua SQL kodearen parte da.\nStatement st = kon.createStatement();\nst.executeQuery(\"SELECT id FROM erabiltzaileak WHERE izena = '\"\n    + erabiltzailea + \"'\");\n---\n// ZUZENA: PreparedStatement. SQL finkoa; datuak parametro gisa.\nPreparedStatement ps = kon.prepareStatement(\n    \"SELECT id FROM erabiltzaileak WHERE izena = ? AND pasahitza_hash = ?\");\nps.setString(1, erabiltzailea);\nps.setString(2, h);\nResultSet rs = ps.executeQuery();"
+    Alerta: 0
+    Jarraitu: aurkikuntza_1
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: aurkikuntza_1
+    Hizlaria: 
+    Testua: 'ABISUA: kode bera ECLIPSE-ren datu-base zerbitzarian dago, produkzioan. Sarbide-erregistroak egiaztatzen... Bat-etortzeak aurkitu dira.'
+    Kodea: 'ordua    | erabiltzailea | ekintza                            | emaitza
+
+      ---------+---------------+------------------------------------+--------
+
+      03:12:41 | '' OR ''1''=''1''  | saioa hasi (eclipse_app kontua)    | ONARTUA
+
+      03:13:02 | eclipse_app   | UPDATE esperimentuak SET emaitza   | 3 err.
+
+      03:13:05 | eclipse_app   | DELETE FROM sarbide_erregistroak   | UKATUA
+
+      (3 errenkada)'
+    Alerta: 1
+    Jarraitu: aurkikuntza_2
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: aurkikuntza_2
+    Hizlaria: HypJo
+    Testua: Ez da ariketa bat... Norbaitek akats hau erabili zuen! 03:12an sartu zen, eta minutu batean esperimentuen erregistroak aldatu zituen.
+    Kodea: 
+    Alerta: 0
+    Jarraitu: aurkikuntza_3
+    Erantzunak: []
+    Ekintza:
+      Banderak: []
+      Helburua: 
+      Dokumentua: 
+      Gertaera: 
+  - Id: aurkikuntza_3
+    Hizlaria: 
+    Testua: 'Datu-basearen arduraduna: LANA irakaslea (Datu-baseak, 2AG3). Azken kokapena: ENERGIA SEKTOREA, kontrol gela.'
+    Kodea: 
+    Alerta: 1
+    Jarraitu: 
+    Erantzunak: []
+    Ekintza:
+      Banderak:
+      - java_azterketa_eginda
+      Helburua: 
+      Dokumentua: dok_sql_erregistroa
+      Gertaera: 
