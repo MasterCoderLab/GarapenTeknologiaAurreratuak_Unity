@@ -118,8 +118,9 @@ namespace Eclipse.EditorTresnak
                 yield return Itxaron(0.5f);
                 Oharra("Bilketa: fusila lortuta, eskuan eta 2. ranuran", _arma.FusilaDu && _arma.Aktiboa == ArmaMota.Fusila && inb.Bizkorrak[1].Elementua?.Id == ElementuDatuak.FusilaId
                     && inb.Hautatua == 1 && bilketa == null, $"{_arma.Aktiboa}, 2: {inb.Bizkorrak[1].Elementua?.Id}, bilketa {(bilketa == null ? "kenduta" : "oraindik")}");
-                Oharra("Fusila: 30 / 60 eta HUD-a (etiketa eta zerrenda)", _arma.FusilLogika.Kargadorean == 30 && _arma.FusilLogika.Erreserba == 60 && _hud.ArmaTestua.Contains("F U S I L A")
-                    && _hud.ArmaZerrendaTestua.Contains("[2] FUSILA") && _hud.MunizioTestua == "30 / 60", $"{_hud.MunizioTestua} · {_hud.ArmaTestua}");
+                string hasierakoMunizioa = $"{GameSession.FusilKargadoreHasiera} / {GameSession.FusilErreserbaHasiera}";
+                Oharra($"Fusila: {hasierakoMunizioa} eta HUD-a (etiketa eta zerrenda)", _arma.FusilLogika.Kargadorean == GameSession.FusilKargadoreHasiera && _arma.FusilLogika.Erreserba == GameSession.FusilErreserbaHasiera && _hud.ArmaTestua.Contains("F U S I L A")
+                    && _hud.ArmaZerrendaTestua.Contains("[2] FUSILA") && _hud.MunizioTestua == hasierakoMunizioa, $"{_hud.MunizioTestua} · {_hud.ArmaTestua}");
                 string[] okerrak = _arma.Fusila.GetComponentsInChildren<MeshRenderer>().SelectMany(r => r.sharedMaterials.Select(m => m == null ? $"{r.name}: null" : !m.shader.isSupported ? m.shader.name : null)).Where(s => s != null).ToArray();
                 Oharra("Fusilaren materialak (null-ik eta magentarik ez)", okerrak.Length == 0, string.Join(", ", okerrak));
                 Oharra("Pistola ezkutatuta fusila eskuan dagoela", !_arma.Pistola.gameObject.activeSelf);

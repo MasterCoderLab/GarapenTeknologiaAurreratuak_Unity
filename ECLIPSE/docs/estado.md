@@ -4,6 +4,11 @@
 
 ## Ahora
 
+- **A14.7 (02/12/2026) · Munición del fusil y adaptación del mapa.** Base probada por Ion: `eclipse-a14.6` (`61ed8070`). A14.7 implementada y probada en el Editor; pendiente de revisión personal y commit de Ion.
+  - Fusil 30/90 al adquirirlo, máximo de reserva 180. Una caja fija de 30 balas por misión en M2 y M3. Comprobada por contacto una sola entrega de 30 por caja. Guardar y continuar, morir y reaparecer, y cruzar E-23 conservaron 17/11. El botín de enemigos conserva su configuración y su ruta de recogida.
+  - Mapa y columna lateral dentro del fotograma en M2 y M3 a 1920 × 779, 1920 × 1080 y 1280 × 720. A 16:9 se verificaron las coordenadas del diseño original. El ajuste solo afecta al mapa.
+  - EditMode: 248 superadas, 0 fallos y 2 inconclusas exclusivas de batch. Cierre `ECL_QA_OK`; partida real y preferencias del juego verificadas. Detalle de las mediciones, respaldo e incidencia de fuentes TMP en [el informe A14.7](qa/A147_berrikuspena.md).
+
 - **A14.6 (30/11/2026): fusil tras las esclusas y aumento de enemigos.** Hecho con QA aislado y **sin commit** (A13–A14.5 tampoco). Punto de recuperación `f1e512fe` / `eclipse-a12.12` sin tocar.
   - **Fusil (regresión de A13, corregida):** desde las esclusas, M2 y M3 empiezan dentro de la cámara y `FusilaJarri` no encontraba sitio: no había fusil.
     - Ahora aparece justo al salir por la puerta delantera de la esclusa de entrada (`FusilKokapena`, datos fijos de `MisioTrantsizioak`), si no está ya en el inventario ni en la escena.

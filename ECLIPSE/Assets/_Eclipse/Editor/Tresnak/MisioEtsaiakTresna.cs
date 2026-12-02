@@ -74,7 +74,7 @@ namespace Eclipse.EditorTresnak
             }, new[]
             {
                 (MisioEtsaiGehigarriak.BaliabideMota.Kita, 31.5f, 2.5f, 0),
-                (MisioEtsaiGehigarriak.BaliabideMota.Fusila, 73.5f, 65.0f, 15),
+                (MisioEtsaiGehigarriak.BaliabideMota.Fusila, 73.5f, 65.0f, 30),
                 (MisioEtsaiGehigarriak.BaliabideMota.Emp, 75.0f, 66.2f, 8),
                 (MisioEtsaiGehigarriak.BaliabideMota.Kita, 76.5f, 65.0f, 0),
             }),
@@ -99,7 +99,7 @@ namespace Eclipse.EditorTresnak
             {
                 (MisioEtsaiGehigarriak.BaliabideMota.Kita, 34.0f, 9.0f, 0),
                 (MisioEtsaiGehigarriak.BaliabideMota.Emp, 34.0f, 17.0f, 8),
-                (MisioEtsaiGehigarriak.BaliabideMota.Fusila, 75.6f, 45.8f, 15),
+                (MisioEtsaiGehigarriak.BaliabideMota.Fusila, 75.6f, 45.8f, 30),
                 (MisioEtsaiGehigarriak.BaliabideMota.Emp, 78.2f, 45.8f, 8),
                 (MisioEtsaiGehigarriak.BaliabideMota.Kita, 76.9f, 44.6f, 0),
             }),

@@ -32,8 +32,8 @@ namespace Eclipse.Jokoa
         public bool Amaituta;
         // A9: fusila (lortuta, kargadorea, erreserba) eta esku artean zegoen arma (0 EMP, 1 fusila).
         public bool FusilaDu;
-        public int FusilKargadorea = 30;
-        public int FusilErreserba = 60;
+        public int FusilKargadorea = Inbentarioak.GameSession.FusilKargadoreHasiera;
+        public int FusilErreserba = Inbentarioak.GameSession.FusilErreserbaHasiera;
         public int Arma;
         public string Kontrola = string.Empty;
     }

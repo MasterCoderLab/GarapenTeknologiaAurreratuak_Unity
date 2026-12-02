@@ -169,10 +169,11 @@ namespace Eclipse.Misioak
                     lekua = jo.position;
                 }
 
+                bool fusilKaxa = b.Mota == MisioEtsaiGehigarriak.BaliabideMota.Fusila;
                 Component c = b.Mota == MisioEtsaiGehigarriak.BaliabideMota.Kita
                     ? OsasunKita.Sortu(lekua, h.Materiala, h.Soinua)
                     : MunizioZelula.Sortu(lekua, h.Materiala, h.Soinua, b.Kopurua,
-                        b.Mota == MisioEtsaiGehigarriak.BaliabideMota.Fusila ? ArmaMota.Fusila : ArmaMota.Emp);
+                        fusilKaxa ? ArmaMota.Fusila : ArmaMota.Emp, fusilKaxaFinkoa: fusilKaxa);
                 c.transform.SetParent(transform, true);
                 Baliabideak++;
             }

@@ -73,7 +73,7 @@ MonoBehaviour:
     Kopurua: 8
   - Mota: 1
     Lekua: {x: 75.6, y: 0, z: 45.8}
-    Kopurua: 15
+    Kopurua: 30
   - Mota: 0
     Lekua: {x: 78.2, y: 0, z: 45.8}
     Kopurua: 8

@@ -19,6 +19,7 @@ namespace Eclipse.Borroka
         [SerializeField] private ArmaMota _mota = ArmaMota.Emp;
 
         private Vector3 _oinarria;
+        private bool _fusilKaxaFinkoa;
 
         public int Kopurua => _kopurua;
 
@@ -26,7 +27,7 @@ namespace Eclipse.Borroka
         public ArmaMota Mota => _mota;
 
         /// <summary>Zelula bat sortu (malla eraikia, kolisio-trigger-a, argi txikia). Aurrefabrikaturik ez: munstroaren aldaera guztietan berdin.</summary>
-        public static MunizioZelula Sortu(Vector3 lekua, Material materiala, AudioClip soinua, int kopurua, ArmaMota mota = ArmaMota.Emp)
+        public static MunizioZelula Sortu(Vector3 lekua, Material materiala, AudioClip soinua, int kopurua, ArmaMota mota = ArmaMota.Emp, bool fusilKaxaFinkoa = false)
         {
             bool fusila = mota == ArmaMota.Fusila;
             var o = new GameObject(fusila ? "Fusil_Munizioa" : "EMP_Zelula") { layer = 2 };
@@ -67,6 +68,7 @@ namespace Eclipse.Borroka
             zelula._kopurua = kopurua;
             zelula._soinua = soinua;
             zelula._mota = mota;
+            zelula._fusilKaxaFinkoa = fusilKaxaFinkoa;
             return zelula;
         }
 
@@ -105,6 +107,12 @@ namespace Eclipse.Borroka
             if (gehitua <= 0)
             {
                 return;
+            }
+
+            // Kaxa finkoa behin bakarrik hustu, Destroy gauzatu aurreko beste kontaktuek balak berriz eman ez ditzaten.
+            if (_fusilKaxaFinkoa)
+            {
+                _kopurua = 0;
             }
 
             if (_soinua != null)

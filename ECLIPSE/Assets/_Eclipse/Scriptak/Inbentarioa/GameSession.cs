@@ -32,7 +32,7 @@ namespace Eclipse.Inbentarioak
         public int FusilErreserba { get; set; } = FusilErreserbaHasiera;
 
         public const int FusilKargadoreHasiera = 30;
-        public const int FusilErreserbaHasiera = 60;
+        public const int FusilErreserbaHasiera = 90;
 
         /// <summary>A9: partida berria edo berreskuratzea: inbentarioa, nukleoak eta fusilaren munizioa hasierako egoerara.</summary>
         public void Berrabiarazi()

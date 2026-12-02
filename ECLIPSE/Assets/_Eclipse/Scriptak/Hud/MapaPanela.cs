@@ -33,6 +33,7 @@ namespace Eclipse.Hud
         private readonly LevelManager _kudeatzailea;
         private readonly NabigazioDatuak _datuak;
         private readonly RectTransform _erroa;
+        private readonly RectTransform _edukia;
         private readonly RectTransform _eremua;
         private readonly RawImage _azpikoa;
         private readonly RawImage _oinarria;
@@ -63,7 +64,10 @@ namespace Eclipse.Hud
             _erroa = estalkia.rectTransform;
             HudFabrika.Bete(_erroa);
 
-            _eremua = HudFabrika.Kokatu(f.Elementua("Eremua", _erroa), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 0f), EremuTamaina);
+            // Eduki osoak erreferentziako proportzioak gordetzen ditu; estalkiak pantaila osoa betetzen du.
+            Vector2 erdia = new Vector2(0.5f, 0.5f);
+            _edukia = HudFabrika.Kokatu(f.Elementua("Edukia", _erroa), erdia, erdia, Vector2.zero, gurasoa.GetComponent<CanvasScaler>().referenceResolution);
+            _eremua = HudFabrika.Kokatu(f.Elementua("Eremua", _edukia), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(30f, 0f), EremuTamaina);
 
             // Mugak: gela guztiak eta nodoak. Sare gabe ere gelak ikusten dira.
             var mugak = new Rect();
@@ -139,7 +143,7 @@ namespace Eclipse.Hud
             iparTestua.text = "I";
             HudFabrika.Kokatu(iparTestua.rectTransform, Vector2.up, new Vector2(0.5f, 1f), new Vector2(30f, -36f), new Vector2(40f, 26f));
 
-            RectTransform albokoa = f.Panela("Alboa", _erroa, HudKoloreak.Ziana);
+            RectTransform albokoa = f.Panela("Alboa", _edukia, HudKoloreak.Ziana);
             HudFabrika.Kokatu(albokoa, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(500f, 1020f));
             Text izenburua = f.Testua("Izenburua", albokoa, 40, HudKoloreak.Ziana, TextAnchor.UpperLeft, FontStyle.Bold);
             izenburua.text = "MAPA";
@@ -166,6 +170,7 @@ namespace Eclipse.Hud
             _erroa.gameObject.SetActive(ikusgai);
             if (ikusgai)
             {
+                TamainaEgokitu();
                 Solairua = SolairuaKalkulatu(_helburuak.JokalariPosizioa.y);
                 _hurrengoEguneraketa = 0f;
             }
@@ -178,8 +183,17 @@ namespace Eclipse.Hud
             _hurrengoEguneraketa = 0f;
         }
 
+        private void TamainaEgokitu()
+        {
+            Vector2 lekua = _erroa.rect.size;
+            Vector2 diseinua = _edukia.sizeDelta;
+            float eskala = Mathf.Min(lekua.x / diseinua.x, lekua.y / diseinua.y);
+            _edukia.localScale = new Vector3(eskala, eskala, 1f);
+        }
+
         public void Eguneratu()
         {
+            TamainaEgokitu();
             // A13.1: solairua: geziak / W S edo gurutzea ↑ ↓ (Sarrera.Kontrolak).
             if (_testurak.Length > 1)
             {
